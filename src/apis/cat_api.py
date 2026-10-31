@@ -1,0 +1,56 @@
+import os
+import requests
+from dotenv import load_dotenv
+
+load_dotenv()
+
+BASE_URL = "https://api.thecatapi.com/v1"
+
+
+def get_cat_breeds() -> list:
+    """
+    Fetch cat breed information from The Cat API.
+
+    Input: None
+    Output: List of cat breed dictionaries.
+    """
+    api_key = os.getenv("CAT_API_KEY")
+
+    if not api_key:
+        raise ValueError("CAT_API_KEY is missing")
+
+    response = requests.get(
+        f"{BASE_URL}/breeds",
+        headers={"x-api-key": api_key},
+        timeout=20
+    )
+
+    response.raise_for_status()
+
+    return response.json()
+
+
+def search_cat_breeds(name: str) -> list:
+    """
+    Search cat breeds by name.
+
+    Args:
+        name (str): Breed name to search.
+
+    Returns:
+        list: Matching cat breed records.
+    """
+    if not name.strip():
+        raise ValueError("Breed name cannot be empty")
+
+    api_key = os.getenv("CAT_API_KEY")
+
+    response = requests.get(
+        f"{BASE_URL}/breeds/search",
+        headers={"x-api-key": api_key},
+        params={"q": name},
+        timeout=20
+    )
+
+    response.raise_for_status()
+    return response.json()

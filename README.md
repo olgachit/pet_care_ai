@@ -69,3 +69,8 @@ The initial version focuses on dogs and cats.
 - Learn about everyday care responsibilities.
 
 - Understand what to prepare before getting a pet.
+
+## 3. Documentation
+
+- [Diagrams](docs/diagrams.md)
+- [Data Model](docs/data_model.md)
