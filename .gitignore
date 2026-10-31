@@ -1,0 +1,14 @@
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local notes
+Check.md
+
+.DS_Store
