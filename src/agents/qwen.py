@@ -1,21 +1,7 @@
-import subprocess
-import sys
 import os
 from pathlib import Path
 import torch
 from transformers import AutoProcessor, BitsAndBytesConfig
-
-packages = [
-    "transformers>=4.57.0",
-    "accelerate",
-    "bitsandbytes",
-    "pillow",
-    "langchain-core",
-    "requests",
-]
-subprocess.check_call(
-    [sys.executable, "-m", "pip", "install", "--quiet", "--upgrade", *packages]
-)
 
 try:
     from transformers import AutoModelForMultimodalLM
