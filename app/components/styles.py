@@ -68,7 +68,7 @@ def apply_global_styles():
         }
 
         .pet-card-green {
-            background-color: #E5EEE8;
+            background-color: #97b8a5;
         }
 
     </style>
