@@ -82,6 +82,31 @@ def show_homepage():
     col1, col2 = st.columns(2, gap="medium")
 
     with col1:
+        # AI Assistant
+        st.markdown(
+            """
+            <div class="pet-card pet-card-yellow">
+                <h3>💬 AI Assistant</h3>
+                <p>
+                    Get answers to your questions about pets and everyday care.
+                </p>
+                <span style="
+                    display: inline-block;
+                    background-color: #D8F3DC;
+                    color: #237A3B;
+                    padding: 5px 10px;
+                    border-radius: 12px;
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                ">
+                    Available
+                </span>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+        
+        # Explore Breeds
         st.markdown(
             """
             <div class="pet-card">
@@ -90,24 +115,24 @@ def show_homepage():
                     Discover dog and cat breeds and learn about
                     their characteristics.
                 </p>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-
-        st.markdown(
-            """
-            <div class="pet-card pet-card-yellow">
-                <h3>💬 AI Assistant</h3>
-                <p>
-                    Get answers to your questions about pets and everyday care.
-                </p>
+                <span style="
+                    display: inline-block;
+                    background-color: #f18b7e;
+                    color: #7618f0;
+                    padding: 5px 10px;
+                    border-radius: 12px;
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                ">
+                    Coming soon
+                </span>
             </div>
             """,
             unsafe_allow_html=True
         )
 
     with col2:
+        # Find Your Pet
         st.markdown(
             """
             <div class="pet-card pet-card-blue">
@@ -115,11 +140,23 @@ def show_homepage():
                 <p>
                     Find a pet and breed that suit your lifestyle.
                 </p>
+                 <span style="
+                    display: inline-block;
+                    background-color: #f18b7e;
+                    color: #7618f0;
+                    padding: 5px 10px;
+                    border-radius: 12px;
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                ">
+                    Coming soon
+                </span>
             </div>
             """,
             unsafe_allow_html=True
         )
 
+        # Care Checklists
         st.markdown(
             """
             <div class="pet-card pet-card-green">
@@ -127,6 +164,17 @@ def show_homepage():
                 <p>
                     Find practical checklists for daily dog and cat care.
                 </p>
+                <span style="
+                    display: inline-block;
+                    background-color: #f18b7e;
+                    color: #7618f0;
+                    padding: 5px 10px;
+                    border-radius: 12px;
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                ">
+                    Coming soon
+                </span>
             </div>
             """,
             unsafe_allow_html=True
@@ -187,10 +235,7 @@ pg = st.navigation(
     {
         "PetCare AI": [
             home_page,
-            explore_page,
-            find_pet_page,
-            assistant_page,
-            checklists_page
+            assistant_page
         ]
     }
 )
