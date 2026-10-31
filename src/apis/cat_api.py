@@ -6,6 +6,30 @@ load_dotenv()
 
 BASE_URL = "https://api.thecatapi.com/v1"
 
+def validate_cat_response(data: list) -> list:
+    """Validate the structure of a Cat API breed response."""
+
+    if not isinstance(data, list):
+        raise ValueError("Invalid Cat API response: expected a list")
+
+    for index, breed in enumerate(data):
+        if not isinstance(breed, dict):
+            raise ValueError(
+                f"Invalid Cat API response: breed at index {index} must be a dictionary"
+            )
+
+        missing_keys = [
+            key for key in ["id", "name"]
+            if key not in breed
+        ]
+
+        if missing_keys:
+            raise ValueError(
+                f"Invalid Cat API response: breed at index {index} "
+                f"is missing keys: {missing_keys}"
+            )
+
+    return data
 
 def get_cat_breeds() -> list:
     """
@@ -27,7 +51,7 @@ def get_cat_breeds() -> list:
 
     response.raise_for_status()
 
-    return response.json()
+    return validate_cat_response(response.json())
 
 
 def search_cat_breeds(name: str) -> list:
@@ -40,17 +64,20 @@ def search_cat_breeds(name: str) -> list:
     Returns:
         list: Matching cat breed records.
     """
-    if not name.strip():
+    if not isinstance(name, str) or not name.strip():
         raise ValueError("Breed name cannot be empty")
 
     api_key = os.getenv("CAT_API_KEY")
 
+    if not api_key:
+        raise ValueError("CAT_API_KEY is missing")
+
     response = requests.get(
         f"{BASE_URL}/breeds/search",
         headers={"x-api-key": api_key},
-        params={"q": name},
+        params={"q": name.strip()},
         timeout=20
     )
 
     response.raise_for_status()
-    return response.json()
+    return validate_cat_response(response.json())
