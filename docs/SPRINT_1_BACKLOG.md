@@ -16,7 +16,7 @@ The objective of Sprint 1 is to demonstrate that the central concept of PetCare 
 
 The application should allow users to explore dog and cat breeds, access basic pet-care information and ask questions through an AI assistant.
 
-The assistant should use actual tools to retrieve information from external APIs and the SQLite database rather than relying entirely on its own generated responses.
+The assistant should use actual tools to retrieve information from external APIs rather than relying entirely on its own generated responses.
 
 The focus is on implementing the main workflow rather than building the complete product.
 
@@ -54,14 +54,16 @@ As a development team member, I want a clear application structure so that the i
 **Tasks:**
 - Define the main application components.
 - Decide how dog and cat API integrations will be organised.
-- Define the SQLite database structure.
-- Plan the LangChain tools.
-- Document the initial architecture.
+- Plan the LangChain tools and their responsibilities.
+- Define how different language model providers (local Qwen and Groq) will be integrated.
+- Document the initial application architecture.
 
 **Acceptance Criteria:**
 - The main application components are identified.
 - The responsibilities of each component are documented.
 - The application structure supports both dogs and cats.
+- The architecture supports different language model providers.
+- The architecture supports integration between the AI assistant, tools, and external APIs.
 
 ### B. Breed Information and External APIs
 
@@ -137,19 +139,21 @@ As a prospective pet owner, I want to receive basic dog and cat recommendations 
 - Identify relevant lifestyle questions.
 - Collect user preferences through the application.
 - Implement basic recommendation logic.
+- Allow users to indicate whether they are interested in a dog, a cat, or either before receiving breed recommendations.
 - Compare user answers with available breed characteristics.
 - Display suitable options and alternatives.
 - Explain why each option may be suitable.
 
 **Acceptance Criteria:**
 - Users can indicate that they are considering getting a pet.
+- The recommendation process considers whether the user prefers a dog, a cat, or either.
 - Both dogs and cats can be considered.
 - Recommendations use the user's answers.
 - At least one alternative is presented where appropriate.
 - Users can select a recommendation to explore more information.
 - Recommendations are presented as guidance rather than guaranteed compatibility.
 
-### E. AI Pet-Care Assistant
+### D. AI Pet-Care Assistant
 
 #### S1-07: Set Up Qwen and LangChain
 
@@ -158,16 +162,20 @@ As a prospective pet owner, I want to receive basic dog and cat recommendations 
 As a user, I want to interact with an AI assistant so that I can ask questions about dogs, cats, breeds, and pet care using natural language.
 
 **Tasks:**
-- Configure access to Qwen.
+- Configure the local Qwen model.
+- Configure access to a Groq-hosted language model.
 - Set up LangChain.
 - Implement the assistant interaction.
+- Implement a model-provider selection mechanism.
 - Configure conversation history if needed.
 - Handle model errors and API failures.
 
 **Acceptance Criteria:**
 - Users can send messages to the assistant.
-- The assistant can generate understandable responses.
-- Model errors are handled appropriately.
+- Both Qwen and Groq can generate understandable responses.
+- The application can switch between the configured model providers.
+- Both models can use the same application tools.
+- Model errors and API failures are handled appropriately.
 
 #### S1-08: Implement AI Tools for Information Retrieval
 
@@ -185,21 +193,25 @@ As a user, I want the AI assistant to retrieve actual pet information using tool
 
 3. `estimate_diet_tool`
    - Estimates daily energy needs using an appropriate documented formula
-
-
+   - Clearly communicates that the estimate is general information, not veterinary or nutritional advice.
 
 **Tasks:**
 - Implement the breed search tool.
 - Implement the breed details tool.
 - Implement the diet calculation tool.
 - Register tools with the LangChain agent.
-- Test actual tool calling through Qwen.
+- Test actual tool calling through local Qwen.
+- Test actual tool calling through the Groq-hosted model.
+- Verify that both models use the same tool definitions and expected input/output structures.
 
 **Acceptance Criteria:**
-- The assistant can call the appropriate tools.
+- Both models can call the appropriate tools.
 - Breed information is retrieved from the external APIs.
+- Tool arguments are validated and handled appropriately.
 - The assistant explains retrieved information in natural language.
 - The assistant does not invent unavailable information.
+- Tool errors and missing data are handled appropriately.
+- Tool-calling results can be compared between the two models.
 
 #### S1-09: Implement Basic Dog and Cat Care Checklists
 
@@ -220,27 +232,30 @@ As a pet owner or prospective pet owner, I want to access basic care checklists 
 - Users can access the checklists without creating a profile.
 - The assistant can explain checklist items.
 
-### F. User Interface
+### E. User Interface
 
 #### S1-10: Develop the Streamlit Interface
 
 **User Story:**
 
-As a user, I want a simple and accessible interface so that I can explore breeds, manage pet profiles, and interact with the AI assistant without using the command line.
+As a user, I want a simple and accessible interface so that I can explore breeds,recieve pet recommendations and interact with the AI assistant without using the command line.
 
 **Tasks:**
 - Create the main Streamlit application.
 - Create navigation for the main features.
 - Connect the interface to the backend functionality.
+- Display retrieved breed information and available images.
+- Display AI assistant responses clearly.
 
 **Acceptance Criteria:**
 - Users can navigate between the main features.
 - Users can explore dog and cat breeds.
+- Users can receive basic pet recommendations.
 - Users can interact with the AI assistant.
 - The interface displays retrieved information clearly.
 - The main workflow works without manually executing individual Python functions.
 
-### G. Testing and Documentation
+### F. Testing and Documentation
 
 #### S1-11: Test the Sprint 1 Prototype
 
@@ -248,7 +263,7 @@ As a user, I want a simple and accessible interface so that I can explore breeds
 
 As a development team member, I want to test the main application features so that we can verify the prototype works for both prospective and existing pet owners.
 
-**Test Scenarios:**
+**A. Functional Test Scenarios:**
 
 **TC-01: Dog Breed Exploration**
 - User selects dogs.
@@ -273,58 +288,86 @@ As a development team member, I want to test the main application features so th
 - Assistant explains the retrieved information.
 
 **TC-05: AI Personalised Pet-Care Question**
-- User asks a question about an existing pet.
-- Assistant retrieves the relevant profile from SQLite.
-- Assistant uses the available profile information to personalise its response.
+- User shares information about their pet during the current conversation.
+- User asks a follow-up question.
+- Assistant uses the available conversation context to provide a relevant response.
+- Assistant does not rely on previously saved pet profiles.
+
+**B. Model Evaluation: Local Qwen vs Groq**
+- Use the same test cases and tool definitions for both models.
+- Evaluate tool selection and argument correctness.
+- Evaluate successful tool execution.
+- Check whether generated answers are consistent with retrieved information.
+- Compare response quality and instruction-following.
+- Measure response time and successful completion rate.
+- Record errors, limitations, and cases requiring human review.
+
+**C. End-to-End Testing**
+- Test the complete workflow from user input to the final assistant response.
+- Verify integration between the Streamlit interface, AI assistant, LangChain tools, and external APIs.
+- Test missing information and API or model failures.
+- Verify that the application provides understandable responses when errors occur.
 
 **Acceptance Criteria:**
-- All main features are tested.
-- Test inputs and actual results are documented.
-- Important errors and limitations are recorded.
+- All main application features are tested.
 - Both dog and cat functionality are evaluated.
+- Both models are tested using the same representative scenarios and tools.
+- Actual tool calls, arguments, and returned results are recorded.
+- Model responses are checked against retrieved information.
+- Response times and evaluation results are documented.
+- Important errors, limitations, and cases requiring human review are recorded.
+- End-to-end workflows are tested successfully.
+- Test results are available for the Sprint 1 demonstration and evaluation.
 
 #### S1-12: Update Project Documentation
 
 **User Story:**
 
-As a development team member, I want the project documentation to describe the application and its setup so that other team members can understand, run, and contribute to the project.
+As a development team member, I want clear and up-to-date project documentation so that users and developers can understand, set up, and work with the application.
 
 **Tasks:**
-- Update README.md.
-- Document installation and setup instructions.
-- Document external API integrations.
-- Document AI tools and their responsibilities.
-- Record Sprint 1 results and limitations.
+- Update the README with the current project features and scope.
+- Document the application setup and installation instructions.
+- Document the external APIs and their integration.
+- Document the LangChain tools and their responsibilities.
+- Document the AI model configuration for local Qwen and Groq.
+- Record the model evaluation methodology and results.
+- Document known limitations and possible future improvements.
 
 **Acceptance Criteria:**
-- The README includes setup instructions.
-- Main features and technologies are documented.
-- External APIs and database usage are described.
-- Sprint 1 progress and known limitations are recorded.
+- The README reflects the implemented Sprint 1 features.
+- Setup instructions allow another developer to run the application.
+- External API integrations and AI tools are documented.
+- Instructions for configuring the required model access are available.
+- Qwen and Groq evaluation results are recorded.
+- Known limitations and future improvements are documented.
+- Documentation does not describe unimplemented features as completed.
 
 ## 4. Sprint 1 Demo Goal
 
-At the end of Sprint 1, the team should demonstrate the following workflow:
+Demonstrate a working PetCare AI prototype that allows users to explore dog and cat breeds, receive basic pet recommendations, and ask pet-care questions through a Streamlit interface.
 
-1. A user opens the PetCare AI application.
-2. The user searches for and explores breed information.
-3. The application retrieves breed details and an image where available.
-5. The user asks the AI assistant a question about a breed or their pet.
-6. The assistant calls the appropriate tool to retrieve information.
-7. The assistant explains the retrieved information in natural language.
+The demo should show:
+- Dog and cat breed information retrieved from external APIs.
+- Basic pet recommendations based on user lifestyle and preferences.
+- An AI assistant that uses LangChain tools to retrieve information and answer questions.
+- Basic dog and cat care checklists.
+- Successful integration with both local Qwen and a Groq-hosted language model.
+- A comparison of Qwen and Groq using the same test scenarios and tools, supported by recorded outputs and evaluation results.
 
-The demonstration should show actual integration between the user interface, external APIs, SQLite database, Qwen, and LangChain tools.
+The demonstration should show actual integration between the user interface, external APIs, language models, and LangChain tools.
 
 ## 5. Definition of Done
 
 A Sprint 1 backlog item is considered complete when:
 
-- Its acceptance criteria are satisfied.
-- The implementation has been tested.
-- It works with the other relevant application components.
-- Errors and missing information are handled appropriately.
-- Code has been committed and pushed to GitHub.
-- Relevant documentation has been updated.
+- The implementation meets its acceptance criteria.
+- The feature works as expected in the application.
+- Relevant tests have been completed successfully.
+- Errors and missing data are handled appropriately.
+- The implementation is integrated into the project.
+- Relevant documentation is updated.
+- The team has reviewed and accepted the completed work.
 
 The Sprint 1 prototype is considered complete when the main demonstration workflow can be executed successfully and its results have been documented.
 
@@ -346,13 +389,19 @@ These features can be considered for future sprints.
 
 ## 7. Sprint 1 Success Criteria
 
-Sprint 1 is successful when:
+Sprint 1 is considered successful when:
 
-- Users can explore both dog and cat breeds.
-- External APIs provide breed information.
-- Users can access basic dog and cat care checklists.
-- Qwen can interact with LangChain tools to retrieve relevant information.
-- The Streamlit interface supports the main application workflow.
-- Representative test scenarios have been executed and documented.
+- Users can explore dog and cat breeds through the application.
+- Breed information and available images are retrieved from the respective external APIs.
+- Users can receive basic pet recommendations based on their lifestyle and preferences.
+- The AI assistant can answer general pet-related questions using LangChain tools.
+- The assistant can retrieve breed information through the appropriate tools.
+- Basic care checklists for dogs and cats are available.
+- The Streamlit interface supports the main application workflows.
+- Both local Qwen and the Groq-hosted model can interact with the same tools.
+- Both models are evaluated using the same test scenarios.
+- Model evaluation results, including tool-calling performance, response quality, and execution time, are recorded.
+- Main application workflows and error-handling scenarios are tested.
+- Project documentation is updated to reflect the implemented features and evaluation results.
 
 The main priority is demonstrating a functional end-to-end prototype rather than implementing every planned feature in full.
