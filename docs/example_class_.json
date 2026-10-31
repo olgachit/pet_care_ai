@@ -1,0 +1,39 @@
+{
+    "source": "dogapi",
+    "external_id": "036feed0-da8a-42c9-ab9a-57449b530b13",
+    "species": "dog",
+    "name": "Affenpinscher",
+    "description": "The Affenpinscher is a small and playful breed of dog that was originally bred in Germany for hunting small game. They are intelligent, energetic, and affectionate, and make excellent companion dogs.",
+    "temperament": [
+        "confident",
+        "curious",
+        "stubborn",
+        "playful",
+        "alert",
+        "mischievous"
+    ],
+    "lifespan": {
+        "min_years": 14,
+        "max_years": 16
+    },
+    "weight": {
+        "min_kg": 4.0,
+        "max_kg": 6.0
+    },
+    "traits": {
+        "energy": 3,
+        "exercise_minutes": 30,
+        "grooming": 3,
+        "shedding": 2,
+        "apartment_friendly": 5,
+        "good_with_children": 3,
+        "good_with_dogs": 3,
+        "good_with_cats": null,
+        "good_with_strangers": 2,
+        "hypoallergenic": true
+    },
+    "image": {
+        "url": "https://images.dogapi.dog/f57sae5b2xqi6pxdq6r8tw1h4c8t",
+        "attribution": "Futurebreak"
+    }
+}
