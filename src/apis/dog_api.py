@@ -27,4 +27,12 @@ def get_dog_breeds(limit: int = 5) -> dict:
     )
 
     response.raise_for_status()
-    return response.json()
+    data = response.json()
+
+    if not isinstance(data, dict) or "data" not in data:
+        raise ValueError("Invalid Dog API response: expected a 'data' field")
+
+    if not isinstance(data["data"], list):
+        raise ValueError("Invalid Dog API response: 'data' must be a list")
+
+    return data
