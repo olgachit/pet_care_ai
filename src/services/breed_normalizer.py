@@ -1,15 +1,33 @@
-def parse_lifespan(life_span: str) -> tuple:
+import re
+
+def parse_lifespan(life_span: str | None) -> tuple[int | None, int | None]:
     """Convert a lifespan range into minimum and maximum years."""
     if not life_span:
         return None, None
 
-    parts = str(life_span).replace(" ", "").replace("–", "-").split("-")
+    # Extract numbers, allowing values such as "12 - 15 years".
+    numbers = re.findall(r"\d+", str(life_span))
 
-    if len(parts) == 2:
-        return int(parts[0]), int(parts[1])
+    if len(numbers) == 2:
+        return int(numbers[0]), int(numbers[1])
 
     return None, None
 
+def require_keys(data: dict, required_keys: list, record_name: str) -> None:
+    """Check that a dictionary contains all required keys."""
+    if not isinstance(data, dict):
+        raise ValueError(f"{record_name} must be a dictionary")
+
+    missing_keys = [
+        key for key in required_keys
+        if key not in data
+    ]
+
+    if missing_keys:
+        raise ValueError(
+            f"{record_name} is missing required keys: {missing_keys}"
+        )
+    
 def normalize_dog_breed(dog: dict) -> dict:
     """
     Convert a Dog API breed record into a Pet_Care_AI format.
@@ -20,9 +38,25 @@ def normalize_dog_breed(dog: dict) -> dict:
     Returns:
         dict: Normalized breed information.
     """
+    require_keys(dog, ["id", "attributes"], "Dog breed record")
     attributes = dog["attributes"]
+    require_keys(attributes, ["name"], "Dog breed attributes")
+
     traits = attributes.get("traits") or {}
     life = attributes.get("life") or {}
+    coat = attributes.get("coat") or {}
+
+    # Dog API v2 image structure
+    images = attributes.get("images") or []
+    first_image = images[0] if images else {}
+    image_urls = first_image.get("urls") or {}
+
+    image_url = (
+        image_urls.get("medium")
+        or image_urls.get("large")
+        or image_urls.get("thumb")
+        or first_image.get("url")
+    )
 
     return {
         "external_id": dog["id"],
@@ -41,18 +75,19 @@ def normalize_dog_breed(dog: dict) -> dict:
         "apartment_friendly": traits.get("apartment_friendly"),
         "good_with_children": traits.get("good_with_children"),
         "good_with_dogs": traits.get("good_with_dogs"),
+        "good_with_cats": None,
         "good_with_strangers": traits.get("good_with_strangers"),
 
         "hypoallergenic": attributes.get("hypoallergenic"),
         "temperament": traits.get("temperament"),
+
+        "breed_group": None,
         "coat_type": coat.get("type"),
         "coat_length": coat.get("length"),
         "coat_colors": coat.get("colors"),
 
-        "image_url": (
-            attributes["images"][0].get("url")
-            if attributes.get("images") else None
-        ),
+        "image_url": image_url,
+        "image_attribution": first_image.get("attribution"),
         "source": "dogapi"
     }
 
@@ -67,6 +102,7 @@ def normalize_cat_breed(cat: dict) -> dict:
     Returns:
         dict: Normalized breed information.
     """
+    require_keys(cat, ["id", "name"], "Cat breed record")
 
     lifespan_min, lifespan_max = parse_lifespan(cat.get("life_span"))
 
@@ -91,11 +127,18 @@ def normalize_cat_breed(cat: dict) -> dict:
         "good_with_strangers": cat.get("stranger_friendly"),
 
         "hypoallergenic": cat.get("hypoallergenic"),
-        "temperament": cat.get("temperament"),
-        "coat_type": cat.get("breed_group"),
+        "temperament": [
+            item.strip()
+            for item in (cat.get("temperament") or "").split(",")
+            if item.strip()
+        ],
+
+        "breed_group": cat.get("breed_group"),
+        "coat_type": None,
         "coat_length": None,  # Not explicitly provided in this response
         "coat_colors": None,
 
         "image_url": (cat.get("image") or {}).get("url"),
+        "image_attribution": None,
         "source": "thecatapi"
     }
