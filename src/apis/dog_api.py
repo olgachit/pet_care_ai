@@ -36,3 +36,38 @@ def get_dog_breeds(limit: int = 5) -> dict:
         raise ValueError("Invalid Dog API response: 'data' must be a list")
 
     return data
+
+def search_dog_breed(breed_name: str) -> dict | None:
+    """Search all Dog API pages for an exact breed name."""
+
+    if not isinstance(breed_name, str) or not breed_name.strip():
+        raise ValueError("Breed name cannot be empty")
+
+    target = breed_name.strip().casefold()
+
+    url = f"{BASE_URL}/breeds"
+    params = {"page[size]": 100}
+
+    while url:
+
+        response = requests.get(
+            url,
+            params=params,
+            timeout=20
+        )
+
+        response.raise_for_status()
+        data = response.json()
+
+        for dog in data.get("data", []):
+
+            name = dog.get("attributes", {}).get("name", "")
+
+            if name.strip().casefold() == target:
+                return dog
+
+        # Follow the next pagination link.
+        url = data.get("links", {}).get("next")
+        params = None
+
+    return None
