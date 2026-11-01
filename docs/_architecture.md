@@ -4,7 +4,7 @@
 >
 > - This document describes the current Pet Care architecture, data flow, design patterns, and LangChain tools.
 > - **Implemented:** Cat/Dog API integration, Providers, Mappers, standardized Breed models, BreedService, and three LangChain tools.
-> - **Pending:** Qwen AI Agent integration, which is handled separately by teammates.
+> - **Pending:** Qwen AI Agent integration.
 > - **Database:** No SQLite is currently used. Breed information comes directly from external APIs.
 > - **Diagrams:** Some diagrams illustrate conceptual relationships or planned interactions rather than fully implemented end-to-end execution.
 
