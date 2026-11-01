@@ -36,7 +36,8 @@ class BreedService:
         energy_level: int | None = None,
         max_shedding: int | None = None,
         apartment_friendly: int | None = None,
-        hypoallergenic: bool = False
+        hypoallergenic: bool = False,
+        temperament: str | None = None
 
     ) -> list[Breed]:
         """
@@ -49,6 +50,7 @@ class BreedService:
             max_shedding: Maximum shedding rating (1-5).
             apartment_friendly: Apartment suitability rating (1-5).
             hypoallergenic: True to filter for hypoallergenic breeds.
+            temperament: Desired temperament.
 
         Output:
             List of matching Breed objects.
@@ -75,6 +77,9 @@ class BreedService:
         # Validate hypoallergenic
         if not isinstance(hypoallergenic, bool):
             raise ValueError("hypoallergenic must be a boolean")
+        # Validate temperament
+        if temperament is not None and not isinstance(temperament, str):
+            raise ValueError("temperament must be a string")
 
         # Validate rating filters
         for field_name, value in {
@@ -123,6 +128,29 @@ class BreedService:
                 breed for breed in breeds
                 if breed.traits.hypoallergenic is True
             ]
+
+        # Filter by temperament
+        if temperament is not None:
+            search_terms = [term.strip().casefold() for term in temperament.split(",")]
+
+            def matches_temperament(breed: Breed) -> bool:
+                if not breed.temperament:
+                    return False
+
+                if isinstance(breed.temperament, str):
+                    breed_terms = [
+                        term.strip().casefold()
+                        for term in breed.temperament.split(",")
+                    ]
+                else:
+                    breed_terms = [
+                        str(term).strip().casefold()
+                        for term in breed.temperament
+                    ]
+
+                return any(term in breed_terms for term in search_terms)
+
+            breeds = [breed for breed in breeds if matches_temperament(breed)]
 
         # Filter by apartment suitability
         if apartment_friendly is not None:

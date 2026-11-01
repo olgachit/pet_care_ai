@@ -12,7 +12,8 @@ def search_pets_tool(
     apartment_friendly: int | None = None,
     max_weight_kg: float | None = None,
     max_shedding: int | None = None,
-    energy_level: int | None = None
+    energy_level: int | None = None,
+    temperament: str | None = None
 ) -> list[dict]:
     """
     Search pet breeds using lifestyle and care requirements.
@@ -24,6 +25,8 @@ def search_pets_tool(
         max_shedding: Maximum shedding rating (1-5).
         apartment_friendly: Apartment suitability rating (1-5).
         hypoallergenic: True to filter for hypoallergenic breeds.
+        temperament: Desired temperament traits, comma-separated.
+                     Examples: "playful", "confident, curious".
 
     Returns:
         List of matching breed dictionaries.
@@ -36,7 +39,8 @@ def search_pets_tool(
         energy_level=energy_level,
         max_shedding=max_shedding,
         apartment_friendly=apartment_friendly,
-        hypoallergenic=hypoallergenic
+        hypoallergenic=hypoallergenic,
+        temperament=temperament
     )
 
     breeds = list(breeds)[:20]
@@ -53,7 +57,7 @@ def search_pets_tool(
             "shedding": breed.traits.shedding,
             "apartment_friendly": breed.traits.apartment_friendly,
             "hypoallergenic": breed.traits.hypoallergenic,
-            "image_url": breed.image.url if breed.image else None,
+            "temperament": breed.temperament
         }
         for breed in breeds
     ]
