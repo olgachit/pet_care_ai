@@ -42,7 +42,16 @@ def get_cat_breeds() -> list:
     api_key = os.getenv("CAT_API_KEY")
 
     if not api_key:
-        raise ValueError("CAT_API_KEY is missing")
+        try:
+            from google.colab import userdata
+            api_key = userdata.get("CAT_API_KEY")
+        except (ImportError, ModuleNotFoundError):
+            pass
+        except Exception as exc:
+            print(f"Could not read CAT_API_KEY from Colab Secrets: {exc}")
+
+        if not api_key:
+            raise ValueError("CAT_API_KEY is missing")
 
     response = requests.get(
         f"{BASE_URL}/breeds",
@@ -71,7 +80,16 @@ def search_cat_breeds(name: str) -> list:
     api_key = os.getenv("CAT_API_KEY")
 
     if not api_key:
-        raise ValueError("CAT_API_KEY is missing")
+        try:
+            from google.colab import userdata
+            api_key = userdata.get("CAT_API_KEY")
+        except (ImportError, ModuleNotFoundError):
+            pass
+        except Exception as exc:
+            print(f"Could not read CAT_API_KEY from Colab Secrets: {exc}")
+
+        if not api_key:
+            raise ValueError("CAT_API_KEY is missing")
 
     response = requests.get(
         f"{BASE_URL}/breeds/search",
