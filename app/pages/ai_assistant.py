@@ -1,7 +1,8 @@
 
 import streamlit as st
-from src.agents.groq_agent import run_groq_agent
-from src.agents.groq_setup import GROQ_CLIENT, MODEL_ID
+# from src.agents.groq_agent import run_groq_agent
+# from src.agents.groq_setup import GROQ_CLIENT, MODEL_ID
+from src.agents.qwen_local_tools import run_local_agent
 
 
 def show_ai_assistant():
@@ -71,9 +72,7 @@ def show_ai_assistant():
             with st.spinner("🐾 Thinking..."):
 
                 try:
-                    result = run_groq_agent(
-                        client=GROQ_CLIENT,
-                        model_id=MODEL_ID,
+                    result = run_local_agent(
                         question=question
                     )
 
