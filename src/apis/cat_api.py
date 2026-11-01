@@ -31,6 +31,7 @@ def validate_cat_response(data: list) -> list:
 
     return data
 
+# Cat API return a list of breed records, so we can return the entire list. There are total 107 breeds in The Cat API.
 def get_cat_breeds() -> list:
     """
     Fetch cat breed information from The Cat API.

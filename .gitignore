@@ -12,4 +12,8 @@ __pycache__/
 Check.md
 
 .DS_Store
+
+# Local test notebook
+/tests/test_notebook.ipynb
+
 settings.json
