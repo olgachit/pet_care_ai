@@ -17,9 +17,9 @@
    - [Mapper — Data Normalization](#mapper--data-normalization) — Converting raw JSON into standardized Breed objects.
    - [Breed Model — Composition](#breed-model--composition) — Organizing breed attributes using has-a relationships.
    - [Complete Architecture Integration Diagram](#optional--complete-architecture-integration-diagram) *(Optional)* — Combined view of the main components.
-4. [Implementation Status](#4-implementation-status) — Completed features, pending work, and known limitations.
-5. [Sequence Diagram — Breed Search](#5-sequence-diagram--breed-search) — Order of calls and returned data during a breed search.
+4. [Sequence Diagram — Breed Search](#4-sequence-diagram--breed-search) — Order of calls and returned data during a breed search.
    - [Example Interaction](#example-interaction) — Practical example of searching for suitable dogs.
+5. [Implementation Status](#5-implementation-status) — Completed features, pending work, and known limitations.
 6. [LangChain Tools](#5-langchain-tools) — Installation, tool inputs, usage examples, and teammate integration.
 
 ---
@@ -418,33 +418,7 @@ classDiagram
 
 **Note:** `CatAPI`, `DogAPI`, `CatBreedMapper`, and `DogBreedMapper` represent Python modules, not actual classes. This is a conceptual UML diagram combining class relationships and module dependencies.
 
-## 4. Implementation Status
-
-| Component | Status |
-|---|---|
-| Cat API integration | Completed — 107 breeds |
-| Dog API integration and pagination | Completed — 283 breeds |
-| Shared `Breed` model | Implemented |
-| Cat and Dog mappers | Implemented |
-| Provider adapters and interface | Implemented |
-| `BreedService` facade | Implemented |
-| Weight normalization | Implemented |
-| Basic data-quality checks | Completed |
-| Search and filtering | Implemented |
-| `search_pets_tool` | Implemented and tested |
-| `get_breed_info_tool` | Implemented and tested |
-| `create_care_plan_tool` | Implemented and tested |
-| LangChain tool execution | Tested locally |
-| Qwen agent integration | Teammates / Pending |
-| Diet estimation | Sprint 2 |
-
-**Current catalog:** 390 normalized breed records (107 cats, 283 dogs) at the time of testing.
-
-**Known limitations:** The Cat API responses lack structured care and compatibility ratings. Seven cat records contain malformed weight data. One dog record is missing most numerical traits. Missing data is preserved rather than estimated.
-
----
-
-## 5. Sequence Diagram — Breed Search
+## 4. Sequence Diagram — Breed Search
 
 This sequence diagram shows how the components communicate during a breed search. Unlike the data pipeline diagrams, it focuses on the **order of function calls and returned data**. It also demonstrates how the Adapter Pattern allows the Service to use either the Cat or Dog Provider through the same interface.
 
@@ -534,6 +508,32 @@ sequenceDiagram
     Tool-->>Agent: Breed dictionaries
     Agent-->>User: Explain matching breeds
 ```
+
+## 5. Implementation Status
+
+| Component | Status |
+|---|---|
+| Cat API integration | Completed — 107 breeds |
+| Dog API integration and pagination | Completed — 283 breeds |
+| Shared `Breed` model | Implemented |
+| Cat and Dog mappers | Implemented |
+| Provider adapters and interface | Implemented |
+| `BreedService` facade | Implemented |
+| Weight normalization | Implemented |
+| Basic data-quality checks | Completed |
+| Search and filtering | Implemented |
+| `search_pets_tool` | Implemented and tested |
+| `get_breed_info_tool` | Implemented and tested |
+| `create_care_plan_tool` | Implemented and tested |
+| LangChain tool execution | Tested locally |
+| Qwen agent integration | Pending |
+| Diet estimation | Sprint 2 |
+
+**Current catalog:** 390 normalized breed records (107 cats, 283 dogs) at the time of testing.
+
+**Known limitations:** The Cat API responses lack structured care and compatibility ratings. Seven cat records contain malformed weight data. One dog record is missing most numerical traits. Missing data is preserved rather than estimated.
+
+---
 
 ## 5. LangChain Tools
 
@@ -669,13 +669,7 @@ Pass `pet_tools` to the team's LangChain agent configuration or tool-binding mec
 
 Tool execution can be tested without Qwen by using `.invoke()` directly.
 
-### Notes for integration
+### Reliability and Speed
 
-- Tools retrieve breed profiles from external APIs; they do not search a SQLite database or live adoption listings.
-- API access requires internet connectivity and the appropriate credentials.
-- `search_pets_tool` returns all matching records; callers should consider limiting results before including them in an LLM context.
-- Numerical compatibility filters currently work best for dogs because equivalent cat ratings are unavailable.
-- Repeated tool calls currently retrieve API data again; caching can be added later.
-- Qwen agent configuration and orchestration are handled separately by the team.
-
-**Tool interface:** LangChain tools → Python services → normalized breed records. Teammates only need the imports, input parameters, and `.invoke()` examples above.
+- **Current fetching:** Every breed-related tool call fetch the selected species' breeds again. The Cat API returns all breeds in one request; the Dog API requires multiple requests, fetching 20 breeds per page.
+- **Potential improvement:** Store breeds in an internal database and refresh them periodically to reduce API calls and improve speed and reliability.
