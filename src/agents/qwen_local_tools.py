@@ -2,6 +2,7 @@ import json
 import re
 import time
 import torch
+from src.agents.qwen import MODEL_ID, model, processor, tokenizer
 from src.tools import PET_TOOLS
 
 LOCAL_TOOLS = [
