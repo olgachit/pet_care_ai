@@ -33,9 +33,11 @@ class BreedService:
         self,
         species: str,
         max_weight_kg: float | None = None,
-        max_exercise_minutes: int | None = None,
+        energy_level: int | None = None,
         max_shedding: int | None = None,
-        min_apartment_rating: int | None = None
+        apartment_friendly: int | None = None,
+        hypoallergenic: bool = False
+
     ) -> list[Breed]:
         """
         Search breeds using optional lifestyle filters.
@@ -43,9 +45,10 @@ class BreedService:
         Input:
             species: "cat" or "dog"
             max_weight_kg: Maximum breed weight in kg.
-            max_exercise_minutes: Maximum daily exercise minutes.
+            energy_level: Energy level (low, medium, high)(1-5).
             max_shedding: Maximum shedding rating (1-5).
-            min_apartment_rating: Minimum apartment suitability rating (1-5).
+            apartment_friendly: Apartment suitability rating (1-5).
+            hypoallergenic: True to filter for hypoallergenic breeds.
 
         Output:
             List of matching Breed objects.
@@ -59,21 +62,24 @@ class BreedService:
             ):
                 raise ValueError("max_weight_kg must be a positive finite number")
 
-        # Validate exercise minutes
-        if max_exercise_minutes is not None:
+
+        # Validate energy level
+        if energy_level is not None:
             if (
-                isinstance(max_exercise_minutes, bool)
-                or not isinstance(max_exercise_minutes, int)
-                or max_exercise_minutes < 0
+                isinstance(energy_level, bool)
+                or not isinstance(energy_level, int)
+                or not 1 <= energy_level <= 5
             ):
-                raise ValueError(
-                    "max_exercise_minutes must be a non-negative integer"
-                )
+                raise ValueError("energy_level must be an integer between 1 and 5")
+
+        # Validate hypoallergenic
+        if not isinstance(hypoallergenic, bool):
+            raise ValueError("hypoallergenic must be a boolean")
 
         # Validate rating filters
         for field_name, value in {
             "max_shedding": max_shedding,
-            "min_apartment_rating": min_apartment_rating
+            "apartment_friendly": apartment_friendly
         }.items():
             if value is not None:
                 if (
@@ -95,12 +101,12 @@ class BreedService:
                 and breed.weight.max_kg <= max_weight_kg
             ]
 
-        # Filter by exercise
-        if max_exercise_minutes is not None:
+        # Filter by energy level
+        if energy_level is not None:
             breeds = [
                 breed for breed in breeds
-                if breed.traits.exercise_minutes is not None
-                and breed.traits.exercise_minutes <= max_exercise_minutes
+                if breed.traits.energy is not None
+                and breed.traits.energy <= energy_level
             ]
 
         # Filter by shedding
@@ -111,13 +117,20 @@ class BreedService:
                 and breed.traits.shedding <= max_shedding
             ]
 
+        # Filter by hypoallergenic
+        if hypoallergenic:
+            breeds = [
+                breed for breed in breeds
+                if breed.traits.hypoallergenic is True
+            ]
+
         # Filter by apartment suitability
-        if min_apartment_rating is not None:
+        if apartment_friendly is not None:
             breeds = [
                 breed for breed in breeds
                 if isinstance(breed.traits.apartment_friendly, int)
                 and not isinstance(breed.traits.apartment_friendly, bool)
-                and breed.traits.apartment_friendly >= min_apartment_rating
+                and breed.traits.apartment_friendly >= apartment_friendly
             ]
 
         return breeds

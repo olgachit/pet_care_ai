@@ -129,7 +129,7 @@ def map_dog_breed(raw: dict) -> Breed:
 
         weight=parse_dog_weight(attributes),
 
-        # Cat API does not provide compatibility with cats.
+        # Dog API does not provide compatibility with cats.
         traits=BreedTraits(
             energy=traits.get("energy"),
             exercise_minutes=traits.get("exercise_minutes"),

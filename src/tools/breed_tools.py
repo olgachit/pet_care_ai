@@ -7,11 +7,12 @@ from src.services.care_plan_service import create_care_plan
 
 @tool
 def search_pets_tool(
-    species: str,
+    species: str = "any",
+    hypoallergenic: bool = False,
+    apartment_friendly: int | None = None,
     max_weight_kg: float | None = None,
-    max_exercise_minutes: int | None = None,
     max_shedding: int | None = None,
-    min_apartment_rating: int | None = None
+    energy_level: int | None = None
 ) -> list[dict]:
     """
     Search pet breeds using lifestyle and care requirements.
@@ -19,9 +20,10 @@ def search_pets_tool(
     Args:
         species: "cat" or "dog".
         max_weight_kg: Maximum breed weight in kilograms.
-        max_exercise_minutes: Maximum daily exercise requirement.
+        energy_level: Energy level rating(1-5).
         max_shedding: Maximum shedding rating (1-5).
-        min_apartment_rating: Minimum apartment suitability rating (1-5).
+        apartment_friendly: Apartment suitability rating (1-5).
+        hypoallergenic: True to filter for hypoallergenic breeds.
 
     Returns:
         List of matching breed dictionaries.
@@ -31,10 +33,13 @@ def search_pets_tool(
     breeds = service.search_breeds(
         species=species,
         max_weight_kg=max_weight_kg,
-        max_exercise_minutes=max_exercise_minutes,
+        energy_level=energy_level,
         max_shedding=max_shedding,
-        min_apartment_rating=min_apartment_rating
+        apartment_friendly=apartment_friendly,
+        hypoallergenic=hypoallergenic
     )
+
+    breeds = list(breeds)[:20]
 
     return [
         {
@@ -44,9 +49,11 @@ def search_pets_tool(
             "name": breed.name,
             "weight_min_kg": breed.weight.min_kg,
             "weight_max_kg": breed.weight.max_kg,
-            "exercise_minutes": breed.traits.exercise_minutes,
+            "energy_level": breed.traits.energy,
             "shedding": breed.traits.shedding,
-            "apartment_friendly": breed.traits.apartment_friendly
+            "apartment_friendly": breed.traits.apartment_friendly,
+            "hypoallergenic": breed.traits.hypoallergenic,
+            "image_url": breed.image.url if breed.image else None,
         }
         for breed in breeds
     ]

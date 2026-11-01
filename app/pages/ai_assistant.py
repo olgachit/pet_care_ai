@@ -3,6 +3,7 @@ import streamlit as st
 from src.agents.groq_agent import run_groq_agent
 from src.agents.groq_setup import GROQ_CLIENT, MODEL_ID
 
+
 def show_ai_assistant():
 
     st.title("💬 AI Assistant")
