@@ -91,35 +91,64 @@ flowchart TB
 | Abstract Base Class | `BreedProvider` | Define the `get_breeds()` contract |
 | Service separation | `CarePlanService` functionality | Separate care checklist logic from breed retrieval |
 
-### Provider Architecture — Adapter and Facade
+## Adapter Design Pattern
+
+The Adapter Pattern allows `BreedService` to work with different external APIs through a common `BreedProvider` interface.
+
+- **Client:** `BreedService` — uses the common interface.
+- **Target:** `BreedProvider` — defines the abstract `get_breeds()` method.
+- **Adapters:** `CatBreedProvider`, `DogBreedProvider` — adapt API-specific retrieval and return standardized `Breed` objects.
+- **Adaptees:** `cat_api.py`, `dog_api.py` — provide API-specific functions that fetch raw data.
+
+### Class Diagram
 
 ```mermaid
 classDiagram
-    class BreedProvider {
-        <<abstract>>
-        +get_breeds() list~Breed~
-    }
-
-    class CatBreedProvider {
-        +get_breeds() list~Breed~
-    }
-
-    class DogBreedProvider {
-        +get_breeds() list~Breed~
-    }
+    direction TB
 
     class BreedService {
+        <<Client>>
         -providers: dict
         +get_breeds(species) list~Breed~
         +search_breeds(species, filters) list~Breed~
         +get_breed_info(species, name) Breed
     }
 
+    class BreedProvider {
+        <<Target - Abstract>>
+        +get_breeds() list~Breed~
+    }
+
+    class CatBreedProvider {
+        <<Adapter>>
+        +get_breeds() list~Breed~
+    }
+
+    class DogBreedProvider {
+        <<Adapter>>
+        +get_breeds() list~Breed~
+    }
+
+    class CatAPI {
+        <<Adaptee - Module>>
+        +get_cat_breeds() list
+    }
+
+    class DogAPI {
+        <<Adaptee - Module>>
+        +get_dog_breeds(limit, page) dict
+    }
+
+    BreedService --> BreedProvider : uses
+
     BreedProvider <|-- CatBreedProvider
     BreedProvider <|-- DogBreedProvider
 
-    BreedService --> BreedProvider : uses
+    CatBreedProvider --> CatAPI : calls
+    DogBreedProvider --> DogAPI : calls
 ```
+
+**Note:** `CatAPI` and `DogAPI` represent the actual `cat_api.py` and `dog_api.py` modules, not Python classes. The Providers also use their respective Mappers to convert raw API data into standardized `Breed` objects.
 
 ### Breed Model — Composition
 
