@@ -1,5 +1,29 @@
 # Pet Care — Data Pipeline & Design Patterns
 
+> **Important Notes**
+>
+> - This document describes the current Pet Care architecture, data flow, design patterns, and LangChain tools.
+> - **Implemented:** Cat/Dog API integration, Providers, Mappers, standardized Breed models, BreedService, and three LangChain tools.
+> - **Pending:** Qwen AI Agent integration, which is handled separately by teammates.
+> - **Database:** No SQLite is currently used. Breed information comes directly from external APIs.
+> - **Diagrams:** Some diagrams illustrate conceptual relationships or planned interactions rather than fully implemented end-to-end execution.
+
+## Table of Contents
+
+1. [Data Pipeline Overview](#1-data-pipeline-overview) — High-level flow from external APIs to the AI agent.
+2. [Detailed Data Pipeline](#2-detailed-data-pipeline) — Components and responsibilities across the application layers.
+3. [Design Patterns & OOP Principles](#3-design-patterns--oop-principles) — Architecture decisions and component relationships.
+   - [Adapter Design Pattern](#adapter-design-pattern) — Common interface for different APIs.
+   - [Mapper — Data Normalization](#mapper--data-normalization) — Converting raw JSON into standardized Breed objects.
+   - [Breed Model — Composition](#breed-model--composition) — Organizing breed attributes using has-a relationships.
+   - [Complete Architecture Integration Diagram](#optional--complete-architecture-integration-diagram) *(Optional)* — Combined view of the main components.
+4. [Implementation Status](#4-implementation-status) — Completed features, pending work, and known limitations.
+5. [Sequence Diagram — Breed Search](#5-sequence-diagram--breed-search) — Order of calls and returned data during a breed search.
+   - [Example Interaction](#example-interaction) — Practical example of searching for suitable dogs.
+6. [LangChain Tools](#5-langchain-tools) — Installation, tool inputs, usage examples, and teammate integration.
+
+---
+
 ## 1. Data Pipeline Overview
 
 This diagram provides a high-level overview of how breed information flows through Pet Care, from external APIs to the Qwen AI Agent. Each layer has a specific responsibility, including retrieving data, normalizing it, filtering breeds, and exposing functionality through LangChain tools.
@@ -84,31 +108,39 @@ flowchart TB
     T3 -.-> AGENT
 ```
 
-## 3. Design Patterns
+## 3. Design Patterns & OOP Principles
 
-Our architecture uses several design patterns and OOP principles to separate responsibilities and make the application easier to maintain and extend.
+Our Pet Care architecture uses design patterns and OOP principles to separate responsibilities, reduce dependencies between components, and make the system easier to maintain and extend.
+
+Each pattern addresses a different part of the application, from integrating external APIs to organizing standardized breed information.
 
 | Pattern / Principle | Implementation | Purpose |
 |---|---|---|
-| Adapter | `CatBreedProvider`, `DogBreedProvider` | Common interface across APIs |
-| Facade | `BreedService` | Centralized breed retrieval and filtering |
-| Mapper | `map_cat_breed()`, `map_dog_breed()` | Convert raw JSON into standardized `Breed` objects |
-| Composition | `Breed`, `LifeSpan`, `WeightRange`, `BreedTraits`, `BreedImage` | Group related breed information |
-| Abstract Base Class | `BreedProvider` | Define the `get_breeds()` contract |
-| Service separation | `CarePlanService` functionality | Separate care checklist logic from breed retrieval |
+| **Adapter Pattern** | `CatBreedProvider`, `DogBreedProvider` | Adapt different API retrieval mechanisms to the common `BreedProvider` interface, returning `list[Breed]`. |
+| **Facade Pattern** | `BreedService` | Provides a centralized interface for retrieving, searching, and filtering breeds while hiding Provider details. |
+| **Mapper** | `cat_breed_mapper.py`, `dog_breed_mapper.py` | Transform API-specific JSON records into standardized `Breed` objects. |
+| **Composition (Has-a)** | `Breed` contains `LifeSpan`, `WeightRange`, `BreedTraits`, `BreedImage` | Organizes related breed attributes into smaller objects rather than placing everything directly inside `Breed`. |
+| **Abstraction (ABC)** | `BreedProvider` | Defines the common `get_breeds()` contract that concrete Providers must implement. |
+| **Separation of Concerns** | `care_plan_service.py` | Keeps care checklist generation separate from API retrieval, data normalization, and breed filtering. |
 
 ## Adapter Design Pattern
 
-The Adapter Pattern allows `BreedService` to work with different external APIs through a common `BreedProvider` interface.
+The Adapter Pattern allows `BreedService` to retrieve cat and dog information through the same `BreedProvider` interface, even though the external APIs have different request methods, response formats, and pagination mechanisms.
 
-- **Client:** `BreedService` — uses the common interface.
-- **Target:** `BreedProvider` — defines the abstract `get_breeds()` method.
-- **Adapters:** `CatBreedProvider`, `DogBreedProvider` — adapt API-specific retrieval and return standardized `Breed` objects.
-- **Adaptees:** `cat_api.py`, `dog_api.py` — provide API-specific functions that fetch raw data.
+In our implementation, the Provider classes act as Adapters. They coordinate API-specific retrieval and mapping, then return standardized `Breed` objects to the Service layer.
+
+**Adapter Pattern roles:**
+
+- **Client:** `BreedService` — requests breed information through the common interface.
+- **Target:** `BreedProvider` — defines the abstract `get_breeds()` method expected by the Client.
+- **Adapters:** `CatBreedProvider`, `DogBreedProvider` — implement the Target interface and adapt each API's retrieval process.
+- **Adaptees:** `cat_api.py`, `dog_api.py` — provide API-specific functions that retrieve raw data.
 
 ### Class Diagram
 
-The class diagram illustrates how the Adapter Pattern is implemented in Pet Care. `BreedService` communicates through the abstract `BreedProvider` interface, while `CatBreedProvider` and `DogBreedProvider` adapt their respective API clients. This hides API-specific differences from the Service Layer.
+The following diagram shows how the Adapter Pattern is organized. `BreedService` depends on the common `BreedProvider` abstraction rather than handling each external API directly.
+
+Both concrete Providers implement `get_breeds()`, allowing the Service to retrieve breed information through a consistent interface regardless of the original API.
 
 ```mermaid
 classDiagram
@@ -158,9 +190,80 @@ classDiagram
 
 **Note:** `CatAPI` and `DogAPI` represent the actual `cat_api.py` and `dog_api.py` modules, not Python classes. The Providers also use their respective Mappers to convert raw API data into standardized `Breed` objects.
 
+### Mapper — Data Normalization
+
+The Mapper is responsible for converting external API data into our application's standardized `Breed` model.
+
+The Cat and Dog APIs return different JSON structures. For example, the Cat API represents lifespan as a string such as `"14 - 17"`, while the Dog API provides separate minimum and maximum values.
+
+Each Mapper handles its source-specific format and creates an instance of the same `Breed` class defined in `src/models/breed.py`.
+
+The Mapper does not retrieve data from the API directly. Instead, the corresponding Provider calls it after retrieving the raw records.
+
+```mermaid
+classDiagram
+    direction TB
+
+    class CatBreedProvider {
+        <<Caller>>
+        +get_breeds() list~Breed~
+    }
+
+    class DogBreedProvider {
+        <<Caller>>
+        +get_breeds() list~Breed~
+    }
+
+    class CatBreedMapper {
+        <<Mapper - Module>>
+        +map_cat_breed(raw) Breed
+        +parse_lifespan(value) LifeSpan
+        +parse_weight(value) WeightRange
+    }
+
+    class DogBreedMapper {
+        <<Mapper - Module>>
+        +map_dog_breed(raw) Breed
+        +parse_dog_weight(attributes) WeightRange
+    }
+
+    class Breed {
+        <<Standardized Model>>
+        +name: str
+        +species: str
+        +lifespan: LifeSpan
+        +weight: WeightRange
+        +traits: BreedTraits
+        +image: BreedImage
+    }
+
+    CatBreedProvider --> CatBreedMapper : calls
+    DogBreedProvider --> DogBreedMapper : calls
+
+    CatBreedMapper ..> Breed : creates
+    DogBreedMapper ..> Breed : creates
+
+    CatBreedProvider ..> Breed : collects and returns
+    DogBreedProvider ..> Breed : collects and returns
+```
+
+**Key relationships:**
+
+- **Provider → Mapper:** Passes raw API records to the appropriate mapping function.
+- **Mapper → Breed:** Converts the fields and values into the standardized structure and creates a `Breed` object.
+- **Provider → Breed:** Collects the mapped objects and returns `list[Breed]` to the Service layer.
+
+**Important:** Both Mappers return exactly the same Python object type (`Breed`), but the values may differ depending on the source API. Missing attributes are preserved as `None` rather than invented.
+
+**Note:** `CatBreedMapper` and `DogBreedMapper` represent Python modules containing mapping functions, not actual classes. Each Mapper returns one `Breed` object per record, while the Provider returns a list of `Breed` objects.
+
 ### Breed Model — Composition
 
-This diagram illustrates the **Composition (has-a) relationship** in our standardized data model. A `Breed` object contains smaller objects such as `LifeSpan`, `WeightRange`, and `BreedTraits` to organize related attributes. Both Cat and Dog Mappers create objects using this same structure, even when some attribute values are missing.
+The standardized `Breed` model uses **Composition (has-a relationships)** to organize related breed information.
+
+Instead of defining all attributes directly inside `Breed`, we use smaller dataclasses such as `LifeSpan`, `WeightRange`, `BreedTraits`, and `BreedImage`.
+
+For example, a `Breed` object has a `LifeSpan` object containing `min_years` and `max_years`. This keeps the model organized and allows both Mappers to create objects following the same structure.
 
 ```mermaid
 classDiagram
@@ -206,6 +309,114 @@ classDiagram
     Breed "1" *-- "1" BreedTraits
     Breed "1" *-- "0..1" BreedImage
 ```
+
+**Composition relationships:**
+
+- `Breed` contains one `LifeSpan` object.
+- `Breed` contains one `WeightRange` object.
+- `Breed` contains one `BreedTraits` object.
+- `Breed` may contain one `BreedImage` object.
+
+The `Breed` class defines the standardized data structure, while the Mappers are responsible for creating and populating these objects.
+
+For missing attributes, our dataclasses use default values such as `None`. This ensures that Cat and Dog breeds have the same structure even when their available information differs.
+
+## Optional — Complete Architecture Integration Diagram
+
+The previous diagrams explain individual patterns and responsibilities. This optional diagram combines them to show how the main components work together in the Pet Care architecture.
+
+`BreedService` acts as the Facade and uses the common `BreedProvider` interface. The Provider Adapters retrieve raw records through their API clients, call the appropriate Mappers, and collect the resulting standardized `Breed` objects.
+
+The objects are then returned to `BreedService`, where they can be searched, filtered, or retrieved by name.
+
+```mermaid
+classDiagram
+    direction TB
+
+    class BreedService {
+        <<Facade>>
+        +get_breeds(species) list~Breed~
+        +search_breeds(species, filters) list~Breed~
+        +get_breed_info(species, name) Breed
+    }
+
+    class BreedProvider {
+        <<Target - Abstract>>
+        +get_breeds() list~Breed~
+    }
+
+    class CatBreedProvider {
+        <<Adapter>>
+        +get_breeds() list~Breed~
+    }
+
+    class DogBreedProvider {
+        <<Adapter>>
+        +get_breeds() list~Breed~
+    }
+
+    class CatAPI {
+        <<Adaptee - Module>>
+        +get_cat_breeds() list
+    }
+
+    class DogAPI {
+        <<Adaptee - Module>>
+        +get_dog_breeds(limit, page) dict
+    }
+
+    class CatBreedMapper {
+        <<Mapper - Module>>
+        +map_cat_breed(raw) Breed
+        +parse_lifespan(value) LifeSpan
+        +parse_weight(value) WeightRange
+    }
+
+    class DogBreedMapper {
+        <<Mapper - Module>>
+        +map_dog_breed(raw) Breed
+        +parse_dog_weight(attributes) WeightRange
+    }
+
+    class Breed {
+        <<Standardized Model>>
+        +source: str
+        +external_id: str
+        +species: str
+        +name: str
+        +lifespan: LifeSpan
+        +weight: WeightRange
+        +traits: BreedTraits
+        +image: BreedImage
+    }
+
+    BreedService --> BreedProvider : uses
+
+    BreedProvider <|-- CatBreedProvider
+    BreedProvider <|-- DogBreedProvider
+
+    CatBreedProvider --> CatAPI : fetches raw data
+    DogBreedProvider --> DogAPI : fetches raw data
+
+    CatBreedProvider --> CatBreedMapper : calls
+    DogBreedProvider --> DogBreedMapper : calls
+
+    CatBreedMapper ..> Breed : creates
+    DogBreedMapper ..> Breed : creates
+
+    CatBreedProvider ..> Breed : returns list
+    DogBreedProvider ..> Breed : returns list
+```
+
+### Key Architectural Relationships
+
+- **Adapter Pattern:** The Providers implement the common `BreedProvider` interface and hide differences in API retrieval, including Dog API pagination.
+- **Mapper:** Converts API-specific data into standardized `Breed` objects without exposing raw JSON structures to the Service layer.
+- **Standardized Model:** The shared `Breed` class defines a consistent representation for cat and dog breed information.
+- **Composition:** The `Breed` model groups related information into nested objects such as `LifeSpan`, `WeightRange`, and `BreedTraits`.
+- **Facade Pattern:** `BreedService` provides a centralized interface for retrieving, searching, and filtering breed information.
+
+**Note:** `CatAPI`, `DogAPI`, `CatBreedMapper`, and `DogBreedMapper` represent Python modules, not actual classes. This is a conceptual UML diagram combining class relationships and module dependencies.
 
 ## 4. Implementation Status
 
