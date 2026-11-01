@@ -4,9 +4,14 @@ from PIL import Image, ImageDraw
 import base64
 from pathlib import Path
 import sys
-sys.path.insert(0, "/content/pet_care_ai/app")
 
-from components.styles import apply_global_styles
+# Get the project root directory
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+# Add project root to Python path
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from app.components.styles import apply_global_styles
 
 # Page configuration
 st.set_page_config(

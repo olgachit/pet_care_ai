@@ -1,5 +1,7 @@
 
 import streamlit as st
+from src.agents.groq_agent import run_groq_agent
+from src.agents.groq_setup import GROQ_CLIENT, MODEL_ID
 
 def show_ai_assistant():
 
@@ -45,15 +47,60 @@ def show_ai_assistant():
             }
         )
 
+        # Prepare previous conversation as context
+        conversation = "\n".join(
+            f'{message["role"]}: {message["content"]}'
+            for message in st.session_state.chat_history[:-1]
+        )
+
+        question = f"""
+        Previous conversation:
+        {conversation}
+
+        New user question:
+        {user_input}
+
+        Respond naturally and use the available pet-care tools
+        when necessary.
+        """
+
+        # Generate Qwen response
+        with st.chat_message("assistant"):
+
+            with st.spinner("🐾 Thinking..."):
+
+                try:
+                    result = run_groq_agent(
+                        client=GROQ_CLIENT,
+                        model_id=MODEL_ID,
+                        question=question
+                    )
+
+                    answer = result.get(
+                        "answer",
+                        "Sorry, I couldn't generate a response."
+                    )
+
+                    st.markdown(answer)
+
+                except Exception as e:
+
+                    answer = (
+                        "Sorry, something went wrong while "
+                        f"generating a response: {e}"
+                    )
+
+                    st.error(answer)
+
+        # Save assistant response
+        st.session_state.chat_history.append(
+            {
+                "role": "assistant",
+                "content": answer
+            }
+        )
+
         st.rerun()
-
-
-    # Backend connection placeholder
-    st.info(
-        "AI response generation will be connected after "
-        "the model and tools have been tested and evaluated."
-    )
-
 
 # Display page
 show_ai_assistant()
