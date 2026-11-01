@@ -106,7 +106,7 @@ def execute_api_calls(parsed_calls):
 
 
 def run_groq_agent(
-    client, model_id, question, max_rounds=5, max_tool_calls=8,
+    client, model_id, question, max_rounds=6, max_tool_calls=8,
     verbose=True
 ):
     """Request Groq tool calls, execute them locally, and feed results back."""
