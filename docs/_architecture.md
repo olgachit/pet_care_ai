@@ -2,6 +2,8 @@
 
 ## 1. Data Pipeline Overview
 
+This diagram provides a high-level overview of how breed information flows through Pet Care, from external APIs to the Qwen AI Agent. Each layer has a specific responsibility, including retrieving data, normalizing it, filtering breeds, and exposing functionality through LangChain tools.
+
 ```mermaid
 flowchart TD
     A["External APIs<br/>Cat API / Dog API"]
@@ -24,6 +26,8 @@ flowchart TD
 ```
 
 ## 2. Detailed Data Pipeline
+
+This diagram expands the data pipeline into five main layers. The API clients fetch raw information, Providers coordinate retrieval and mapping, and Mappers convert records into standardized `Breed` objects. The Service Layer handles breed searches and care plans, while LangChain tools expose these operations to the planned AI agent.
 
 ```mermaid
 flowchart TB
@@ -82,6 +86,8 @@ flowchart TB
 
 ## 3. Design Patterns
 
+Our architecture uses several design patterns and OOP principles to separate responsibilities and make the application easier to maintain and extend.
+
 | Pattern / Principle | Implementation | Purpose |
 |---|---|---|
 | Adapter | `CatBreedProvider`, `DogBreedProvider` | Common interface across APIs |
@@ -101,6 +107,8 @@ The Adapter Pattern allows `BreedService` to work with different external APIs t
 - **Adaptees:** `cat_api.py`, `dog_api.py` — provide API-specific functions that fetch raw data.
 
 ### Class Diagram
+
+The class diagram illustrates how the Adapter Pattern is implemented in Pet Care. `BreedService` communicates through the abstract `BreedProvider` interface, while `CatBreedProvider` and `DogBreedProvider` adapt their respective API clients. This hides API-specific differences from the Service Layer.
 
 ```mermaid
 classDiagram
@@ -151,6 +159,8 @@ classDiagram
 **Note:** `CatAPI` and `DogAPI` represent the actual `cat_api.py` and `dog_api.py` modules, not Python classes. The Providers also use their respective Mappers to convert raw API data into standardized `Breed` objects.
 
 ### Breed Model — Composition
+
+This diagram illustrates the **Composition (has-a) relationship** in our standardized data model. A `Breed` object contains smaller objects such as `LifeSpan`, `WeightRange`, and `BreedTraits` to organize related attributes. Both Cat and Dog Mappers create objects using this same structure, even when some attribute values are missing.
 
 ```mermaid
 classDiagram
@@ -225,6 +235,8 @@ classDiagram
 
 ## 5. Sequence Diagram — Breed Search
 
+This sequence diagram shows how the components communicate during a breed search. Unlike the data pipeline diagrams, it focuses on the **order of function calls and returned data**. It also demonstrates how the Adapter Pattern allows the Service to use either the Cat or Dog Provider through the same interface.
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -272,10 +284,12 @@ sequenceDiagram
 ```
 
 ---
+
 ## Example Interaction
 
-
 The following diagram illustrates how `search_pets_tool` retrieves and filters breed information.
+
+For example, when a user requests small, low-shedding dogs, the tool calls `BreedService`, which retrieves normalized breeds through `DogBreedProvider`. The Service applies the requested filters, and the matching results are returned through the LangChain tool for the AI agent to explain.
 
 ```mermaid
 sequenceDiagram
