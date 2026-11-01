@@ -118,18 +118,25 @@ def run_groq_agent(
     }
     start = time.perf_counter()
     seen_signature = None
+    successful_searches = 0
+    MAX_SEARCHES = 5
 
     try:
         for turn in range(1, max_rounds + 1):
-            response = client.chat.completions.create(
-                model=model_id,
-                messages=messages,
-                tools=GROQ_TOOL_SCHEMAS,
-                # Require a tool on the first turn; later turns can finish.
-                tool_choice="required" if turn == 1 else "auto",
-                parallel_tool_calls=False,
-                max_completion_tokens=512,
-            )
+            request_args = {
+                "model": model_id,
+                "messages": messages,
+                "parallel_tool_calls": False,
+                "max_completion_tokens": 1024,
+            }
+
+            if successful_searches < MAX_SEARCHES:
+                request_args["tools"] = GROQ_TOOL_SCHEMAS
+                request_args["tool_choice"] = (
+                    "required" if turn == 1 else "auto"
+                )
+
+            response = client.chat.completions.create(**request_args)
 
             if response.usage:
                 trace["prompt_tokens"] += response.usage.prompt_tokens or 0
@@ -176,6 +183,12 @@ def run_groq_agent(
             results = execute_api_calls(parsed_calls)
             if len(results) != len(api_calls):
                 raise RuntimeError("Tool executor returned the wrong result count")
+            for call, result in zip(parsed_calls, results):
+                if (
+                    call["name"] == "search_pets_tool"
+                    and result["status"] == "ok"
+                ):
+                    successful_searches += 1
 
             this_turn["calls"] = parsed_calls
             this_turn["results"] = results
@@ -204,6 +217,20 @@ def run_groq_agent(
                     "tool_call_id": call.id,
                     "content": json.dumps(result, ensure_ascii=False),
                 })
+                if successful_searches >= MAX_SEARCHES:
+                    messages.append({
+                    "role": "user",
+                    "content": (
+                        "You have completed all permitted breed searches. "
+                        "Now provide your final answer using the search results "
+                        "already available in this conversation. "
+                        "Do not search again. "
+                        "Do not write tool calls, XML tags, or function-call syntax. "
+                        "Give the user actual breed recommendations. "
+                        "Compare the breeds against the original requirements, "
+                        "explain any compromises, and mention missing information."
+                    )
+                    })
                 if verbose:
                     print("  ", call.function.name, "->", result["status"])
 

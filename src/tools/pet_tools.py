@@ -14,14 +14,24 @@ from src.services.breed_normalizer import (
 def search_pets_tool(
     species: str = "any",
     hypoallergenic: bool = False,
-    apartment_friendly: bool = False,
-    exercise_level: str = ""
+    apartment_friendly: int | None = None,
+    max_weight_kg: float | None = None,
+    max_shedding: int | None = None,
+    energy_level: str = ""
 ) -> list:
     """
-    Search dog and cat breeds based on user preferences.
+    Search pet breeds using lifestyle and care requirements.
 
-    Filters include species, allergies, apartment suitability
-    and exercise requirements.
+    Args:
+        species: "cat" or "dog".
+        max_weight_kg: Maximum breed weight in kilograms.
+        energy_level: Maximum energy level (1-5).
+        max_shedding: Maximum shedding rating (1-5).
+        apartment_friendly: Minimum apartment suitability rating (1-5).
+        hypoallergenic: True to filter for hypoallergenic breeds.
+
+    Returns:
+        List of matching breed dictionaries.
     """
 
     results = []
@@ -49,12 +59,22 @@ def search_pets_tool(
             if breed.get("hypoallergenic") not in (True, 1):
                 continue
 
-        if apartment_friendly:
-            if breed.get("apartment_friendly") not in (True, 1):
+        rating = breed.get("apartment_friendly")
+
+        if apartment_friendly is not None:
+            if rating is None or rating < apartment_friendly:
                 continue
 
-        if exercise_level:
-            if str(breed.get("energy", "")).lower() != exercise_level.lower():
+        if energy_level:
+            if str(breed.get("energy", "")).lower() != energy_level.lower():
+                continue
+
+        if max_weight_kg is not None:
+            if breed.get("weight_max_kg") is None or breed["weight_max_kg"] > max_weight_kg:
+                continue
+
+        if max_shedding is not None:
+            if breed.get("shedding") is None or breed["shedding"] > max_shedding:
                 continue
 
         filtered.append(breed)
@@ -68,8 +88,14 @@ def get_breed_info_tool(
     species: str
 ) -> dict:
     """
-    Retrieve detailed information about a selected
-    dog or cat breed.
+    Retrieve detailed information about a specific pet breed.
+
+    Args:
+        species: Animal species ("cat" or "dog").
+        name: Exact breed name (case-insensitive).
+
+    Returns:
+        Dictionary containing breed information or an error message.
     """
 
     if species.lower() == "dog":
