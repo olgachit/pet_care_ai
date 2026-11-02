@@ -116,11 +116,11 @@ Each pattern addresses a different part of the application, from integrating ext
 
 | Pattern / Principle | Implementation | Purpose |
 |---|---|---|
-| **Adapter Pattern** | `CatBreedProvider`, `DogBreedProvider` | Adapt different API retrieval mechanisms to the common `BreedProvider` interface, returning `list[Breed]`. |
+| **Adapter Pattern** | `CatBreedProvider`, `DogBreedProvider` | Adapt different API retrieval mechanisms to the common `BreedProvider` interface, supporting both full breed lists (`list[Breed]`) and individual breed lookups (`Breed | None`). |
 | **Facade Pattern** | `BreedService` | Provides a centralized interface for retrieving, searching, and filtering breeds while hiding Provider details. |
 | **Mapper** | `cat_breed_mapper.py`, `dog_breed_mapper.py` | Transform API-specific JSON records into standardized `Breed` objects. |
 | **Composition (Has-a)** | `Breed` contains `LifeSpan`, `WeightRange`, `BreedTraits`, `BreedImage` | Organizes related breed attributes into smaller objects rather than placing everything directly inside `Breed`. |
-| **Abstraction (ABC)** | `BreedProvider` | Defines the common `get_breeds()` contract that concrete Providers must implement. |
+| **Abstraction (ABC)** | `BreedProvider` | Defines the common `get_breeds()` and `get_breed_info(name)` contract that concrete Providers must implement. |
 | **Separation of Concerns** | `care_plan_service.py` | Keeps care checklist generation separate from API retrieval, data normalization, and breed filtering. |
 
 ## Adapter Design Pattern
@@ -132,7 +132,7 @@ In our implementation, the Provider classes act as Adapters. They coordinate API
 **Adapter Pattern roles:**
 
 - **Client:** `BreedService` — requests breed information through the common interface.
-- **Target:** `BreedProvider` — defines the abstract `get_breeds()` method expected by the Client.
+- **Target:** `BreedProvider` — defines the abstract `get_breeds()` and `get_breed_info(name)` method expected by the Client.
 - **Adapters:** `CatBreedProvider`, `DogBreedProvider` — implement the Target interface and adapt each API's retrieval process.
 - **Adaptees:** `cat_api.py`, `dog_api.py` — provide API-specific functions that retrieve raw data.
 
@@ -157,16 +157,19 @@ classDiagram
     class BreedProvider {
         <<Target - Abstract>>
         +get_breeds() list~Breed~
+        +get_breed_info(name)
     }
 
     class CatBreedProvider {
         <<Adapter>>
         +get_breeds() list~Breed~
+        +get_breed_info(name)
     }
 
     class DogBreedProvider {
         <<Adapter>>
         +get_breeds() list~Breed~
+        +get_breed_info(name)
     }
 
     class CatAPI {
