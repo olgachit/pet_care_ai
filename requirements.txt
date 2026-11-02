@@ -1,0 +1,21 @@
+# LangChain
+langchain
+langchain-core
+
+# Qwen
+transformers>=4.57.0
+accelerate
+bitsandbytes
+pillow
+
+# Deep learning
+torch
+
+# API requests
+requests
+groq
+
+# Environment variables
+python-dotenv
+
+streamlit
