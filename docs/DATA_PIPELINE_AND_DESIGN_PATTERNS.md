@@ -5,7 +5,7 @@
 > - This document describes the current Pet Care architecture, data flow, design patterns, and LangChain tools.
 > - **Implemented:** Cat/Dog API integration, Providers, Mappers, standardized Breed models, BreedService, and three LangChain tools.
 > - **Pending:** Qwen AI Agent integration.
-> - **Database:** No SQLite is currently used. Breed information comes directly from external APIs.
+> - **API:** Breed information comes directly from external APIs.
 > - **Diagrams:** Some diagrams illustrate conceptual relationships or planned interactions rather than fully implemented end-to-end execution.
 
 ## Table of Contents
@@ -20,7 +20,7 @@
 4. [Sequence Diagram — Breed Search](#4-sequence-diagram--breed-search) — Order of calls and returned data during a breed search.
    - [Example Interaction](#example-interaction) — Practical example of searching for suitable dogs.
 5. [Implementation Status](#5-implementation-status) — Completed features, pending work, and known limitations.
-6. [LangChain Tools](#5-langchain-tools) — Installation, tool inputs, usage examples, and teammate integration.
+6. [LangChain Tools](#6-langchain-tools) — Installation, tool inputs, usage examples, and teammate integration.
 
 ---
 
@@ -386,7 +386,7 @@ classDiagram
     class DogAPI {
         <<Adaptee - Module>>
         +get_dog_breeds(limit, page) dict
-        +search_dog_breeds(breed_name) list
+        +search_dog_breed(breed_name) list
     }
 
     class CatBreedMapper {
@@ -559,7 +559,7 @@ sequenceDiagram
 
 ---
 
-## 5. LangChain Tools
+## 6. LangChain Tools
 
 The following tools are ready to use. You do not need to interact with API clients, mappers, providers, or `BreedService` directly.
 
