@@ -171,24 +171,14 @@ class BreedService:
         name: str
     ) -> Breed | None:
         """
-        Retrieve a breed by its exact name.
-
-        Input:
-            species: "cat" or "dog"
-            name: Breed name
-
-        Output:
-            Breed object if found, otherwise None.
+        Retrieve a specific breed using the appropriate provider.
         """
         if not isinstance(name, str) or not name.strip():
             raise ValueError("Breed name cannot be empty")
 
-        breeds = self.get_breeds(species)
+        species = species.strip().lower()
 
-        search_name = name.strip().casefold()
+        if species not in self.providers:
+            raise ValueError(f"Unsupported species: {species}")
 
-        for breed in breeds:
-            if breed.name.casefold() == search_name:
-                return breed
-
-        return None
+        return self.providers[species].get_breed_info(name)
