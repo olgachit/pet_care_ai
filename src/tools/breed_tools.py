@@ -16,17 +16,28 @@ def search_pets_tool(
     temperament: str | None = None
 ) -> list[dict]:
     """
-    Search pet breeds using lifestyle and care requirements.
+    Search the available pet breed database for users who explicitly
+    want to find, discover, or compare suitable breeds.
+
+    WHEN TO USE:
+    - The user asks for breed recommendations.
+    - The user wants to find a breed matching their lifestyle.
+    - The user wants to compare suitable breeds based on preferences.
+
+    DO NOT USE:
+    - For greetings or casual conversation.
+    - For general questions about dogs, cats, or pet care.
+    - When the user only asks what a particular animal or breed is.
+    - When the user has not expressed an intention to find a breed.
 
     Args:
         species: "cat" or "dog".
         max_weight_kg: Maximum breed weight in kilograms.
-        energy_level: Energy level rating(1-5).
+        energy_level: Energy level rating (1-5).
         max_shedding: Maximum shedding rating (1-5).
         apartment_friendly: Apartment suitability rating (1-5).
         hypoallergenic: True to filter for hypoallergenic breeds.
         temperament: Desired temperament traits, comma-separated.
-                     Examples: "playful", "confident, curious".
 
     Returns:
         List of matching breed dictionaries.
@@ -66,7 +77,19 @@ def search_pets_tool(
 @tool
 def get_breed_info_tool(species: str, name: str) -> dict:
     """
-    Retrieve detailed information about a specific pet breed.
+    Retrieve detailed information about a specific, identified pet breed.
+
+    WHEN TO USE:
+    - The user asks for detailed information about a particular breed.
+    - The user asks about the characteristics, temperament, lifespan,
+    exercise, grooming, or suitability of a named breed.
+
+    DO NOT USE:
+    - For general questions about dogs or cats.
+    - For breed recommendations without an identified breed.
+    - For greetings or casual conversation.
+
+    The user must identify the breed and its species.
 
     Args:
         species: Animal species ("cat" or "dog").
@@ -122,18 +145,19 @@ def get_breed_info_tool(species: str, name: str) -> dict:
 
 
 @tool
-def create_care_plan_tool(species: str, breed_name: str) -> dict:
+def create_care_plan_tool(species: str, breed_name: str = "") -> dict:
     """
-    Create a basic adoption preparation checklist for a pet breed.
+    Create a general adoption preparation checklist for a cat or dog.
 
-    Use when users ask how to prepare for adopting a cat or dog.
+    Use when users ask for help preparing to adopt a cat or dog.
+    Breed-specific information is optional.
 
     Args:
         species: Animal species ("cat" or "dog").
-        breed_name: Exact breed name (case-insensitive).
+        breed_name: Optional breed name for additional breed-specific information.
 
     Returns:
-        Dictionary containing preparation checklist categories.
+        Dictionary containing the adoption preparation checklist.
     """
     return create_care_plan(
         species=species,

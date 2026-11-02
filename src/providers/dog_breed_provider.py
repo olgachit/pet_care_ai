@@ -1,5 +1,5 @@
 
-from src.apis.dog_api import get_dog_breeds
+from src.apis.dog_api import get_dog_breeds, search_dog_breed
 from src.mappers.dog_breed_mapper import map_dog_breed
 from src.models.breed import Breed
 from src.providers.breed_provider import BreedProvider
@@ -44,3 +44,15 @@ class DogBreedProvider(BreedProvider):
             page += 1
 
         return all_breeds
+
+    def get_breed_info(self, name: str) -> Breed | None:
+        """
+        Retrieve one dog breed by exact name.
+        """
+        raw_dog = search_dog_breed(name)
+
+        if raw_dog is None:
+            return None
+
+        return map_dog_breed(raw_dog)
+    
