@@ -1,1 +1,20 @@
-print("Pet Care AI agent initialized.")
+import sqlite3
+from pathlib import Path
+
+# Locate project root
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+# Define database location
+DATABASE_DIR = PROJECT_ROOT / "data"
+DATABASE_DIR.mkdir(parents=True, exist_ok=True)
+
+DATABASE_PATH = DATABASE_DIR / "petcare.db"
+
+def get_connection():
+    """Create and return a SQLite database connection."""
+    connection = sqlite3.connect(DATABASE_PATH)
+
+    # Enable foreign-key enforcement
+    connection.execute("PRAGMA foreign_keys = ON")
+
+    return connection

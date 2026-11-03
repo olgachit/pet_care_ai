@@ -33,9 +33,12 @@ class BreedService:
         self,
         species: str,
         max_weight_kg: float | None = None,
-        max_exercise_minutes: int | None = None,
+        energy_level: int | None = None,
         max_shedding: int | None = None,
-        min_apartment_rating: int | None = None
+        apartment_friendly: int | None = None,
+        hypoallergenic: bool = False,
+        temperament: str | None = None
+
     ) -> list[Breed]:
         """
         Search breeds using optional lifestyle filters.
@@ -43,9 +46,11 @@ class BreedService:
         Input:
             species: "cat" or "dog"
             max_weight_kg: Maximum breed weight in kg.
-            max_exercise_minutes: Maximum daily exercise minutes.
+            energy_level: Energy level (low, medium, high)(1-5).
             max_shedding: Maximum shedding rating (1-5).
-            min_apartment_rating: Minimum apartment suitability rating (1-5).
+            apartment_friendly: Apartment suitability rating (1-5).
+            hypoallergenic: True to filter for hypoallergenic breeds.
+            temperament: Desired temperament.
 
         Output:
             List of matching Breed objects.
@@ -59,21 +64,27 @@ class BreedService:
             ):
                 raise ValueError("max_weight_kg must be a positive finite number")
 
-        # Validate exercise minutes
-        if max_exercise_minutes is not None:
+
+        # Validate energy level
+        if energy_level is not None:
             if (
-                isinstance(max_exercise_minutes, bool)
-                or not isinstance(max_exercise_minutes, int)
-                or max_exercise_minutes < 0
+                isinstance(energy_level, bool)
+                or not isinstance(energy_level, int)
+                or not 1 <= energy_level <= 5
             ):
-                raise ValueError(
-                    "max_exercise_minutes must be a non-negative integer"
-                )
+                raise ValueError("energy_level must be an integer between 1 and 5")
+
+        # Validate hypoallergenic
+        if not isinstance(hypoallergenic, bool):
+            raise ValueError("hypoallergenic must be a boolean")
+        # Validate temperament
+        if temperament is not None and not isinstance(temperament, str):
+            raise ValueError("temperament must be a string")
 
         # Validate rating filters
         for field_name, value in {
             "max_shedding": max_shedding,
-            "min_apartment_rating": min_apartment_rating
+            "apartment_friendly": apartment_friendly
         }.items():
             if value is not None:
                 if (
@@ -95,12 +106,12 @@ class BreedService:
                 and breed.weight.max_kg <= max_weight_kg
             ]
 
-        # Filter by exercise
-        if max_exercise_minutes is not None:
+        # Filter by energy level
+        if energy_level is not None:
             breeds = [
                 breed for breed in breeds
-                if breed.traits.exercise_minutes is not None
-                and breed.traits.exercise_minutes <= max_exercise_minutes
+                if breed.traits.energy is not None
+                and breed.traits.energy <= energy_level
             ]
 
         # Filter by shedding
@@ -111,13 +122,43 @@ class BreedService:
                 and breed.traits.shedding <= max_shedding
             ]
 
+        # Filter by hypoallergenic
+        if hypoallergenic:
+            breeds = [
+                breed for breed in breeds
+                if breed.traits.hypoallergenic is True
+            ]
+
+        # Filter by temperament
+        if temperament is not None:
+            search_terms = [term.strip().casefold() for term in temperament.split(",")]
+
+            def matches_temperament(breed: Breed) -> bool:
+                if not breed.temperament:
+                    return False
+
+                if isinstance(breed.temperament, str):
+                    breed_terms = [
+                        term.strip().casefold()
+                        for term in breed.temperament.split(",")
+                    ]
+                else:
+                    breed_terms = [
+                        str(term).strip().casefold()
+                        for term in breed.temperament
+                    ]
+
+                return any(term in breed_terms for term in search_terms)
+
+            breeds = [breed for breed in breeds if matches_temperament(breed)]
+
         # Filter by apartment suitability
-        if min_apartment_rating is not None:
+        if apartment_friendly is not None:
             breeds = [
                 breed for breed in breeds
                 if isinstance(breed.traits.apartment_friendly, int)
                 and not isinstance(breed.traits.apartment_friendly, bool)
-                and breed.traits.apartment_friendly >= min_apartment_rating
+                and breed.traits.apartment_friendly >= apartment_friendly
             ]
 
         return breeds
@@ -130,24 +171,14 @@ class BreedService:
         name: str
     ) -> Breed | None:
         """
-        Retrieve a breed by its exact name.
-
-        Input:
-            species: "cat" or "dog"
-            name: Breed name
-
-        Output:
-            Breed object if found, otherwise None.
+        Retrieve a specific breed using the appropriate provider.
         """
         if not isinstance(name, str) or not name.strip():
             raise ValueError("Breed name cannot be empty")
 
-        breeds = self.get_breeds(species)
+        species = species.strip().lower()
 
-        search_name = name.strip().casefold()
+        if species not in self.providers:
+            raise ValueError(f"Unsupported species: {species}")
 
-        for breed in breeds:
-            if breed.name.casefold() == search_name:
-                return breed
-
-        return None
+        return self.providers[species].get_breed_info(name)

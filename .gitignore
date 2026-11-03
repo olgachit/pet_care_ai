@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 
 # Environment variables and secrets
+.venv
 .env
 .env.*
 !.env.example
@@ -15,3 +16,7 @@ Check.md
 
 # Local test notebook
 /tests/test_notebook.ipynb
+
+settings.json
+
+data/

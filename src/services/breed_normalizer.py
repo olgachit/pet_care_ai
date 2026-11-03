@@ -120,7 +120,11 @@ def normalize_cat_breed(cat: dict) -> dict:
         "grooming": cat.get("grooming"),
         "shedding": cat.get("shedding_level"),
 
-        "apartment_friendly": cat.get("indoor"),
+        "apartment_friendly": (
+            5 if cat.get("indoor") is True
+            else 1 if cat.get("indoor") is False
+            else None
+        ),
         "good_with_children": cat.get("child_friendly"),
         "good_with_dogs": cat.get("dog_friendly"),
         "good_with_cats": cat.get("cat_friendly"),

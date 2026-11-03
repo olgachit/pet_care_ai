@@ -1,7 +1,7 @@
 
 import re
 
-from src.models.breed import Breed, BreedImage, LifeSpan, WeightRange
+from src.models.breed import Breed, BreedImage, BreedTraits, LifeSpan, WeightRange
 
 
 def parse_lifespan(value: str | None) -> LifeSpan:
@@ -94,5 +94,6 @@ def map_cat_breed(raw: dict) -> Breed:
         weight=parse_weight(
             (raw.get("weight") or {}).get("metric")
         ),
+        
         image=image
     )

@@ -1,4 +1,3 @@
-
 from abc import ABC, abstractmethod
 
 from src.models.breed import Breed
@@ -14,5 +13,15 @@ class BreedProvider(ABC):
 
         Input: None
         Output: List of Breed objects.
+        """
+        pass
+
+    @abstractmethod
+    def get_breed_info(self, name: str) -> Breed | None:
+        """
+        Retrieve one breed by name.
+
+        Input: Breed name.
+        Output: Breed object if found, otherwise None.
         """
         pass
