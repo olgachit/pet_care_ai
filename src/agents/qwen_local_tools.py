@@ -4,6 +4,7 @@ import time
 import torch
 from src.agents.qwen import MODEL_ID, model, processor, tokenizer
 from src.tools import PET_TOOLS
+from src.database.database_service import save_tool_execution
 
 LOCAL_TOOLS = [
     item for item in PET_TOOLS
@@ -99,29 +100,80 @@ def parse_local_calls(output):
     return calls, None
 
 
-def execute_local_call(name, arguments):
-    """Invoke one approved LangChain tool and record its outcome."""
+def execute_local_call(name, arguments, conversation_id=None):
+    """Invoke one approved tool and record its outcome."""
+
+    start_time = time.perf_counter()
+
+    result_data = None
+    error_message = None
+
     item = LOCAL_REGISTRY.get(name)
+
     if item is None:
-        return {"status": "unknown_tool", "name": name}
-    unknown_keys = set(arguments) - set(item.args)
-    if unknown_keys:
-        return {
-            "status": "invalid_arguments",
+        status = "unknown_tool"
+        error_message = "Tool name is not in the approved registry."
+
+        result = {
+            "status": status,
             "name": name,
-            "error": "Unexpected keys: " + ", ".join(sorted(unknown_keys)),
-        }
-    try:
-        validated = item.args_schema.model_validate(arguments)
-        value = item.invoke(validated.model_dump())
-        return {"status": "ok", "name": name, "data": value}
-    except Exception as exc:
-        return {
-            "status": "tool_error",
-            "name": name,
-            "error": f"{type(exc).__name__}: {exc}"[:300],
+            "error": error_message,
         }
 
+    elif not isinstance(arguments, dict):
+        status = "invalid_arguments"
+        error_message = "Expected a JSON object with named arguments."
+
+        result = {
+            "status": status,
+            "name": name,
+            "error": error_message,
+        }
+
+    else:
+        try:
+            validated = item.args_schema.model_validate(arguments)
+            result_data = item.invoke(validated.model_dump())
+
+            status = "success"
+
+            result = {
+                "status": "ok",
+                "name": name,
+                "data": result_data,
+            }
+
+        except Exception as exc:
+            status = "tool_error"
+            error_message = f"{type(exc).__name__}: {exc}"[:300]
+
+            result = {
+                "status": status,
+                "name": name,
+                "error": error_message,
+            }
+
+    execution_time_ms = round((time.perf_counter() - start_time) * 1000)
+
+    result["execution_time_ms"] = execution_time_ms
+
+    # Save the execution log if a conversation ID is available.
+    if conversation_id is not None:
+        try:
+            save_tool_execution(
+                conversation_id=conversation_id,
+                tool_name=name,
+                arguments=arguments,
+                result=result_data,
+                status=status,
+                error_message=error_message,
+                execution_time_ms=execution_time_ms,
+            )
+
+        except Exception as exc:
+            print(f"Database logging failed: {exc}")
+
+    return result
 
 def generate_local(messages, max_new_tokens=384):
     """Generate from the model loaded in the current notebook kernel."""
@@ -150,7 +202,7 @@ def generate_local(messages, max_new_tokens=384):
     return text.strip()
 
 
-def run_local_agent(question, max_rounds=6, max_tool_calls=8, verbose=True):
+def run_local_agent(question, max_rounds=6, max_tool_calls=8, verbose=True, conversation_id=None):
     """Ask Qwen, execute approved requests, then return an auditable trace."""
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
@@ -197,7 +249,10 @@ def run_local_agent(question, max_rounds=6, max_tool_calls=8, verbose=True):
                     break
                 previous_requests.add(fingerprint)
                 trace["tool_call_count"] += 1
-                result = execute_local_call(call["name"], call["arguments"])
+                result = execute_local_call(
+                    call["name"],
+                    call["arguments"],
+                    conversation_id=conversation_id)
                 turn["results"].append(result)
                 if verbose:
                     print("  Tool result:", json.dumps(result, ensure_ascii=False)[:700])
