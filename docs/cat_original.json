@@ -1,0 +1,31 @@
+{
+    "id": "abys",
+    "name": "Abyssinian",
+    "species_id": "1",
+    "life_span": "14-17",
+    "temperament": "Active, Energetic, Independent, Intelligent, Gentle, Curious, Playful",
+    "origin": "Egypt",
+    "country_codes": "EG",
+    "country_code": "EG",
+    "description": "Medium-sized, elegant cat with a distinctive ticked coat pattern giving a wild appearance. Known for its athletic build, almond-shaped eyes, and highly active, curious personality.",
+    "bred_for": null,
+    "perfect_for": null,
+    "breed_group": "Short-haired",
+    "history": "One of the oldest known cat breeds, believed to have originated in the coastal regions of the Indian Ocean and Southeast Asia. The breed was developed in Great Britain from cats imported from Abyssinia (now Ethiopia) in the 1860s.",
+    "alt_names": "Aby",
+    "reference_image_id": "KWdLHmOqc",
+    "weight": {
+        "imperial": "8-12",
+        "metric": "3.6-5.4"
+    },
+    "height": {
+        "imperial": "10-12",
+        "metric": "25-30"
+    },
+    "image": {
+        "id": "KWdLHmOqc",
+        "url": "https://cdn2.thecatapi.com/images/KWdLHmOqc.jpg",
+        "width": 3114,
+        "height": 2609
+    }
+}
