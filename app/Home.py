@@ -1,9 +1,8 @@
-
 import streamlit as st
 from PIL import Image, ImageDraw
-import base64
 from pathlib import Path
 import sys
+
 
 # Get the project root directory
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -24,6 +23,27 @@ st.set_page_config(
 # Apply shared styling
 apply_global_styles()
 
+@st.cache_data
+def load_hero_image(image_path):
+    image = Image.open(image_path).convert("RGBA")
+
+    # Resize large images to reduce processing
+    image.thumbnail((1200, 1200))
+
+    # Create rounded corners
+    radius = 20
+    mask = Image.new("L", image.size, 0)
+    draw = ImageDraw.Draw(mask)
+
+    draw.rounded_rectangle(
+        (0, 0, image.width - 1, image.height - 1),
+        radius=radius,
+        fill=240
+    )
+
+    image.putalpha(mask)
+
+    return image
 
 # Homepage function
 def show_homepage():
@@ -51,22 +71,10 @@ def show_homepage():
           "<div style='height: 25px;'></div>",
           unsafe_allow_html=True
         )
-          
-        image_path = Path("app/assets/pets-image.jpg")
+                
+        image_path = PROJECT_ROOT / "app" / "assets" / "pets-image.jpg"
 
-        image = Image.open(image_path).convert("RGBA")
-
-        # Create rounded corners
-        radius = 20
-        mask = Image.new("L", image.size, 0)
-        draw = ImageDraw.Draw(mask)
-        draw.rounded_rectangle(
-            (0, 0, image.width - 1, image.height - 1),
-            radius=radius,
-            fill=240
-        )
-
-        image.putalpha(mask)
+        image = load_hero_image(str(image_path))
 
         st.image(image, use_container_width=True)
          
@@ -89,47 +97,33 @@ def show_homepage():
     with col1:
         # AI Assistant
         st.markdown(
-            """
+        """
             <div class="pet-card pet-card-yellow">
+                <span class="available-badge">Available</span>
                 <h3>💬 AI Assistant</h3>
-                <p>
-                    Get answers to your questions about pets and everyday care.
-                </p>
-                <span style="
-                    display: inline-block;
-                    background-color: #D8F3DC;
-                    color: #237A3B;
-                    padding: 5px 10px;
-                    border-radius: 12px;
-                    font-size: 0.75rem;
-                    font-weight: 600;
-                ">
-                    Available
-                </span>
+                <p>Get answers to your questions about pets and everyday care.</p>
+                <a href="ai_assistant" target="_self" class="assistant-button">
+                    💬 Open AI Assistant →
+                </a>
             </div>
             """,
             unsafe_allow_html=True
         )
+
         
         # Explore Breeds
         st.markdown(
             """
-            <div class="pet-card">
-                <h3>🐶 Explore Breeds</h3>
-                <p>
-                    Discover dog and cat breeds and learn about
-                    their characteristics.
-                </p>
-                <span style="
-                    display: inline-block;
-                    background-color: #f18b7e;
-                    color: #7618f0;
-                    padding: 5px 10px;
-                    border-radius: 12px;
-                    font-size: 0.75rem;
-                    font-weight: 600;
-                ">
-                    Coming soon
+            <div class="pet-card pet-card-coming">
+                <div class="card-content">
+                    <h3>🐶 Explore Breeds</h3>
+                    <p>
+                        Discover dog and cat breeds and learn about
+                        their characteristics.
+                    </p>
+                </div>
+                <span class="coming-badge">
+                    🔒 Coming Soon
                 </span>
             </div>
             """,
@@ -140,21 +134,15 @@ def show_homepage():
         # Find Your Pet
         st.markdown(
             """
-            <div class="pet-card pet-card-blue">
-                <h3>💛 Find Your Pet</h3>
-                <p>
-                    Find a pet and breed that suit your lifestyle.
-                </p>
-                 <span style="
-                    display: inline-block;
-                    background-color: #f18b7e;
-                    color: #7618f0;
-                    padding: 5px 10px;
-                    border-radius: 12px;
-                    font-size: 0.75rem;
-                    font-weight: 600;
-                ">
-                    Coming soon
+            <div class="pet-card pet-card-blue pet-card-coming">
+                <div class="card-content">
+                    <h3>💛 Find Your Pet</h3>
+                    <p>
+                        Find a pet and breed that suit your lifestyle.
+                    </p>
+                </div>
+                 <span class="coming-badge">
+                    🔒 Coming soon
                 </span>
             </div>
             """,
@@ -164,21 +152,15 @@ def show_homepage():
         # Care Checklists
         st.markdown(
             """
-            <div class="pet-card pet-card-green">
-                <h3>📋 Care Checklists</h3>
-                <p>
-                    Find practical checklists for daily dog and cat care.
-                </p>
-                <span style="
-                    display: inline-block;
-                    background-color: #f18b7e;
-                    color: #7618f0;
-                    padding: 5px 10px;
-                    border-radius: 12px;
-                    font-size: 0.75rem;
-                    font-weight: 600;
-                ">
-                    Coming soon
+            <div class="pet-card pet-card-green pet-card-coming">
+                <div class="card-content">
+                    <h3>📋 Care Checklists</h3>
+                    <p>
+                        Find practical checklists for daily dog and cat care.
+                    </p>
+                </div>
+                <span class="coming-badge">
+                    🔒 Coming soon
                 </span>
             </div>
             """,
