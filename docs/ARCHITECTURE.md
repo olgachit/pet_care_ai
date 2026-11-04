@@ -2,7 +2,7 @@
 
 ## 1. System Overview
 
-PetCare AI is an AI-powered pet information assistant developed as part of the Sprint 1 project. The application allows users to ask questions about dogs, cats, breed characteristics, pet care, and responsible pet ownership.
+PetCare AI is an AI-powered pet information assistant developed as part of the Neural Network Project course. This document describes the system architecture implemented during Sprint 1. The application allows users to ask questions about dogs, cats, breed characteristics, pet care, and responsible pet ownership.
 
 The system integrates a Streamlit user interface, a Qwen-based AI agent, LangChain tools, application services, external pet information APIs, and a SQLite database.
 
@@ -23,7 +23,7 @@ The local Qwen model is also implemented and used in Google Colab for evaluation
 
 ## 2. High-Level System Architecture
 
-The following diagram illustrates the overall Sprint 1 application workflow, starting with the user submitting a request and ending with the user receiving the assistant's response.
+The following diagram illustrates the PetCare AI workflow implemented during Sprint 1, starting with the user submitting a request and ending with the user receiving the assistant's response.
 
 The AI agent can either answer directly or invoke an appropriate LangChain tool. When a tool is invoked, the application retrieves the necessary data through its service and provider layers before returning the result to the agent.
 
@@ -204,7 +204,7 @@ The database service also provides functionality for retrieving stored records, 
 
 The Groq-based agent supports SQLite tool execution logging during the application workflow.
 
-The Local Qwen implementation also supports optional SQLite tool execution logging when a valid conversation_id is provided. Unlike the Groq agent, Local Qwen is not currently integrated into the Streamlit user interface.
+The Local Qwen implementation also supports optional SQLite tool execution logging when a valid `conversation_id` is provided. Unlike the Groq agent, Local Qwen is not currently integrated into the Streamlit user interface.
 
 Tool execution logging and conversation-message storage are distinct operations. Requests that do not invoke tools can still have conversation and message records without corresponding tool execution records.
 
@@ -273,7 +273,7 @@ The detailed implementation of these patterns is documented separately in the pr
 
 ## 6. Implementation Status and Known Limitations
 
-This section summarizes the implementation status of the main Sprint 1 components and identifies limitations relevant to the current architecture.
+This section summarizes the implementation status of the main components at the end of Sprint 1 and identifies limitations of the current architecture.
 
 ### 6.1 Implementation Status
 
@@ -324,7 +324,7 @@ External API requests, model inference, and tool execution can affect response t
 Future development could improve the system by:
 
 1. Strengthening tool-selection consistency for requests requiring verified breed information.
-2. Verifying SQLite tool execution logging across both AI agent implementations.
+2. Expanding automated verification of SQLite conversation and tool execution retrieval across both AI agent implementations.
 3. Introducing local storage or caching for breed information to reduce repeated external API requests.
 4. Expanding and integrating the additional Streamlit application features.
 5. Improving error handling, response reliability, and performance monitoring.
@@ -338,7 +338,7 @@ The following project documents provide further technical details:
 | Document | Purpose |
 |---|---|
 | `docs/DATA_PIPELINE_AND_DESIGN_PATTERNS.md` | Describes API integration, Providers, Mappers, standardized Breed models, and architectural design patterns. |
-| `docs/MODEL_EVALUATION.md` | Documents the Sprint 1 AI assistant evaluation scenarios, results, limitations, and recommendations. |
+| `docs/MODEL_EVALUATION.md` | Documents the AI assistant evaluation scenarios, results, limitations, and recommendations from Sprint 1. |
 | `notebooks/PetCare_AI_Model_Evaluation.ipynb` | Contains the evaluation code, model responses, tool traces, and recorded results. |
 
-This architecture document focuses on the complete Sprint 1 application and its user-facing workflows, while the supporting documentation provides implementation and evaluation details.
+This architecture document describes the PetCare AI system and its user-facing workflows as implemented during Sprint 1. The supporting documentation provides further implementation and evaluation details.
