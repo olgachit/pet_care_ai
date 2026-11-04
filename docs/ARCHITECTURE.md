@@ -337,8 +337,8 @@ The following project documents provide further technical details:
 
 | Document | Purpose |
 |---|---|
-| `docs/DATA_PIPELINE_AND_DESIGN_PATTERNS.md` | Describes API integration, Providers, Mappers, standardized Breed models, and architectural design patterns. |
-| `docs/MODEL_EVALUATION.md` | Documents the AI assistant evaluation scenarios, results, limitations, and recommendations from Sprint 1. |
-| `notebooks/PetCare_AI_Model_Evaluation.ipynb` | Contains the evaluation code, model responses, tool traces, and recorded results. |
+| [Data Pipeline](docs/DATA_PIPELINE_AND_DESIGN_PATTERNS.md) | Describes API integration, Providers, Mappers, standardized Breed models, and architectural design patterns. |
+| [Sprint 1 model evaluation report](docs/MODEL_EVALUATION.md) | Documents the AI assistant evaluation scenarios, results, limitations, and recommendations from Sprint 1. |
+| [Model Evaluation Notebook](notebooks/PetCare_AI_Model_Evaluation.ipynb) | Contains the evaluation code, model responses, tool traces, and recorded results. |
 
 This architecture document describes the PetCare AI system and its user-facing workflows as implemented during Sprint 1. The supporting documentation provides further implementation and evaluation details.

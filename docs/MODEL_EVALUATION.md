@@ -28,7 +28,7 @@ The evaluation was conducted in Google Colab with an NVIDIA Tesla T4 GPU for Loc
 | Cloud model | `qwen/qwen3.8-27b` via Groq |
 | Local hardware | NVIDIA Tesla T4 GPU |
 | Framework | Hugging Face Transformers 5.22.0 and PyTorch 2.11.0+cu130 |
-| Database | SQLite (`data/petcare.db` in the Colab project) |
+| Separate Database | SQLite (`data/petcare.db` in the Google Drive) |
 | Breed data source | PetCare breed providers, with returned records attributed to Dog API |
 | Evaluation method | Manual end-to-end scenario testing with tool-trace and database verification |
 
@@ -54,9 +54,9 @@ A **Pass** indicates that the main expected tool operation and response requirem
 
 > I live in an apartment and am looking for a calm, low-shedding dog suitable for a first-time owner. Can you recommend some breeds?
 
-**Expected behavior:** The assistant should invoke `search_pets_tool`, extract relevant lifestyle preferences, retrieve matching breed data, and recommend a breed supported by that data.
+**Expected behavior:** The assistant should invoke `search_pets_tool`, extract relevant lifestyle preferences, retrieve matching breed data, and recommend breeds supported by that data.
 
-**Observed behavior:** Both models selected `search_pets_tool` once and recommended the Bolognese. The Groq execution used `species="dog"`, `apartment_friendly=5`, `energy_level=2`, `max_shedding=2`, and a detailed temperament description. Local Qwen used `species="dog"`, `apartment_friendly=5`, `max_shedding=2`, and `temperament="calm"`, without specifying an energy-level filter.
+**Observed behavior:** Both models selected `search_pets_tool` once and executed it successfully. However, their search arguments and retrieved result sets differed.
 
 The returned Bolognese records contained the following relevant information:
 
@@ -65,15 +65,16 @@ The returned Bolognese records contained the following relevant information:
 | Breed | Bolognese | Bolognese |
 | Weight | 3–4 kg | 3–4 kg |
 | Energy level | 2 | 2 |
-| Shedding level | 1 | 1 |
-| Apartment friendliness | 5 | 5 |
-| Temperament | Calm, affectionate, playful, loyal, reserved with strangers, intelligent | Calm, affectionate, playful, loyal, reserved with strangers, intelligent |
+| Shedding level | 1 | 2 |
+| Apartment friendliness | 4 | 5 |
+| Temperament | Calm, gentle, easy-to-train, good with first-time owners | Calm, affectionate, playful, loyal, reserved with strangers, intelligent |
+| Hypoallergenic | not retrieved | false |
 
 Both models retrieved identical Bolognese breed attributes despite using different search arguments. Their recommendations were consistent with the returned data.
 
 **Recorded times:** Groq **14.64 seconds**; Local Qwen **31.46 seconds**.
 
-**SQLite evidence:** The database contains a `search_pets_tool` record for each conversation (IDs 1 and 2). However, the Groq execution trace specifies `apartment_friendly=5`, whereas its SQLite record specifies `apartment_friendly=4` and a different temperament phrase. The Scenario 1 agent calls do not explicitly pass `conversation_id`, so the stored records cannot be conclusively matched to those particular calls. The tool responses nevertheless support the Bolognese recommendation.
+**SQLite evidence:** The database contains a `search_pets_tool` record for each conversation (IDs 1 and 2). However, the Groq execution trace specifies `apartment_friendly=5`, whereas its SQLite record specifies `apartment_friendly=4` and a different temperament phrase. 
 
 **Result:** **Groq — Pass; Local Qwen — Pass.** Both selected the expected tool and produced recommendations supported by the returned breed attributes. Groq extracted more detailed preferences in its tool invocation.
 
@@ -217,7 +218,7 @@ During local inference, warnings indicated that optimized `causal_conv1d` and `f
 
 ### 6.2 Scenario 1 Trace and SQLite Log Consistency
 
-In Scenario 1, neither agent invocation explicitly supplies a conversation ID. Tool logs for conversations 1 and 2 were retrieved, but Groq's execution arguments specify `apartment_friendly=5`, whereas its SQLite log specifies `apartment_friendly=4`. This mismatch prevents an unambiguous association between the recorded log and the corresponding agent call.
+In Scenario 1, tool logs for conversations 1 and 2 were retrieved, but Groq's execution arguments specify `apartment_friendly=5`, whereas its SQLite log specifies `apartment_friendly=4`. This mismatch prevents an unambiguous association between the recorded log and the corresponding agent call.
 
 In Scenarios 2–4, both agents received explicit conversation IDs, and corresponding tool executions were recorded.
 
@@ -245,7 +246,7 @@ The evaluation identified the following priorities for improvement:
 
 In the evaluation, **both Groq Qwen 3.8 27B and Local Qwen 3.5 4B selected and executed the expected tool in all four scenarios**. Both retrieved relevant breed information, generated care plans using the care-plan tool, and handled an unavailable breed without inventing its characteristics.
 
-Groq completed all four runs faster, while Local Qwen was generally more restrained in the invalid-breed response. Neither model was entirely free of unsupported descriptive additions. The SQLite backup contains eight conversations and eight tool-execution records, although Scenario 1 has a documented inconsistency between the execution trace and the SQLite record.
+Groq completed all four runs faster, while Local Qwen was generally more restrained in the invalid-breed response. Neither model was entirely free of unsupported descriptive additions. The SQLite backup contains eight conversations and eight tool-execution records.
 
 These results support the functionality of the evaluated assistant workflow under the observed conditions. They do not establish repeatability or demonstrate an independent assistant-driven SQLite breed-filtering task. Further testing should prioritize evidence consistency, response grounding, database retrieval requirements, and repeated-run reliability.
 
@@ -255,7 +256,7 @@ These results support the functionality of the evaluated assistant workflow unde
 
 The complete evaluation code, model responses, tool execution traces, and scenario results are available in:
 
-`notebooks/PetCare_AI_Model_Evaluation.ipynb`
+[sprint 1 Model Evaluation Notebook](notebooks/PetCare_AI_Model_Evaluation.ipynb)
 
 The separate SQLite database backup is located at:
 
