@@ -1,7 +1,7 @@
 
 import re
 
-from src.models.breed import Breed, BreedImage, BreedTraits, LifeSpan, WeightRange
+from src.models.breed import Breed, BreedImage, LifeSpan, WeightRange
 
 
 def parse_lifespan(value: str | None) -> LifeSpan:
