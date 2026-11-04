@@ -47,19 +47,25 @@ graph LR
     classDef execution fill:#fff8e1,stroke:#f57f17,stroke-width:2px,color:#e65100;
     classDef output fill:#fce4ec,stroke:#c2185b,stroke-width:2px,color:#880e4f;
 
-    A[User Request] --> B[Streamlit UI]
-    B --> C[AI Assistant / LLM] --> H[Selects a tool]
-    C --> D[PetCare Tools]
-    D --> E[External Dog/Cat API]
-    D --> F[SQLite Conversation & History]
-    E --> G[Final Answer]
-    F --> G
-    G --> A
+    A[User Input] -->|Streamlit Chat UI| B[AI Assistant / LLM]
+    B --> C{Tool Needed?}
+    
+    C -->|No| D[Direct Response]
+    C -->|Yes| E[Tool Execution Layer]
+    
+    E --> F[External Dog/Cat API]
+    E --> G[SQLite History / State]
+    
+    F -->|Tool Output| B
+    G -->|Context Sync| B
+    
+    D --> H[Render in Streamlit UI]
+    B --> H
 
     class A request;
-    class B,C,D processing;
-    class E,F execution;
-    class G output;
+    class B,C,H processing;
+    class E,F,G execution;
+    class D output;
 ```
 ---
 
