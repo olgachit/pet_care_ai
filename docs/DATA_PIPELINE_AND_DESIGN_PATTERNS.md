@@ -4,7 +4,6 @@
 >
 > - This document describes the current Pet Care architecture, data flow, design patterns, and LangChain tools.
 > - **Implemented:** Cat/Dog API integration, Providers, Mappers, standardized Breed models, BreedService, and three LangChain tools.
-> - **Pending:** Qwen AI Agent integration.
 > - **API:** Breed information comes directly from external APIs.
 > - **Diagrams:** Some diagrams illustrate conceptual relationships or planned interactions rather than fully implemented end-to-end execution.
 
@@ -550,7 +549,7 @@ sequenceDiagram
 | `get_breed_info_tool` | Implemented and tested |
 | `create_care_plan_tool` | Implemented and tested |
 | LangChain tool execution | Tested locally |
-| Qwen agent integration | Pending |
+| Qwen agent integration | Implementedm |
 | Diet estimation | Sprint 2 |
 
 **Current catalog:** 390 normalized breed records (107 cats, 283 dogs) at the time of testing.
@@ -562,20 +561,6 @@ sequenceDiagram
 ## 6. LangChain Tools
 
 The following tools are ready to use. You do not need to interact with API clients, mappers, providers, or `BreedService` directly.
-
-### Installation
-
-From the project root, install the required dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-In Google Colab, clone the repository, enter its root directory, and run:
-
-```python
-%pip install -r requirements.txt
-```
 
 Make sure the required `CAT_API_KEY` is configured through the runtime's environment or Colab Secrets before calling the tools.
 
@@ -697,4 +682,4 @@ Tool execution can be tested without Qwen by using `.invoke()` directly.
 
 - **Current fetching:** Full breed-list searches retrieve the selected species' breed catalogue from the external API. The Cat API returns all breeds in one request, while the Dog API requires multiple requests, fetching 20 breeds per page. Individual breed lookups use targeted API functions (search_cat_breeds() or search_dog_breed()) to retrieve a specific breed without fetching the complete catalogue.
 
-- **Potential improvement:** Store breeds in an internal database and refresh them periodically to reduce API calls and improve speed and reliability.
+- **Potential improvement:** Store breeds in cache and refresh them periodically to reduce API calls and improve speed and reliability.
