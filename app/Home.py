@@ -192,6 +192,12 @@ home_page = st.Page(
     default=True
 )
 
+food_calculator_page = st.Page(
+    "pages/food_calculator.py",
+    title="Food Calculator",
+    icon="🍽️"
+)
+
 explore_page = st.Page(
     "pages/explore_breeds.py",
     title="Explore Breeds",
@@ -222,7 +228,8 @@ pg = st.navigation(
     {
         "PetCare AI": [
             home_page,
-            assistant_page
+            assistant_page,
+            food_calculator_page,
         ]
     }
 )

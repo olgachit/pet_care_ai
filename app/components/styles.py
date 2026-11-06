@@ -197,6 +197,316 @@ def apply_global_styles():
             padding: 1.2rem;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
         }
+        
+        /* Calculator Page layout */
+        .block-container {
+            margin-top: 25px;
+            max-width: 1500px;
+            padding: 2rem 2rem 4rem;
+        }
 
+        .page-heading {
+            position: relative;
+            padding: 0 0 2.5rem;
+        }
+
+        .page-heading h1 {
+            font-size: 42px;
+            font-weight: 750;
+            letter-spacing: -1.8px;
+            color: #333333;
+            margin: 12px 0;
+        }
+
+        .page-heading p {
+            color: #858585;
+            font-size: 17px;
+            line-height: 1.7;
+            max-width: 850px;
+        }
+
+        .input-label {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            color: #777777;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        /* input and result cards */
+
+        .st-key-input_card,
+        .st-key-result_card {
+            background: #FFFFFF;
+            border: 1px solid #E7E5E4;
+            border-radius: 40px;
+            overflow: hidden;
+        }
+
+        /* Input card */
+
+        .st-key-input_card {
+            padding: 30px 36px;
+            min-height: 500px;
+        }
+
+        /* Result card */
+
+        .st-key-result_card {
+            padding: 0;
+            min-height: 500px;
+        }
+
+
+        /* Pill buttons */
+
+        div[data-testid="stPills"] button {
+            border-radius: 999px !important;
+            padding: 8px 20px !important;
+            border: 1px solid #E5E5E5 !important;
+            background: #FFFFFF !important;
+            color: #777777 !important;
+            font-size: 15px !important;
+        }
+
+        /* Selected pill */
+
+        div[data-testid="stPills"] button[aria-pressed="true"] {
+            background: #333333 !important;
+            color: #FFFFFF !important;
+            border-color: #333333 !important;
+        }
+
+        div[data-testid="stSelectbox"] > div > div {
+            border-radius: 14px;
+        }
+
+        div[data-testid="stSelectbox"] label {
+            color: #777777;
+            font-size: 14px;
+        }
+
+        /* result header */
+
+        .hero-header {
+            background: #FBECEB;
+            padding: 36px 24px 32px;
+            text-align: center;
+            margin: 0;
+        }
+
+        .hero-label {
+            font-size: 15px;
+            letter-spacing: 3px;
+            color: #777777;
+            font-weight: 500;
+        }
+
+        .hero-stat {
+            font-size: 68px;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -3px;
+            color: #333333;
+            margin: 8px 0;
+        }
+
+        .hero-unit {
+            font-size: 22px;
+            font-weight: 400;
+            color: #777777;
+            letter-spacing: 0;
+        }
+
+        .hero-subtitle {
+            font-size: 16px;
+            color: #858585;
+        }
+
+
+        /* metrics */
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background: #FFFFFF;
+            border-bottom: 1px solid #E7E5E4;
+        }
+
+        .metric-item {
+            text-align: center;
+            padding: 25px 8px;
+        }
+
+        .metric-item + .metric-item {
+            border-left: 1px solid #E7E5E4;
+        }
+
+        .metric-value {
+            font-size: 26px;
+            font-weight: 750;
+            color: #333333;
+        }
+
+        .metric-value span {
+            font-size: 17px;
+            font-weight: 400;
+            color: #858585;
+        }
+
+        .metric-label {
+            font-size: 13px;
+            color: #858585;
+            margin-top: 7px;
+            letter-spacing: 0.3px;
+        }
+
+        /* food recommendation */
+
+        .recommendation-details {
+            padding: 22px 32px 28px;
+        }
+
+        .guidance-list {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0 28px;
+        }
+
+        .guidance-list li {
+            position: relative;
+            padding-left: 36px;
+            margin-bottom: 16px;
+            font-size: 15px;
+            line-height: 1.8;
+            color: #777777;
+        }
+
+        .guidance-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #9AB9AE;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .assistant-link {
+            display: inline-block;
+            font-size: 16px;
+            color: #333333;
+            font-weight: 600;
+            border-bottom: 2px solid #F29B91;
+            padding-bottom: 4px;
+            margin-bottom: 25px;
+        }
+
+        .assistant-link span {
+            margin-left: 8px;
+            font-size: 20px;
+        }
+
+        .disclaimer {
+            border-top: 1px solid #E7E5E4;
+            padding-top: 20px;
+            color: #999999;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+
+        /* layout */
+
+        @media (max-width: 768px) {
+            .block-container {
+                padding: 1rem;
+            }
+            .page-heading h1 {
+                font-size: 30px;
+            }
+            .st-key-input_card {
+                padding: 22px;
+            }
+            .hero-stat {
+                font-size: 52px;
+            }
+            .recommendation-details {
+                padding: 20px;
+            }
+            .metric-value {
+                font-size: 19px;
+            }
+        }
+
+        .empty-result {
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .empty-icon {
+            background: #FBE1DF;
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .empty-result p {
+            color: #858585;
+            max-width: 330px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* Decorative background shapes */
+
+        .stApp {
+            background-color: #FBF9F7;
+            background-image:
+                radial-gradient(
+                    circle at 8% 8%,
+                    #f8dec3 0,
+                    #f8dec3 100px,
+                    transparent 101px
+                ),
+                radial-gradient(
+                    circle at 48% 10%,
+                    #F9E2E0 0,
+                    #F9E2E0 135px,
+                    transparent 136px
+                ),
+                radial-gradient(
+                    circle at 30% 80%,
+                    #D3AC97 0,
+                    #D3AC97 135px,
+                    transparent 101px
+                ),
+                radial-gradient(
+                    circle at 96% 8%,
+                    #FFE8A9 0,
+                    #FFE8A9 100px,
+                    transparent 101px
+                ),
+                radial-gradient(
+                    circle at 90% 100%,
+                    #D2DEDA 0,
+                    #D2DEDA 110px,
+                    transparent 111px
+                );
+
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-size: 100% 100%;
+        }
     </style>
     """, unsafe_allow_html=True)
