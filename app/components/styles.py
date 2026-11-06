@@ -471,7 +471,6 @@ def apply_global_styles():
         /* Decorative background shapes */
 
         .stApp {
-            background-color: #FBF9F7;
             background-image:
                 radial-gradient(
                     circle at 8% 8%,
