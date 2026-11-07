@@ -10,6 +10,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 # Add project root to Python path
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from app.components.icons import get_icon
 from app.components.styles import apply_global_styles
 
 # Page configuration
@@ -97,13 +98,13 @@ def show_homepage():
     with col1:
         # AI Assistant
         st.markdown(
-        """
+        f"""
             <div class="pet-card pet-card-yellow">
                 <span class="available-badge">Available</span>
-                <h3>💬 AI Assistant</h3>
+                <h3>{get_icon("chat", size=30, style="margin-right: 8px;")} AI Assistant</h3>
                 <p>Get answers to your questions about pets and everyday care.</p>
                 <a href="ai_assistant" target="_self" class="assistant-button">
-                    💬 Open AI Assistant →
+                    {get_icon("chat", size=22, style="margin-right: 8px;")} Open AI Assistant →
                 </a>
             </div>
             """,
@@ -113,10 +114,10 @@ def show_homepage():
         
         # Explore Breeds
         st.markdown(
-            """
+            f"""
             <div class="pet-card pet-card-coming">
                 <div class="card-content">
-                    <h3>🐶 Explore Breeds</h3>
+                    <h3>{get_icon("dog", size=30, style="margin-right: 8px;")} Explore Breeds</h3>
                     <p>
                         Discover dog and cat breeds and learn about
                         their characteristics.
@@ -133,17 +134,17 @@ def show_homepage():
     with col2:
         # Find Your Pet
         st.markdown(
-            """
-            <div class="pet-card pet-card-blue pet-card-coming">
+            f"""
+            <div class="pet-card pet-card-blue">
                 <div class="card-content">
-                    <h3>💛 Find Your Pet</h3>
+                    <h3>{get_icon("heart", size=30, style="margin-right: 8px;")} Find Your Pet</h3>
                     <p>
                         Find a pet and breed that suit your lifestyle.
                     </p>
+                    <a href="find_your_pet" target="_self" class="assistant-button">
+                        Find Your Pet →
+                    </a>
                 </div>
-                 <span class="coming-badge">
-                    🔒 Coming soon
-                </span>
             </div>
             """,
             unsafe_allow_html=True
@@ -151,10 +152,10 @@ def show_homepage():
 
         # Care Checklists
         st.markdown(
-            """
+            f"""
             <div class="pet-card pet-card-green pet-card-coming">
                 <div class="card-content">
-                    <h3>📋 Care Checklists</h3>
+                    <h3>{get_icon("checklist", size=30, style="margin-right: 8px;")} Care Checklists</h3>
                     <p>
                         Find practical checklists for daily dog and cat care.
                     </p>
@@ -188,38 +189,38 @@ def show_homepage():
 home_page = st.Page(
     show_homepage,
     title="Home",
-    icon="🏠",
+    icon=":material/home_app_logo:",
     default=True
 )
 
 food_calculator_page = st.Page(
     "pages/food_calculator.py",
     title="Food Calculator",
-    icon="🍽️"
+    icon=":material/pet_supplies:"
 )
 
 explore_page = st.Page(
     "pages/explore_breeds.py",
     title="Explore Breeds",
-    icon="🐶"
+    icon=":material/pets:"
 )
 
 find_pet_page = st.Page(
     "pages/find_your_pet.py",
     title="Find Your Pet",
-    icon="💛"
+    icon=":material/favorite:"
 )
 
 assistant_page = st.Page(
     "pages/ai_assistant.py",
     title="AI Assistant",
-    icon="💬"
+    icon=":material/forum:"
 )
 
 checklists_page = st.Page(
     "pages/care_checklists.py",
     title="Care Checklists",
-    icon="📋"
+    icon=":material/fact_check:"
 )
 
 
@@ -230,6 +231,7 @@ pg = st.navigation(
             home_page,
             assistant_page,
             food_calculator_page,
+            find_pet_page,
         ]
     }
 )
