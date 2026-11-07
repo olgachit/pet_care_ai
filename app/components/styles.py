@@ -507,5 +507,51 @@ def apply_global_styles():
             background-attachment: fixed;
             background-size: 100% 100%;
         }
+
+        .st-key-back_button_container button {
+            display: inline-block !important;
+            background: transparent !important;
+            border: none !important;
+            border-bottom: 2px solid #F29B91 !important;
+            border-radius: 0 !important;
+            color: #333333 !important;
+            font-size: 16px !important;
+            font-weight: 600 !important;
+            padding: 0 0 4px 0 !important;
+            margin-bottom: 25px !important;
+            box-shadow: none !important;
+            width: auto !important;
+            min-height: auto !important;
+        }
+
+        .st-key-back_button_container button:hover {
+            background: transparent !important;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(241, 139, 126, 0.35);
+        }
+
+        .st-key-back_button_container button:focus,
+        .st-key-back_button_container button:active {
+            background: transparent !important;
+            color: #333333 !important;
+            box-shadow: none !important;
+        }
+
+        .custom-progress-container {
+            width: 100%;
+            height: 10px;
+            background-color: #E7E5E4;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid #D8D8D8;
+        }
+
+        .custom-progress-bar {
+            height: 100%;
+            background-color: #F18B7E;
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
     </style>
     """, unsafe_allow_html=True)
