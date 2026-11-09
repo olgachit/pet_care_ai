@@ -112,9 +112,6 @@ def migrate_conversations():
                 REFERENCES users(id)
                 ON DELETE CASCADE
             """)
-
-            print("Migration successful: user_id added.")
-
         else:
             print("Migration skipped: user_id already exists.")
 
@@ -123,7 +120,6 @@ def migrate_conversations():
         connection.execute("CREATE INDEX IF NOT EXISTS idx_conversations_session_updated ON conversations(session_id, updated_at DESC)")
 
         connection.commit()
-        print("Conversation indexes verified successfully.")
 
     finally:
         connection.close()
