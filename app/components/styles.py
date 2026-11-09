@@ -43,6 +43,94 @@ def apply_global_styles():
             border: none;
         }
 
+        /* Sidebar Create Account button */
+        .st-key-sidebar_account_button .stButton > button {
+            background-color: #FFF8F0 !important;
+            color: #6B5140 !important;
+            border: 1px solid #E8CDB5 !important;
+            border-radius: 12px;
+            font-weight: 700 !important;
+        }
+
+        .st-key-sidebar_account_button .stButton > button p {
+            font-weight: 700 !important;
+        }
+
+        .st-key-sidebar_account_button .stButton > button:hover {
+            background-color: #FCEBDD !important;
+            color: #493D32 !important;
+            border-color: #D9B99C !important;
+        }
+
+        /* Shadow around the complete registration dialog */
+        div[data-rac]:has(> section[role="dialog"]) {
+            filter: drop-shadow(
+                0 22px 28px rgba(45, 35, 25, 0.32)
+            ) !important;
+        }
+
+        /* Warm background for the complete dialog */
+        section[role="dialog"] {
+            background: linear-gradient(
+                145deg,
+                #FFFCF8 0%,
+                #FFF3E9 100%
+            ) !important;
+        }
+
+        /* Registration dialog input fields */
+        section[role="dialog"] [data-testid="stTextInputRootElement"] {
+            background-color: #fffdf9 !important;
+            border: 1px solid #E8CDB5 !important;
+            border-radius: 10px !important;
+            box-shadow: none !important;
+        }
+
+        /* Input text */
+        section[role="dialog"] input[data-testid="stTextInputField"] {
+            background-color: transparent !important;
+            color: #493D32 !important;
+        }
+
+        /* Focused input */
+        section[role="dialog"] [data-testid="stTextInputRootElement"]:focus-within {
+            border-color: #3f3f3f !important;
+            box-shadow: 0 0 0 2px rgba(212, 128, 83, 0.15) !important;
+        }
+
+        /* Create Account - primary button */
+        .st-key-FormSubmitter-registration_form-Create-Account button {
+            background-color: #97b8a5 !important;
+            color: 1a2620  !important;
+            border: 1px solid #83a893 !important;
+            border-radius: 10px !important;
+            font-weight: 700 !important;
+            transition: background-color 0.2s ease;
+        }
+
+        .st-key-FormSubmitter-registration_form-Create-Account button p {
+            font-weight: 700 !important;
+        }
+
+        .st-key-FormSubmitter-registration_form-Create-Account button:hover {
+            background-color: #85AB96 !important;
+            border-color: #85AB96 !important;
+        }
+
+        /* Cancel - secondary button */
+        .st-key-FormSubmitter-registration_form-Cancel button {
+            background-color: #f18b7e !important;
+            color: #3f3f3f !important;
+            border: 1px solid #F76B59 !important;
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+        }
+
+        .st-key-FormSubmitter-registration_form-Cancel button:hover {
+            background-color: #F76B59 !important;
+            border-color: #F75540 !important;
+        }
+
         /* Text inputs */
         .stTextInput input {
             border-radius: 10px;
