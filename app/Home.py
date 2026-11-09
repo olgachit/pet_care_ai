@@ -3,7 +3,6 @@ from PIL import Image, ImageDraw
 from pathlib import Path
 import sys
 
-
 # Get the project root directory
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -11,6 +10,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from app.components.styles import apply_global_styles
+from app.components.registration_dialog import show_registration_dialog
 
 # Page configuration
 st.set_page_config(
@@ -226,6 +226,10 @@ pg = st.navigation(
         ]
     }
 )
+
+with st.sidebar:
+    if st.button("📝 Create Account", use_container_width=True):
+        show_registration_dialog()
 
 # Run selected page
 pg.run()
