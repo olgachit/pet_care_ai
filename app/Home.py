@@ -228,8 +228,10 @@ pg = st.navigation(
 )
 
 with st.sidebar:
-    if st.button("📝 Create Account", use_container_width=True):
-        show_registration_dialog()
+    with st.container(key="sidebar_account_button"):
+        if st.button("Create Account", use_container_width=True):
+            show_registration_dialog()
 
+    
 # Run selected page
 pg.run()
