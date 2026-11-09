@@ -19,4 +19,7 @@ Check.md
 
 settings.json
 
+/src/database/query_existing_tables.py
+/src/database/check_users_table.py
+
 data/
