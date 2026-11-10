@@ -231,10 +231,7 @@ pg = st.navigation(
         "PetCare AI": [
             home_page,
             assistant_page,
-<<<<<<< HEAD
             food_calculator_page,
-=======
->>>>>>> origin/development
             find_pet_page,
         ]
     }
