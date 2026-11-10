@@ -7,7 +7,10 @@ from src.auth.login_service import authenticate_user
 def show_login_dialog():
     st.markdown("🐶 **Welcome back!** Log in to your account.")
 
-    with st.form("login_form", clear_on_submit=True):
+    if st.session_state.get("login_notice"):
+        st.success(st.session_state.pop("login_notice"))
+
+    with st.form("login_form", clear_on_submit=False):
         email = st.text_input("Email address", placeholder="you@example.com")
         password = st.text_input("Password", type="password")
 
@@ -25,7 +28,13 @@ def show_login_dialog():
 
         if user_id is None:
             st.error("Invalid email or password.")
-            return
+        else:
+            st.session_state["user_id"] = user_id
+            st.rerun()
 
-        st.session_state["user_id"] = user_id
-        st.rerun()
+    
+    with st.container(key="login_registration_link"):
+        if st.button("Don't have an account? Create one", type="tertiary"):
+            st.session_state["open_registration_dialog"] = True
+            st.rerun(scope="app")
+        
