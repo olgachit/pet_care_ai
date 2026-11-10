@@ -43,6 +43,212 @@ def apply_global_styles():
             border: none;
         }
 
+        /* Keep account menu at the bottom of the sidebar */
+        .st-key-sidebar_account_menu {
+            position: fixed;
+            bottom: 1rem;
+            left: 1rem;
+            width: 17rem;
+            max-width: calc(100vw - 2rem);
+            z-index: 999;
+            background: #F8DEC3;
+            padding: 0.5rem 0 0.25rem;
+        }
+
+        /* Sidebar account menu links */
+        .st-key-sidebar_create_account button,
+        .st-key-sidebar_login button,
+        .st-key-sidebar_logout button {
+            background: #F8DEC3 !important;
+            color: #6B5140 !important;
+            border: none !important;
+            box-shadow: none !important;
+            border-radius: 6px !important;
+            font-weight: 500 !important;
+            text-align: left !important;
+            justify-content: flex-start !important;
+            padding-left: 0.5rem !important;
+        }
+
+        /* Link text */
+        .st-key-sidebar_create_account button p,
+        .st-key-sidebar_login button p,
+        .st-key-sidebar_logout button p {
+            color: #6B5140 !important;
+            font-weight: 500 !important;
+        }
+
+        /* Hover effect */
+        .st-key-sidebar_create_account button:hover,
+        .st-key-sidebar_login button:hover,
+        .st-key-sidebar_logout button:hover {
+            background: #F5D2AE !important;
+            color: #493D32 !important;
+            text-decoration: underline !important;
+        }
+
+        .st-key-sidebar_create_account button:hover p,
+        .st-key-sidebar_login button:hover p,
+        .st-key-sidebar_logout button:hover p {
+            color: #493D32 !important;
+            text-decoration: underline !important;
+        }
+
+        /* Shadow around the complete registration dialog */
+        div[data-rac]:has(> section[role="dialog"]) {
+            filter: drop-shadow(
+                0 24px 52px rgba(45, 35, 25, 0.62)
+            ) !important;
+        }
+
+        /* Warm background for the complete dialog */
+        section[role="dialog"] {
+            background: linear-gradient(
+                145deg,
+                #FFFCF8 0%,
+                #FFF3E9 100%
+            ) !important;
+        }
+
+        /* Registration dialog input fields */
+        section[role="dialog"] [data-testid="stTextInputRootElement"] {
+            background-color: #fffdf9 !important;
+            border: 1px solid #E8CDB5 !important;
+            border-radius: 10px !important;
+            box-shadow: none !important;
+        }
+
+        /* Input text */
+        section[role="dialog"] input[data-testid="stTextInputField"] {
+            background-color: transparent !important;
+            color: #493D32 !important;
+        }
+
+        /* Focused input */
+        section[role="dialog"] [data-testid="stTextInputRootElement"]:focus-within {
+            border-color: #3f3f3f !important;
+            box-shadow: 0 0 0 2px rgba(212, 128, 83, 0.15) !important;
+        }
+
+        /* Create Account - primary button */
+        .st-key-FormSubmitter-registration_form-Create-Account button {
+            background-color: #97b8a5 !important;
+            color: #1a2620  !important;
+            border: 1px solid #83a893 !important;
+            border-radius: 10px !important;
+            font-weight: 700 !important;
+            transition: background-color 0.2s ease;
+        }
+
+        .st-key-FormSubmitter-registration_form-Create-Account button p {
+            font-weight: 700 !important;
+        }
+
+        .st-key-FormSubmitter-registration_form-Create-Account button:hover {
+            background-color: #85AB96 !important;
+            border-color: #85AB96 !important;
+        }
+
+        /* Cancel - secondary button */
+        .st-key-FormSubmitter-registration_form-Cancel button {
+            background-color: #f18b7e !important;
+            color: #3f3f3f !important;
+            border: 1px solid #F76B59 !important;
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+        }
+
+        .st-key-FormSubmitter-registration_form-Cancel button:hover {
+            background-color: #F76B59 !important;
+            border-color: #F75540 !important;
+        }
+
+        /* Center the login/registration links */
+        .st-key-registration_login_link [data-testid="stElementContainer"],
+        .st-key-login_registration_link [data-testid="stElementContainer"] {
+            width: 100% !important;
+        }
+
+        .st-key-registration_login_link [data-testid="stButton"],
+        .st-key-login_registration_link [data-testid="stButton"] {
+            width: 100% !important;
+        }
+
+        /* Registration and login dialog text links */
+        .st-key-registration_login_link button,
+        .st-key-login_registration_link button {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            color: #A66B4F !important;
+            padding: 0.25rem 0 !important;
+            font-size: 0.85rem !important;
+            font-weight: 500 !important;
+            justify-content: center !important;
+            min-height: 0 !important;
+            width: 100% !important;
+        }
+
+        /* Actual link text */
+        .st-key-registration_login_link button p,
+        .st-key-login_registration_link button p {
+            color: #7A4026 !important;
+            text-decoration: none !important;
+        }
+
+        .st-key-registration_login_link button [data-testid="stMarkdownContainer"],
+        .st-key-login_registration_link button [data-testid="stMarkdownContainer"] {
+            width: 100% !important;
+            text-align: center !important;
+        }
+
+        /* Hover */
+        .st-key-registration_login_link button:hover,
+        .st-key-login_registration_link button:hover {
+            background: transparent !important;
+            border: none !important;
+            color: #805038 !important;
+            text-decoration: underline !important;
+        }
+
+        .st-key-registration_login_link button:hover p,
+        .st-key-login_registration_link button:hover p {
+            color: #805038 !important;
+            text-decoration: underline !important;
+        }
+
+        /* Login button - primary */
+        .st-key-FormSubmitter-login_form-Log-In button {
+            background-color: #97b8a5 !important;
+            color: #1a2620 !important;
+            border: 1px solid #83a893 !important;
+            border-radius: 10px !important;
+            font-weight: 700 !important;
+        }
+
+        .st-key-FormSubmitter-login_form-Log-In button p {
+            font-weight: 700 !important;
+        }
+
+        .st-key-FormSubmitter-login_form-Log-In button:hover {
+            background-color: #85AB96 !important;
+            border-color: #85AB96 !important;
+        }
+
+        /* Cancel button in login dialog */
+        .st-key-FormSubmitter-login_form-Cancel button {
+            background-color: #f18b7e !important;
+            color: #3f3f3f !important;
+            border: 1px solid #F76B59 !important;
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+        }
+
+        .st-key-FormSubmitter-login_form-Cancel button:hover {
+            background-color: #F76B59 !important;
+            border-color: #F75540 !important;
+        }
+
         /* Text inputs */
         .stTextInput input {
             border-radius: 10px;

@@ -18,4 +18,8 @@ groq
 # Environment variables
 python-dotenv
 
+# UI
 streamlit
+
+# Hash
+bcrypt
