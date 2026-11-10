@@ -93,15 +93,13 @@ def show_registration_dialog():
         st.session_state.registration_errors = {}
 
     if st.session_state.get("registration_success", False):
-        st.success("Account created successfully! 🐾")
-
         clear_registration_form()
 
-        st.session_state.registration_success = False
-
-        if st.button("Continue", use_container_width=True):
-            st.rerun()
-
+        st.session_state["registration_success"] = False
+        st.session_state["open_login_dialog"] = True
+        st.session_state["login_notice"] = "Account created successfully! 🐾 Please log in."
+        
+        st.rerun(scope="app")
         return
 
     errors = st.session_state.registration_errors
@@ -174,3 +172,8 @@ def show_registration_dialog():
 
             if "form" in errors:
                 st.error(errors["form"])
+
+    with st.container(key="registration_login_link"):
+        if st.button("Already have an account? Log in", type="tertiary"):
+            st.session_state["open_login_dialog"] = True
+            st.rerun(scope="app")
