@@ -4,6 +4,7 @@ import uuid
 from src.agents.groq_agent import run_groq_agent
 from src.agents.groq_setup import GROQ_CLIENT, MODEL_ID
 from src.database.database_service import create_conversation, save_message
+from src.services.user_context_service import get_user_context, format_user_context
 
 def apply_chat_styles():
     st.markdown(
@@ -120,7 +121,17 @@ def handle_chat_input(placeholder="Ask me something about pets..."):
         for message in st.session_state.chat_history[:-1]
     )
 
+    user_context = ""
+
+    if st.session_state.use_profile_context:
+        user_id = st.session_state.user_id
+        context_data = get_user_context(user_id)
+        user_context = format_user_context(context_data)
+
     question = f"""
+    user profile context:
+    {user_context if user_context else "No personal pet context provided."}
+
     Previous conversation:
     {conversation}
 
@@ -179,5 +190,19 @@ def handle_chat_input(placeholder="Ask me something about pets..."):
 def show_chat(placeholder="Ask me something about pets..."):
     apply_chat_styles()
     initialize_chat()
+
+    st.session_state.setdefault(
+        "use_profile_context", True
+    )
+
+    st.checkbox(
+        "Use my pet profiles and preferences as context",
+        key="use_profile_context",
+        help=(
+            "Allow the AI assistant to use your saved pets "
+            "and recommendation preferences when answering."
+        )
+    )
+
     display_chat_history()
     handle_chat_input(placeholder)

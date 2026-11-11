@@ -464,7 +464,6 @@ def apply_global_styles():
             min-height: 500px;
         }
 
-
         /* Pill buttons */
 
         div[data-testid="stPills"] button {
@@ -743,20 +742,91 @@ def apply_global_styles():
             box-shadow: none !important;
         }
 
-        .custom-progress-container {
-            width: 100%;
-            height: 10px;
-            background-color: #E7E5E4;
-            border-radius: 999px;
-            overflow: hidden;
-            border: 1px solid #D8D8D8;
+        /* Question containers */
+        div[data-testid="stVerticalBlockBorderWrapper"] {
+            border: 1px solid #E5E5E5;
+            border-radius: 32px;
+            background-color: #FFFFFF;
+            padding: 24px;
+        }
+  
+        .question-title {
+            font-size: 22px;
+            font-weight: 500;
+            color: #383838;
+            margin-bottom: 5px;
         }
 
-        .custom-progress-bar {
-            height: 100%;
-            background-color: #F18B7E;
+        .question-description {
+            font-size: 16px;
+            color: #777777;
+            margin-bottom: 20px;
+        }
+        
+        /* Radio option cards */
+        div[role="radiogroup"] {
+            gap: 10px;
+        }
+        
+        div[role="radiogroup"] label {
+            border: 1px solid #E7E7E7;
+            border-radius: 20px;
+            padding: 13px 18px;
+            background-color: #FFFFFF;
+            transition: all 0.2s ease;
+        }
+
+        div[role="radiogroup"] label:hover {
+            border-color: #F18B7E;
+            background-color: #FAF9F7;
+        }
+
+        div[role="radiogroup"] label:has(input:checked) {
+            border-color: #F18B7E;
+        }
+
+        div[role="radiogroup"] label > div:first-child {
+            align-self: flex-start;
+        }
+
+        div.stButton > button[kind="primary"] {
             border-radius: 999px;
-            transition: width 0.3s ease;
+            padding: 10px 30px;
+            color: #FFFFFF;
+            border: none;
+            font-weight: 600;
+            min-height: 44px;
+        }
+
+        div.stButton > button[kind="tertiary"] {
+            color: #3F3F3F;
+            font-size: 15px;
+            border: none;
+            background: transparent;
+        }
+        
+        div.stButton > button[kind="tertiary"]:hover {
+            color: #383838;
+            background: transparent;
+        }
+
+        .answer-counter {
+            color: #3F3F3F;
+            font-size: 15px;
+            text-align: center;
+            padding-top: 12px;
+        }
+
+        div[class*="preference_card_"] {
+            background: #FFFFFF;
+            border: 1px solid #E7E5E4;
+            border-radius: 40px;
+            overflow: hidden;
+        }
+        
+        div[class*="preference_card_"] {
+            padding: 30px 36px;
+            min-height: 200px;
         }
 
     </style>
