@@ -243,7 +243,7 @@ with st.sidebar:
     is_logged_in = st.session_state.get("user_id") is not None
 
     account_label = (
-        "👤 Logged in"
+        f":material/account_circle: Logged in"
         if is_logged_in
         else "Guest Account"
     )
@@ -251,14 +251,14 @@ with st.sidebar:
     with st.container(key="sidebar_account_menu"):
         with st.popover(account_label, use_container_width=True):
             if is_logged_in:
-                if st.button("Log Out", key="sidebar_logout", type="tertiary", use_container_width=True):
+                if st.button(":material/logout: Log Out", key="sidebar_logout", type="tertiary", use_container_width=True):
                     st.session_state.pop("user_id", None)
                     st.rerun()
             else:
-                if st.button("Create Account", key="sidebar_create_account", type="tertiary", use_container_width=True):
+                if st.button(":material/person_add: Create Account", key="sidebar_create_account", type="tertiary", use_container_width=True):
                     show_registration_dialog()
 
-                if st.button("Log In", key="sidebar_login", type="tertiary", use_container_width=True):
+                if st.button(":material/login: Log In", key="sidebar_login", type="tertiary", use_container_width=True):
                     show_login_dialog()
 
 

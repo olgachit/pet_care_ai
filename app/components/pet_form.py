@@ -317,7 +317,6 @@ def show_pet_card(pet):
 
     age = format_pet_age(pet.get("date_of_birth"))
     weight_text = f"{weight:g} Kg" if weight is not None else "Weight not set"
-    meta = html.escape(f"{breed} · {sex} · {age} · {weight_text}")
     notes = html.escape(pet.get("notes") or "No notes added yet.")
 
     species_label = species.upper()
