@@ -219,7 +219,79 @@ def load_pet_styles():
         </style>
     """, unsafe_allow_html=True)
 
+def load_user_form_styles():
+    st.markdown("""
+        <style>
+        /* Question containers */
+        div[data-testid="stVerticalBlockBorderWrapper"] {
+            border: 1px solid #E5E5E5;
+            border-radius: 32px;
+            background-color: #FFFFFF;
+            padding: 24px;
+        }
+        
+        .question-title {
+            font-size: 22px;
+            font-weight: 500;
+            color: #383838;
+            margin-bottom: 5px;
+        }
+        
+        .question-description {
+            font-size: 16px;
+            color: #777777;
+            margin-bottom: 20px;
+        }
+        
+        /* Radio option cards */
+        div[role="radiogroup"] {
+            gap: 10px;
+        }
+        
+        div[role="radiogroup"] label {
+            border: 1px solid #E7E7E7;
+            border-radius: 20px;
+            padding: 13px 18px;
+            background-color: #FFFFFF;
+            transition: all 0.2s ease;
+        }
+        
+        div[role="radiogroup"] label:hover {
+            border-color: #F18B7E;
+            background-color: #FAF9F7;
+        }
+        
+        div[role="radiogroup"] label:has(input:checked) {
+            border-color: #F18B7E;
+        }
+        
+        div[role="radiogroup"] label > div:first-child {
+            align-self: flex-start;
+        }
+
+        .answer-counter {
+            color: #3F3F3F;
+            font-size: 15px;
+            text-align: center;
+            padding-top: 12px;
+        }
+        
+        div[class*="preference_card_"] {
+            background: #FFFFFF;
+            border: 1px solid #E7E5E4;
+            border-radius: 40px;
+            overflow: hidden;
+        }
+        
+        div[class*="preference_card_"] {
+            padding: 30px 36px;
+            min-height: 200px;
+        }
+        </style>
+    """, unsafe_allow_html=True)
+
 def show_find_your_pet():
+    load_user_form_styles()
     user_id = st.session_state.get("user_id")
 
     if user_id is None:
@@ -232,7 +304,7 @@ def show_find_your_pet():
     if profile is None:
         st.markdown("""
             <div class="page-heading">
-                <div class="input-label">FIND YOUR PET</div>
+                <div class="page-heading-label">FIND YOUR PET</div>
                 <h1>Which pet fits your lifestyle?</h1>
                 <p>
                     Answer a few questions and we will show you the best breed
@@ -250,7 +322,7 @@ def show_find_your_pet():
     load_pet_styles()
     st.markdown("""
         <div class="page-heading">
-            <div class="input-label">MY PETS</div>
+            <div class="page-heading-label">MY PETS</div>
             <h1>The pets in your life</h1>
             <p>
                 Saved profiles give the assistant context,
