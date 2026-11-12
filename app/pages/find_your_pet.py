@@ -12,59 +12,129 @@ def load_pet_styles():
         div[class*="st-key-my-pet-card-"] {
             background: #FFFFFF;
             border: 1.5px solid #E3E3E3;
-            border-radius: 34px;
-            padding: 20px;
+            border-radius: 30px;
+            padding: 0px;
             margin-top: 24px;
             margin-bottom: 24px;
+            overflow: hidden;
             box-sizing: border-box;
+        }
+
+        div[class*="st-key-my-pet-card-"] > div {
+            gap: 0;
         }
     
         /* Pet header */
         .my-pet-header {
+            background: #FFF5D9;
+            min-height: 145px;
+            padding: 24px 32px;
             display: flex;
             align-items: center;
-            gap: 24px;
+            gap: 20px;
+            box-sizing: border-box;
         }
     
         /* Dog/cat avatar */
         .my-pet-avatar {
-            width: 88px;
-            height: 88px;
-            min-width: 88px;
+            width: 100px;
+            height: 100px;
+            min-width: 100px;
             border-radius: 50%;
-            background: #F9DEDC;
+            background: #FFFFFF;
             display: flex;
             justify-content: center;
             align-items: center;
         }
+
+        .my-pet-avatar-inner {
+            width: 88px;
+            height: 88px;
+
+            border-radius: 50%;
+            background: #FFE9AA;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
     
         .my-pet-avatar svg {
-            width: 48px;
-            height: 48px;
+            width: 44px;
+            height: 44px;
+            object-fit: cover;
         }
     
-        /* Name */
+        /* Details */
+        .my-pet-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 7px;
+        }
+
         .my-pet-info h2 {
-            font-size: 25px;
+            font-size: 23px;
             font-weight: 650;
-            line-height: 1.2;
+            line-height: 1.1;
+            margin: 0;
         }
     
-        /* Breed, sex, age, weight */
-        .my-pet-info p {
-            color: #777777;
+        .my-pet-species {
+            display: inline-block;
+            background: #FFFFFF;
+            color: #888888;
+            font-size: 14px;
+            letter-spacing: 2px;
+            padding: 5px 17px;
+            border-radius: 30px;
+        }
+
+        .my-pet-content {
+            padding: 28px 32px 8px;
+            box-sizing: border-box;
+        }
+
+        /* metadata pills */
+
+        .my-pet-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px;
+
+            margin-bottom: 18px;
+        }
+
+        .my-pet-tag {
+            display: inline-block;
+
+            background: #F5F4F3;
+            color: #707070;
+
             font-size: 15px;
-            margin: 0;
-            line-height: 1.4;
+            font-weight: 400;
+
+            padding: 9px 16px;
+            border-radius: 35px;
+
+            white-space: nowrap;
         }
     
         /* Notes */
         .my-pet-notes {
+            background: #FAF9F8;
             color: #707070;
             font-size: 17px;
-            margin-top: 30px;
-            margin-bottom: 32px;
             line-height: 1.5;
+            padding: 14px 20px;
+            border-radius: 25px;
+            min-height: 60px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+
+            overflow-wrap: anywhere;
         }
     
         /* Add pet button */
@@ -138,7 +208,14 @@ def load_pet_styles():
             padding: 10px 30px !important;
             font-size: 18px !important;
         }
-    
+
+        /* button spacing */
+        div[class*="st-key-my-pet-card-"]
+        div[data-testid="stHorizontalBlock"] {
+
+            padding: 14px 32px 22px;
+            align-items: center;
+        }
         </style>
     """, unsafe_allow_html=True)
 
