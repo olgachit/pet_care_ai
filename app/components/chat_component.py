@@ -123,10 +123,11 @@ def handle_chat_input(placeholder="Ask me something about pets..."):
 
     user_context = ""
 
-    if st.session_state.use_profile_context:
-        user_id = st.session_state.user_id
-        context_data = get_user_context(user_id)
-        user_context = format_user_context(context_data)
+    if st.session_state.get("use_profile_context", True):
+        user_id = st.session_state.get("user_id")
+        if user_id is not None:
+            context_data = get_user_context(user_id)
+            user_context = format_user_context(context_data)
 
     question = f"""
     user profile context:
