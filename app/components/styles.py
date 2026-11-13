@@ -305,7 +305,7 @@ def apply_global_styles():
 
         .pet-card h3 {
             margin-top: 0;
-            margin-bottom: 8px;
+            margin-bottom: 1px;
         }
 
         .pet-card p {
@@ -470,16 +470,41 @@ def apply_global_styles():
         .assistant-link {
             display: inline-block;
             font-size: 16px;
-            color: #333333;
+            color: #333333 !important;
             font-weight: 600;
+            text-decoration: none;
             border-bottom: 2px solid #F29B91;
             padding-bottom: 4px;
             margin-bottom: 25px;
         }
 
+        .assistant-link:hover,
+        .assistant-link:visited,
+        .assistant-link:active {
+            color: #333333 !important;
+            text-decoration: none !important;
+        }
+
         .assistant-link span {
             margin-left: 8px;
             font-size: 20px;
+        }
+
+        a.assistant-link {
+            display: inline-block;
+            font-size: 16px;
+            color: #3F3F3F;
+            font-weight: 600;
+            border-bottom: 2px solid #F29B91;
+            padding-bottom: 1px;
+            margin-bottom: 25px;
+            text-decoration: none !important;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+
+        a.assistant-link:hover {
+            color: #666666 !important;
+            transform: translateY(-2px);
         }
 
         .disclaimer {

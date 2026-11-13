@@ -104,8 +104,8 @@ def show_homepage():
                 <span class="available-badge">Available</span>
                 <h3>{get_icon("chat", size=30, style="margin-right: 8px;")} AI Assistant</h3>
                 <p>Get answers to your questions about pets and everyday care.</p>
-                <a href="ai_assistant" target="_self" class="assistant-button">
-                    {get_icon("chat", size=22, style="margin-right: 8px;")} Open AI Assistant →
+                <a href="ai_assistant" target="_self" class="assistant-link">
+                    Open AI Assistant ↗
                 </a>
             </div>
             """,
@@ -116,17 +116,16 @@ def show_homepage():
         # Explore Breeds
         st.markdown(
             f"""
-            <div class="pet-card pet-card-coming">
-                <div class="card-content">
-                    <h3>{get_icon("dog", size=30, style="margin-right: 8px;")} Explore Breeds</h3>
-                    <p>
-                        Discover dog and cat breeds and learn about
-                        their characteristics.
-                    </p>
-                </div>
-                <span class="coming-badge">
-                    🔒 Coming Soon
-                </span>
+            <div class="pet-card pet-card-pink">
+                <span class="available-badge">Available</span>
+                <h3>{get_icon("dog", size=30, style="margin-right: 8px;")} Explore Breeds</h3>
+                <p>
+                    Discover dog and cat breeds and learn about
+                    their characteristics.
+                </p>
+                <a href="explore_breeds" target="_self" class="assistant-link">
+                    Open Explore Breeds ↗
+                </a>
             </div>
             """,
             unsafe_allow_html=True
@@ -137,15 +136,14 @@ def show_homepage():
         st.markdown(
             f"""
             <div class="pet-card pet-card-blue">
-                <div class="card-content">
-                    <h3>{get_icon("heart", size=30, style="margin-right: 8px;")} Find Your Pet</h3>
-                    <p>
-                        Find a pet and breed that suit your lifestyle.
-                    </p>
-                    <a href="find_your_pet" target="_self" class="assistant-button">
-                        Find Your Pet →
-                    </a>
-                </div>
+                <span class="available-badge">Available</span>
+                <h3>{get_icon("heart", size=30, style="margin-right: 8px;")} Find Your Pet</h3>
+                <p>
+                    Find a pet and breed that suit your lifestyle.
+                </p>
+                <a href="find_your_pet" target="_self" class="assistant-link">
+                    Open Find Your Pet ↗
+                </a>
             </div>
             """,
             unsafe_allow_html=True
@@ -233,6 +231,7 @@ pg = st.navigation(
             assistant_page,
             food_calculator_page,
             find_pet_page,
+            explore_page,
         ]
     }
 )

@@ -85,9 +85,9 @@ def display_chat_history():
             st.markdown(message["content"])
 
 
-def handle_chat_input(placeholder="Ask me something about pets..."):
+def handle_chat_input(placeholder="Ask me something about pets...", initial_prompt=None):
 
-    user_input = st.chat_input(placeholder)
+    user_input = initial_prompt or st.chat_input(placeholder)
 
     if not user_input:
         return
@@ -206,4 +206,14 @@ def show_chat(placeholder="Ask me something about pets..."):
     )
 
     display_chat_history()
-    handle_chat_input(placeholder)
+    pending_prompt = st.session_state.pop(
+        "pending_chat_prompt", None
+    )
+
+    if pending_prompt:
+        handle_chat_input(
+            placeholder,
+            initial_prompt=pending_prompt
+        )
+    else:
+        handle_chat_input(placeholder)
