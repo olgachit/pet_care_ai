@@ -1,5 +1,5 @@
 import streamlit as st
-from components.user_form import render_user_form
+from components.user_form import load_saved_answers, render_user_form
 from components.pet_form import add_pet_dialog, show_pet_card, edit_pet_dialog, remove_pet_dialog
 
 from src.database.recommendation_service import get_recommendation_profile
@@ -287,6 +287,22 @@ def load_user_form_styles():
             padding: 30px 36px;
             min-height: 200px;
         }
+
+        /* Edit preferences button */
+        .st-key-my-pets-preferences button {
+            background: #FFFFFF !important;
+            color: #333333 !important;
+            border: 1.5px solid #D6D3D1 !important;
+            border-radius: 40px !important;
+            min-height: 64px;
+            font-size: 18px !important;
+            padding: 12px 25px !important;
+        }
+
+        .st-key-my-pets-preferences button:hover {
+            background: #F8F6F3 !important;
+            border-color: #AAAAAA !important;
+        }
         </style>
     """, unsafe_allow_html=True)
 
@@ -300,6 +316,26 @@ def show_find_your_pet():
 
     # Check whether the questionnaire is completed
     profile = get_recommendation_profile(user_id)
+
+    # If the user is editing preferences
+    if st.session_state.get("editing_preferences", False):
+        if not st.session_state.get("preferences_loaded", False):
+            load_saved_answers(user_id)
+            st.session_state["preferences_loaded"] = True
+            
+        st.markdown("""
+            <div class="page-heading">
+                <div class="page-heading-label">EDIT PREFERENCES</div>
+                <h1>Update your preferences</h1>
+                <p>
+                    Change your answers to get recommendations
+                    that better match your lifestyle.
+                </p>
+            </div>
+        """, unsafe_allow_html=True)
+
+        render_user_form(user_id=user_id)
+        return
 
     if profile is None:
         st.markdown("""
@@ -332,8 +368,21 @@ def show_find_your_pet():
         </div>
     """, unsafe_allow_html=True)
 
-    # Add pet button
-    _, add_col = st.columns([4, 1])
+    # Edit preferences, Add pet button
+    _, preferences_col, add_col = st.columns([3, 1.7, 1])
+
+    with preferences_col:
+        with st.container(key="my-pets-preferences"):
+            if st.button(
+                "Edit preferences",
+                icon=":material/tune:",
+                key="edit_preferences_button",
+                use_container_width=True
+            ):
+                st.session_state["editing_preferences"] = True
+                st.session_state["preferences_loaded"] = False
+                st.rerun()
+
 
     with add_col:
         with st.container(key="my-pets-add"):
