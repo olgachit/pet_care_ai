@@ -21,6 +21,17 @@ def apply_global_styles():
             background-color: #F8DEC3;
         }
 
+        /* Sidebar navigation labels */
+        [data-testid="stSidebar"] [data-testid="stSidebarNav"] span {
+            color: #493D32 !important;
+        }
+
+        /* Sidebar navigation icons */
+        [data-testid="stSidebar"] [data-testid="stSidebarNav"] svg {
+            color: #493D32 !important;
+            fill: none !important;
+        }
+
         /* Headings */
         h1, h2, h3 {
             color: #3F3F3F;
@@ -1068,6 +1079,10 @@ def apply_global_styles():
             background: #C9DDCE !important;
             box-shadow: 0 8px 8px rgba(73, 61, 50, 0.18) !important;
             transform: translateY(-1px);
+        }
+
+        .st-key-login-required-message [data-testid="stMarkdownContainer"] p {
+            color: #2E1801 !important;
         }
  
     </style>
