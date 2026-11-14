@@ -1,11 +1,11 @@
 
-from src.database.connection import get_connection
+from src.database.connection import managed_connection
 
 
 def get_user_context(user_id):
     """Retrieve the user's recommendation profile and saved pets."""
 
-    with get_connection() as connection:
+    with managed_connection() as connection:
         connection.row_factory = __import__("sqlite3").Row
 
         profile = connection.execute(
