@@ -9,6 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 # Add project root to Python path
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.services.breed_cache import get_cached_breed_service, preload_breed_data
 from app.components.icons import get_icon
 from app.components.styles import apply_global_styles
 from app.components.registration_dialog import show_registration_dialog
@@ -26,6 +27,9 @@ st.set_page_config(
 
 # Apply shared styling
 apply_global_styles()
+
+# Preload breed data
+preload_breed_data()
 
 @st.cache_data
 def load_hero_image(image_path):

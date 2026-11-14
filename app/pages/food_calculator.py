@@ -1,11 +1,7 @@
 import streamlit as st
-from src.services.breed_service import BreedService
+from src.services.breed_cache import get_cached_breed_service
 from components.calc_form import render_calc_form
 from components.calc_result import render_recommendation_card
-
-# Cache service instance in session state
-if "breed_service" not in st.session_state:
-    st.session_state.breed_service = BreedService()
 
 def load_food_calculator_styles():
     st.markdown("""
@@ -204,6 +200,7 @@ def load_food_calculator_styles():
 
 def show_food_calculator():
     load_food_calculator_styles()
+    breed_service = get_cached_breed_service()
     st.markdown("""
         <div class="page-heading">
             <div class="page-heading-label">FOOD CALCULATOR</div>
@@ -221,7 +218,7 @@ def show_food_calculator():
 
     with left_col:
         with st.container(key="input_card"):
-            form_data = render_calc_form(st.session_state.breed_service)
+            form_data = render_calc_form(breed_service)
 
     with right_col:
         with st.container(key="result_card"):
