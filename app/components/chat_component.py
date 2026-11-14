@@ -71,7 +71,6 @@ def display_chat_history():
             st.markdown(message["content"])
 
 
-
 def handle_chat_input(placeholder="Ask me something about pets..."):
 
     user_input = st.chat_input(placeholder)

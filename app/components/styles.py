@@ -363,7 +363,7 @@ def apply_global_styles():
             justify-content: center;
             gap: 6px;
             margin-top: 3px;
-            background-color: #3f3f3f;
+            background-color: #3f3f3f !important;
             color: white !important;
             border-radius: 10px;
             padding: 7px 14px;
@@ -378,7 +378,45 @@ def apply_global_styles():
         }
 
         .assistant-button:hover {
-            background-color: #D48053;
+            background-color: #D48053 !important;
+            color: white !important;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(241, 139, 126, 0.35);
+        }
+
+        .st-key-assistant_link a[data-testid="stPageLink-NavLink"] p {
+            color: white !important;
+        }
+
+        /* Position native AI Assistant link visually inside the card */
+        .st-key-assistant_link {
+            margin-top: -3.5rem;
+            margin-left: 1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* AI Assistant native page link */
+        .st-key-assistant_link a[data-testid="stPageLink-NavLink"] {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #3f3f3f !important;
+            color: white !important;
+            border-radius: 10px;
+            padding: 7px 14px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-decoration: none;
+            box-shadow: 0 3px 6px rgba(241, 139, 126, 0.28);
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease,
+                background-color 0.2s ease;
+        }
+
+        .st-key-assistant_link a[data-testid="stPageLink-NavLink"]:hover {
+            background-color: #D48053 !important;
             color: white !important;
             transform: translateY(-2px);
             box-shadow: 0 5px 10px rgba(241, 139, 126, 0.35);
