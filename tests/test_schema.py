@@ -118,7 +118,7 @@ class TestDatabaseSchema(unittest.TestCase):
                 )
                 VALUES (?, ?, ?, ?, ?, ?, ?)
             """, (
-                user_id, "dog", "house", "30_60",
+                user_id, "dog", "small_house", "30_60",
                 0, 0, "first_time"
             ))
 
@@ -249,7 +249,7 @@ class TestDatabaseSchema(unittest.TestCase):
             profile_data = (
                 user_id,
                 "dog",
-                "house",
+                "apartment",
                 "30_60",
                 0,
                 0,
