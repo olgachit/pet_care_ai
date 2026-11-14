@@ -14,6 +14,7 @@ from app.components.styles import apply_global_styles
 from app.components.registration_dialog import show_registration_dialog
 from app.components.login_dialog import show_login_dialog
 from src.database.database_service import get_user_conversations, rename_conversation, delete_conversation
+from src.agents.preloader import start_agent_preload
 
 # Page configuration
 st.set_page_config(
@@ -104,15 +105,18 @@ def show_homepage():
                 <span class="available-badge">Available</span>
                 <h3>{get_icon("chat", size=30, style="margin-right: 8px;")} AI Assistant</h3>
                 <p>Get answers to your questions about pets and everyday care.</p>
-                <a href="ai_assistant" target="_self" class="assistant-button">
-                    {get_icon("chat", size=22, style="margin-right: 8px;")} Open AI Assistant →
-                </a>
             </div>
             """,
             unsafe_allow_html=True
         )
 
-        
+        with st.container(key="assistant_link"):
+            st.page_link(
+                "pages/ai_assistant.py",
+                label="💬 Open AI Assistant →",
+                use_container_width=False
+            )
+            
         # Explore Breeds
         st.markdown(
             f"""
@@ -224,6 +228,7 @@ checklists_page = st.Page(
     icon=":material/fact_check:"
 )
 
+start_agent_preload()
 
 # Navigation menu
 pg = st.navigation(
@@ -236,7 +241,6 @@ pg = st.navigation(
         ]
     }
 )
-
 
 
 @st.dialog("Rename conversation", width="small")
