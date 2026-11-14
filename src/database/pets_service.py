@@ -1,5 +1,5 @@
 import sqlite3
-from src.database.connection import get_connection
+from src.database.connection import managed_connection
 
 def save_pet(user_id, pet_data):
     query = """
@@ -17,9 +17,7 @@ def save_pet(user_id, pet_data):
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """
 
-    connection = get_connection()
-
-    try:
+    with managed_connection() as connection:
         cursor = connection.execute(
             query,
             (
@@ -38,9 +36,6 @@ def save_pet(user_id, pet_data):
         connection.commit()
 
         return cursor.lastrowid
-    
-    finally:
-        connection.close()
 
         
 def delete_pet(user_id, pet_id):
@@ -49,16 +44,11 @@ def delete_pet(user_id, pet_id):
         WHERE id = ? AND user_id = ?
     """
 
-    connection = get_connection()
-
-    try:
+    with managed_connection() as connection:
         cursor = connection.execute(query, (pet_id, user_id))
         connection.commit()
 
         return cursor.rowcount > 0
-
-    finally:
-        connection.close()
 
 
 def update_pet(user_id, pet_id, pet_data):
@@ -75,9 +65,7 @@ def update_pet(user_id, pet_id, pet_data):
         WHERE id = ? AND user_id = ?
     """
 
-    connection = get_connection()
-
-    try:
+    with managed_connection() as connection:
         cursor = connection.execute(
             query,
             (
@@ -98,9 +86,6 @@ def update_pet(user_id, pet_id, pet_data):
 
         return cursor.rowcount > 0
 
-    finally:
-        connection.close()
-
 
 def get_user_pets(user_id):
     query = """
@@ -109,14 +94,9 @@ def get_user_pets(user_id):
         ORDER BY created_at DESC
     """
 
-    connection = get_connection()
-
-    try:
+    with managed_connection() as connection:
         connection.row_factory = sqlite3.Row
 
         results = connection.execute(query, (user_id,)).fetchall()
 
         return [dict(row) for row in results]
-
-    finally:
-        connection.close()

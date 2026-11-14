@@ -1,5 +1,5 @@
 import sqlite3
-from src.database.connection import get_connection
+from src.database.connection import managed_connection
 
 
 def save_recommendation_profile(user_id, answers):
@@ -26,9 +26,7 @@ def save_recommendation_profile(user_id, answers):
             updated_at = CURRENT_TIMESTAMP
     """
 
-    connection = get_connection()
-
-    try:
+    with managed_connection() as connection:
         connection.execute(
             query,
             (
@@ -44,22 +42,13 @@ def save_recommendation_profile(user_id, answers):
 
         connection.commit()
 
-    finally:
-        connection.close()
-
 
 def get_recommendation_profile(user_id):
-
     query = "SELECT * FROM recommendation_profiles WHERE user_id = ?"
 
-    connection = get_connection()
-
-    try:
+    with managed_connection() as connection:
         connection.row_factory = sqlite3.Row
 
         result = connection.execute(query, (user_id,)).fetchone()
 
         return dict(result) if result else None
-
-    finally:
-        connection.close()
