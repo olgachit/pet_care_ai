@@ -1,17 +1,18 @@
-from src.database.connection import get_connection
+from src.database.connection import managed_connection
 
 def create_tables():
     """Create the PetCare AI database tables."""
-    connection = get_connection()
-
-    try:
+    with managed_connection() as connection:
         connection.execute("""
             CREATE TABLE IF NOT EXISTS conversations (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 session_id TEXT NOT NULL,
+                user_id INTEGER,
                 title TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
             )        
         """)
 
@@ -93,18 +94,14 @@ def create_tables():
         connection.commit()
         print("PetCare AI database tables created successfully.")
 
-    finally:
-        connection.close()
 
 def migrate_conversations():
     """Add user_id to existing conversations table and create indexes."""
-
-    connection = get_connection()
-
-    try:
-        columns = connection.execute("""
+    with managed_connection() as connection:
+        columns = connection.execute(
+            """
             PRAGMA table_info(conversations)
-        """).fetchall()
+            """).fetchall()
 
         column_names = [column[1] for column in columns]
 
@@ -115,8 +112,6 @@ def migrate_conversations():
                 REFERENCES users(id)
                 ON DELETE CASCADE
             """)
-        else:
-            print("Migration skipped: user_id already exists.")
 
         connection.execute("CREATE INDEX IF NOT EXISTS idx_conversations_user_updated ON conversations(user_id, updated_at DESC)")
 
@@ -124,8 +119,6 @@ def migrate_conversations():
 
         connection.commit()
 
-    finally:
-        connection.close()
 
 if __name__ == "__main__":
     create_tables()

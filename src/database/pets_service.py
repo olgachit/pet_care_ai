@@ -1,8 +1,7 @@
 import sqlite3
-from src.database.connection import get_connection
+from src.database.connection import managed_connection
 
 def save_pet(user_id, pet_data):
-
     query = """
         INSERT INTO pets (
             user_id,
@@ -16,12 +15,10 @@ def save_pet(user_id, pet_data):
             notes
         )
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """
+        """
 
-    with get_connection() as connection:
-
-        connection.execute("PRAGMA foreign_keys = ON")
-        connection.execute(
+    with managed_connection() as connection:
+        cursor = connection.execute(
             query,
             (
                 user_id,
@@ -35,20 +32,26 @@ def save_pet(user_id, pet_data):
                 pet_data["notes"]
             )
         )
-def delete_pet(user_id, pet_id):
 
+        connection.commit()
+
+        return cursor.lastrowid
+
+        
+def delete_pet(user_id, pet_id):
     query = """
         DELETE FROM pets
         WHERE id = ? AND user_id = ?
     """
 
-    with get_connection() as connection:
+    with managed_connection() as connection:
+        cursor = connection.execute(query, (pet_id, user_id))
+        connection.commit()
 
-        connection.execute("PRAGMA foreign_keys = ON")
-        connection.execute(query, (pet_id, user_id))
+        return cursor.rowcount > 0
+
 
 def update_pet(user_id, pet_id, pet_data):
-
     query = """
         UPDATE pets
         SET name = ?,
@@ -62,10 +65,8 @@ def update_pet(user_id, pet_id, pet_data):
         WHERE id = ? AND user_id = ?
     """
 
-    with get_connection() as connection:
-
-        connection.execute("PRAGMA foreign_keys = ON")
-        connection.execute(
+    with managed_connection() as connection:
+        cursor = connection.execute(
             query,
             (
                 pet_data["name"],
@@ -81,20 +82,21 @@ def update_pet(user_id, pet_id, pet_data):
             )
         )
 
-def get_user_pets(user_id):
+        connection.commit()
 
+        return cursor.rowcount > 0
+
+
+def get_user_pets(user_id):
     query = """
-        SELECT *
-        FROM pets
+        SELECT * FROM pets
         WHERE user_id = ?
         ORDER BY created_at DESC
     """
 
-    with get_connection() as connection:
-
+    with managed_connection() as connection:
         connection.row_factory = sqlite3.Row
-        results = connection.execute(
-            query, (user_id,)
-        ).fetchall()
 
-    return [dict(row) for row in results]
+        results = connection.execute(query, (user_id,)).fetchall()
+
+        return [dict(row) for row in results]

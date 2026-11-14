@@ -7,9 +7,6 @@ def show_ai_assistant():
             <div class="page-heading">
                 <div class="page-heading-label">AI ASSISTANT</div>
                 <h1>Ask about your pet</h1>
-                <p>
-                    Breeds, routines, behaviour, settling in - answers use your saved profiles where they help.
-                </p>
             </div>
         """, unsafe_allow_html=True)
 

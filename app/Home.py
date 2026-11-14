@@ -13,6 +13,8 @@ from app.components.icons import get_icon
 from app.components.styles import apply_global_styles
 from app.components.registration_dialog import show_registration_dialog
 from app.components.login_dialog import show_login_dialog
+from src.database.database_service import get_user_conversations, rename_conversation, delete_conversation
+from src.agents.preloader import start_agent_preload
 
 # Page configuration
 st.set_page_config(
@@ -78,9 +80,8 @@ def show_homepage():
 
         image = load_hero_image(str(image_path))
 
-        st.image(image, use_container_width=True)
+        st.image(image, width="stretch", caption=None, output_format="auto", alt="Two cute dogs and cats representing the PetCare AI companion")
          
-
     st.divider()
 
     # Feature section heading
@@ -104,15 +105,18 @@ def show_homepage():
                 <span class="available-badge">Available</span>
                 <h3>{get_icon("chat", size=30, style="margin-right: 8px;")} AI Assistant</h3>
                 <p>Get answers to your questions about pets and everyday care.</p>
-                <a href="ai_assistant" target="_self" class="assistant-link">
-                    Open AI Assistant ↗
-                </a>
             </div>
             """,
             unsafe_allow_html=True
         )
 
-        
+        with st.container(key="assistant_link"):
+            st.page_link(
+                "pages/ai_assistant.py",
+                label="💬 Open AI Assistant →",
+                use_container_width=False
+            )
+            
         # Explore Breeds
         st.markdown(
             f"""
@@ -222,6 +226,7 @@ checklists_page = st.Page(
     icon=":material/fact_check:"
 )
 
+start_agent_preload()
 
 # Navigation menu
 pg = st.navigation(
@@ -236,10 +241,183 @@ pg = st.navigation(
     }
 )
 
-with st.sidebar:
-    st.markdown("**Recent conversations**")
 
+@st.dialog("Rename conversation", width="small")
+def show_rename_dialog(conversation_id, user_id, current_title):
+    input_key = f"rename_dialog_input_{conversation_id}"
+
+    new_title = st.text_input(
+        "Conversation title",
+        key=input_key
+    )
+
+    cancel_col, save_col = st.columns([1, 1], gap="small")
+
+    with cancel_col:
+        if st.button(
+            "Cancel",
+            key="rename_cancel",
+            width="stretch",
+            type="secondary"
+        ):
+            st.session_state.pop("conversation_dialog_request", None)
+            st.rerun()
+
+    with save_col:
+        if st.button(
+            "Save",
+            key="rename_save",
+            width="stretch",
+            type="primary"
+        ):
+            new_title = new_title.strip()
+
+            if not new_title:
+                st.warning("Title cannot be empty.")
+            else:
+                success = rename_conversation(
+                    conversation_id,
+                    user_id,
+                    new_title
+                )
+
+                if success:
+                    st.session_state.pop("conversation_dialog_request", None)
+                    st.rerun()
+                else:
+                    st.error("Unable to rename conversation.")
+
+
+@st.dialog("Delete conversation?", width="small")
+def show_delete_dialog(conversation_id, user_id, title):
+    st.write(
+        f'Are you sure you want to delete **"{title}"**?'
+    )
+    st.caption(
+        "This conversation and its messages will be permanently deleted. "
+        "This action cannot be undone."
+    )
+
+    cancel_col, delete_col = st.columns([1, 1], gap="small")
+
+    with cancel_col:
+        if st.button(
+            "Cancel",
+            key="delete_cancel",
+            width="stretch",
+            type="secondary"
+        ):
+            st.session_state.pop("conversation_dialog_request", None)
+            st.rerun()
+
+    with delete_col:
+        if st.button(
+            "Delete",
+            key="delete_confirm",
+            width="stretch",
+            type="primary"
+        ):
+            success = delete_conversation(
+                conversation_id,
+                user_id
+            )
+
+            if success:
+                # Reset the active chat if it was deleted
+                if (
+                    st.session_state.get("conversation_id")
+                    == conversation_id
+                ):
+                    st.session_state.pop("conversation_id", None)
+                    st.session_state.pop("chat_history", None)
+
+                st.session_state.pop("conversation_dialog_request", None)
+                st.rerun()
+            else:
+                st.error("Unable to delete conversation.")
+
+
+with st.sidebar:
     is_logged_in = st.session_state.get("user_id") is not None
+
+    
+    if is_logged_in:
+        st.markdown("**Recent conversations**")
+
+        user_id = st.session_state.user_id
+        conversations = get_user_conversations(user_id)
+
+        if conversations:
+            for conversation in conversations:
+                conversation_id = conversation[0]
+                title = conversation[1] or "Untitled conversation"
+
+                is_active = (
+                    st.session_state.get("conversation_id")
+                    == conversation_id
+                )
+
+                # Conversation title and contextual menu
+                title_col, menu_col = st.columns(
+                    [0.88, 0.12],
+                    vertical_alignment="center"
+                )
+
+                with title_col:
+                    if st.button(
+                        title,
+                        key=f"recent_conversation_{conversation_id}",
+                        width="stretch",
+                        type="primary" if is_active else "tertiary"
+                    ):
+                        # Close any pending conversation menu state
+                        st.session_state.pop("conversation_dialog_request", None)
+
+                        from app.components.chat_component import load_conversation
+
+                        if load_conversation(conversation_id):
+                            st.switch_page("pages/ai_assistant.py")
+                        else:
+                            st.warning("Unable to load this conversation.")
+
+                with menu_col:
+                    with st.popover("⋮",
+                                     type="tertiary",
+                                    width="content"):
+                        if st.button(
+                            ":material/rename: Rename",
+                            key=f"rename_action_{conversation_id}",
+                            width="stretch"
+                        ):
+                            input_key = f"rename_dialog_input_{conversation_id}"
+
+                            # Prepare the current title for the dialog
+                            st.session_state[input_key] = title
+
+                            st.session_state["conversation_dialog_request"] = {
+                                "action": "rename",
+                                "id": conversation_id,
+                                "title": title
+                            }
+
+                            st.rerun()
+
+                        if st.button(
+                            "🗑️ Delete",
+                            key=f":material/delete: delete_action_{conversation_id}",
+                            width="stretch",
+                            type="tertiary"
+                        ):
+                            st.session_state["conversation_dialog_request"] = {
+                                "action": "delete",
+                                "id": conversation_id,
+                                "title": title
+                            }
+
+                            st.rerun()
+
+        else:
+            st.caption("No conversations yet.")
 
     account_label = (
         f":material/account_circle: Logged in"
@@ -247,24 +425,65 @@ with st.sidebar:
         else "Guest Account"
     )
 
-    with st.container(key="sidebar_account_menu"):
-        with st.popover(account_label, use_container_width=True):
-            if is_logged_in:
-                if st.button(":material/logout: Log Out", key="sidebar_logout", type="tertiary", use_container_width=True):
-                    st.session_state.pop("user_id", None)
-                    st.rerun()
-            else:
-                if st.button(":material/person_add: Create Account", key="sidebar_create_account", type="tertiary", use_container_width=True):
-                    show_registration_dialog()
+    account_container_key = (
+        "sidebar_account_logged_in"
+        if is_logged_in
+        else "sidebar_account_guest"
+    )
 
-                if st.button(":material/login: Log In", key="sidebar_login", type="tertiary", use_container_width=True):
-                    show_login_dialog()
+    with st.container(key="sidebar_account_menu"):
+        with st.container(key=account_container_key):
+            with st.popover(account_label, width="stretch"):
+                if is_logged_in:
+                    if st.button(":material/logout: Log Out", key="sidebar_logout", type="tertiary", width="stretch"):
+                        # Log out the registered user
+                        st.session_state.pop("user_id", None)
+
+                        # Reset the active conversation and chat history
+                        st.session_state.pop("conversation_id", None)
+                        st.session_state.pop("chat_history", None)
+
+                        # Start a new guest session
+                        st.session_state.pop("session_id", None)
+
+                        st.session_state.pop("editing_conversation_id", None)
+
+                        # Disable profile context for the guest
+                        st.session_state["use_profile_context"] = False
+
+                        st.rerun()
+                else:
+                    if st.button(":material/person_add: Create Account", key="sidebar_create_account", type="tertiary", width="stretch"):
+                        show_registration_dialog()
+
+                    if st.button(":material/login: Log In", key="sidebar_login", type="tertiary", width="stretch"):
+                        show_login_dialog()
 
 
 if st.session_state.pop("open_login_dialog", False):
     show_login_dialog()
 elif st.session_state.pop("open_registration_dialog", False):
     show_registration_dialog()
+
+
+# Display the requested conversation dialog
+request = st.session_state.get("conversation_dialog_request")
+
+if request:
+    if request["action"] == "rename":
+        show_rename_dialog(
+            request["id"],
+            st.session_state.user_id,
+            request["title"]
+        )
+
+    elif request["action"] == "delete":
+        show_delete_dialog(
+            request["id"],
+            st.session_state.user_id,
+            request["title"]
+        )
+
 
 # Run selected page
 pg.run()

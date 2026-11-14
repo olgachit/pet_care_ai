@@ -20,6 +20,9 @@ class BreedService:
         Input: Species name ("cat" or "dog").
         Output: List of Breed objects.
         """
+        if not isinstance(species, str):
+            raise ValueError("species must be a string")
+
         species = species.strip().lower()
 
         if species not in self.providers:
@@ -165,20 +168,19 @@ class BreedService:
 
 
 
-    def get_breed_info(
-        self,
-        species: str,
-        name: str
-    ) -> Breed | None:
+    def get_breed_info(self, species: str, name: str) -> Breed | None:
         """
         Retrieve a specific breed using the appropriate provider.
         """
         if not isinstance(name, str) or not name.strip():
             raise ValueError("Breed name cannot be empty")
 
+        if not isinstance(species, str):
+            raise ValueError("species must be a string")
+
         species = species.strip().lower()
 
         if species not in self.providers:
             raise ValueError(f"Unsupported species: {species}")
 
-        return self.providers[species].get_breed_info(name)
+        return self.providers[species].get_breed_info(name.strip())

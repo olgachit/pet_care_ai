@@ -1,7 +1,7 @@
-from dbm import sqlite3
-
+import sqlite3
 import streamlit as st
-from src.database.recommendation_service import get_recommendation_profile, save_recommendation_profile, save_local_answers
+
+from src.database.recommendation_service import save_recommendation_profile
 
 questions = {
     "species": {
@@ -208,7 +208,6 @@ def render_user_form(user_id=None):
             }
 
             try:
-                save_local_answers(user_id, answers)
                 save_recommendation_profile(user_id, answers)
                 st.success("Your preferences have been saved!")
                 st.session_state["editing_preferences"] = False

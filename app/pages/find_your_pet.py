@@ -311,7 +311,8 @@ def show_find_your_pet():
     user_id = st.session_state.get("user_id")
 
     if user_id is None:
-        st.warning("Please log in to continue.")
+        with st.container(key="login-required-message"):
+            st.warning("Please log in to continue.")
         return
 
     # Check whether the questionnaire is completed
