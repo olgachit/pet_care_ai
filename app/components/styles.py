@@ -9,11 +9,11 @@ def apply_global_styles():
             color: #3F3F3F;
         }
 
-        /* Main content area */
+        /* Main content layout */
         .block-container {
-            padding-top: 2rem;
-            padding-bottom: 3rem;
-            max-width: 1200px;
+            margin-top: 25px;
+            max-width: 1500px;
+            padding: 2rem 2rem 4rem;
         }
 
         /* Sidebar */
@@ -43,22 +43,33 @@ def apply_global_styles():
             border: none;
         }
 
+        /* Sidebar positioning context */
+        [data-testid="stSidebar"] > div:first-child {
+            position: relative;
+            min-height: 100vh;
+        }
+
         /* Keep account menu at the bottom of the sidebar */
         .st-key-sidebar_account_menu {
-            position: fixed;
+            position: absolute;
             bottom: 1rem;
             left: 1rem;
-            width: 17rem;
-            max-width: calc(100vw - 2rem);
+            right: 1rem;
+            width: auto;
             z-index: 999;
             background: #F8DEC3;
             padding: 0.5rem 0 0.25rem;
         }
 
-        /* Sidebar account menu links */
+        /* ==========================================
+        SIDEBAR ACCOUNT MENU
+        ========================================== */
+
+        /* Account menu buttons */
         .st-key-sidebar_create_account button,
         .st-key-sidebar_login button,
         .st-key-sidebar_logout button {
+            width: 100% !important;
             background: #F8DEC3 !important;
             color: #6B5140 !important;
             border: none !important;
@@ -67,31 +78,39 @@ def apply_global_styles():
             font-weight: 500 !important;
             text-align: left !important;
             justify-content: flex-start !important;
-            padding-left: 0.5rem !important;
+            padding: 0.55rem 0.5rem !important;
         }
 
-        /* Link text */
+        /* Streamlit's inner button layout */
+        .st-key-sidebar_create_account button > div,
+        .st-key-sidebar_login button > div,
+        .st-key-sidebar_logout button > div {
+            display: flex !important;
+            width: 100% !important;
+            justify-content: flex-start !important;
+        }
+
+        /* Text and icon alignment */
+        .st-key-sidebar_create_account button [data-testid="stMarkdownContainer"],
+        .st-key-sidebar_login button [data-testid="stMarkdownContainer"],
+        .st-key-sidebar_logout button [data-testid="stMarkdownContainer"] {
+            width: 100% !important;
+            text-align: left !important;
+        }
+
         .st-key-sidebar_create_account button p,
         .st-key-sidebar_login button p,
         .st-key-sidebar_logout button p {
-            color: #6B5140 !important;
-            font-weight: 500 !important;
+            text-align: left !important;
+            margin: 0 !important;
         }
 
-        /* Hover effect */
+        /* Hover */
         .st-key-sidebar_create_account button:hover,
         .st-key-sidebar_login button:hover,
         .st-key-sidebar_logout button:hover {
             background: #F5D2AE !important;
             color: #493D32 !important;
-            text-decoration: underline !important;
-        }
-
-        .st-key-sidebar_create_account button:hover p,
-        .st-key-sidebar_login button:hover p,
-        .st-key-sidebar_logout button:hover p {
-            color: #493D32 !important;
-            text-decoration: underline !important;
         }
 
         /* Shadow around the complete registration dialog */
@@ -402,13 +421,6 @@ def apply_global_styles():
             border-radius: 16px;
             padding: 1.2rem;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
-        
-        /* Calculator Page layout */
-        .block-container {
-            margin-top: 25px;
-            max-width: 1500px;
-            padding: 2rem 2rem 4rem;
         }
 
         .page-heading {
@@ -822,12 +834,241 @@ def apply_global_styles():
             border: 1px solid #E7E5E4;
             border-radius: 40px;
             overflow: hidden;
-        }
-        
-        div[class*="preference_card_"] {
             padding: 30px 36px;
             min-height: 200px;
         }
 
+        /* Conversation title buttons */
+        [data-testid="stSidebar"] [class*="st-key-recent_conversation"] button {
+            background: transparent !important;
+            color: #494949 !important;
+            border: 1px solid transparent !important;
+            border-radius: 8px !important;
+            box-shadow: none !important;
+            padding: 0.45rem 0.65rem !important;
+            font-weight: 500 !important;
+
+            justify-content: flex-start !important;
+            text-align: left !important;
+        }
+
+        /* Align the button's inner content */
+        [data-testid="stSidebar"]
+        [class*="st-key-recent_conversation"] button > div {
+            width: 100% !important;
+            justify-content: flex-start !important;
+        }
+
+        /* Align the Markdown container and title text */
+        [data-testid="stSidebar"]
+        [class*="st-key-recent_conversation"] button
+        [data-testid="stMarkdownContainer"] {
+            width: 100% !important;
+            text-align: left !important;
+        }
+
+        [data-testid="stSidebar"]
+        [class*="st-key-recent_conversation"] button p {
+            width: 100% !important;
+            text-align: left !important;
+        }
+
+        /* Active conversation */
+        [data-testid="stSidebar"]
+        .st-key-recent_conversation button[kind="primary"] {
+            background: #E8E5E1 !important;
+            color: #383838 !important;
+            border-color: #E0DCD7 !important;
+        }
+
+        /* Hover */
+        [data-testid="stSidebar"]
+        .st-key-recent_conversation button:hover {
+            background: #EEEAE6 !important;
+            color: #333333 !important;
+        }
+
+        /* Hide Streamlit's built-in popover arrow */
+        [data-testid="stSidebar"]
+        [data-testid="stPopoverButton"] > div > div[aria-hidden="true"] {
+            display: none !important;
+        }
+
+        /* Three-dot menu button */
+        [data-testid="stSidebar"] [data-testid="stPopover"] > button {
+            background: transparent !important;
+            color: #686868 !important;
+            border: none !important;
+            box-shadow: none !important;
+            border-radius: 8px !important;
+            padding: 0.35rem !important;
+            min-height: 2.2rem !important;
+        }
+
+        /* Three-dot hover */
+        [data-testid="stSidebar"] [data-testid="stPopover"] > button:hover {
+            background: #E8E5E1 !important;
+            color: #333333 !important;
+        }
+
+        /* ==========================================
+        CONVERSATION CONTEXT MENU
+        ========================================== */
+
+        /* Popover container */
+        [data-testid="stPopoverBody"] {
+            width: 145px !important;
+            min-width: 145px !important;
+            max-width: 145px !important;
+
+            background: #FFFDFA !important;
+            border: 1px solid #E5E0DA !important;
+            border-radius: 10px !important;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.10) !important;
+
+            padding: 0.25rem !important;
+        }
+
+        /* Remove vertical gaps */
+        [data-testid="stPopoverBody"] [data-testid="stVerticalBlock"] {
+            gap: 0 !important;
+        }
+
+        /* Remove element container spacing */
+        [data-testid="stPopoverBody"] [data-testid="stElementContainer"] {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        /* Rename and Delete buttons */
+        [data-testid="stPopoverBody"] .stButton > button {
+            width: 100% !important;
+            min-height: 2.1rem !important;
+
+            background: transparent !important;
+            color: #494949 !important;
+
+            border: none !important;
+            border-radius: 7px !important;
+            box-shadow: none !important;
+
+            text-align: left !important;
+            justify-content: flex-start !important;
+
+            padding: 0.35rem 0.55rem !important;
+            font-size: 0.85rem !important;
+            font-weight: 500 !important;
+        }
+
+        /* Menu button text */
+        [data-testid="stPopoverBody"] .stButton > button p {
+            color: #494949 !important;
+            font-size: 0.85rem !important;
+        }
+
+        /* Hover */
+        [data-testid="stPopoverBody"] .stButton > button:hover {
+            background: #EEEAE6 !important;
+            color: #333333 !important;
+        }
+
+        /* Hover text */
+        [data-testid="stPopoverBody"] .stButton > button:hover p {
+            color: #333333 !important;
+        }
+
+        /* ==========================================
+        RENAME AND DELETE DIALOG BUTTONS
+        ========================================== */
+
+        /* Rename: Save — green */
+        section[role="dialog"] [class*="st-key-rename_save"] button {
+            background: #97B8A5 !important;
+            color: #26352C !important;
+            border: 1px solid #83A893 !important;
+            border-radius: 9px !important;
+        }
+
+        /* Rename: Cancel — soft red */
+        section[role="dialog"] [class*="st-key-rename_cancel"] button {
+            background: #F5C5C1 !important;
+            color: #713F3B !important;
+            border: 1px solid #EAB0AB !important;
+            border-radius: 9px !important;
+        }
+
+        /* Delete: Confirm — soft red */
+        section[role="dialog"] [class*="st-key-delete_confirm"] button {
+            background: #F5C5C1 !important;
+            color: #713F3B !important;
+            border: 1px solid #EAB0AB !important;
+            border-radius: 9px !important;
+        }
+
+        /* Delete: Cancel — neutral grey */
+        section[role="dialog"] [class*="st-key-delete_cancel"] button {
+            background: #EEEAE6 !important;
+            color: #494949 !important;
+            border: 1px solid #DED9D3 !important;
+            border-radius: 9px !important;
+        }
+
+        /* Hover effects */
+        section[role="dialog"] [class*="st-key-rename_save"] button:hover {
+            background: #85AB96 !important;
+        }
+
+        section[role="dialog"] [class*="st-key-rename_cancel"] button:hover,
+        section[role="dialog"] [class*="st-key-delete_confirm"] button:hover {
+            background: #EBAEAA !important;
+        }
+
+        section[role="dialog"] [class*="st-key-delete_cancel"] button:hover {
+            background: #E2DDD7 !important;
+        }
+
+        /* Button text */
+        section[role="dialog"] [class*="st-key-rename_save"] button p,
+        section[role="dialog"] [class*="st-key-rename_cancel"] button p,
+        section[role="dialog"] [class*="st-key-delete_confirm"] button p,
+        section[role="dialog"] [class*="st-key-delete_cancel"] button p {
+            color: inherit !important;
+        }
+
+        /* Raised account menu buttons */
+        .st-key-sidebar_account_guest button,
+        .st-key-sidebar_account_logged_in button {
+            border: 1px solid #D5B69B !important;
+            border-radius: 9px !important;
+            box-shadow: 0 2px 4px rgba(73, 61, 50, 0.13) !important;
+            font-weight: 600 !important;
+            transition: all 0.2s ease !important;
+        }
+
+        /* Guest button */
+        .st-key-sidebar_account_guest button {
+            background: #F0F3B4  !important;
+            border-color: #E1E86B !important;
+        }
+
+        /* Logged-in button */
+        .st-key-sidebar_account_logged_in button {
+            background: #DCE9DF !important;
+            border-color: #A8C3AF !important;
+        }
+
+        /* Hover effect */
+        .st-key-sidebar_account_guest button:hover {
+            background: #EDF099 !important;
+            box-shadow: 0 8px 8px rgba(73, 61, 50, 0.18) !important;
+            transform: translateY(-1px);
+        }
+
+        .st-key-sidebar_account_logged_in button:hover {
+            background: #C9DDCE !important;
+            box-shadow: 0 8px 8px rgba(73, 61, 50, 0.18) !important;
+            transform: translateY(-1px);
+        }
+ 
     </style>
     """, unsafe_allow_html=True)
