@@ -352,7 +352,7 @@ def show_pet_card(pet):
             </div>
         """, unsafe_allow_html=True)
 
-        col1, col2, _ = st.columns([1, 1.3, 3])
+        col1, col2, _ = st.columns([2, 3, 5])
 
         with col1:
             if st.button(
