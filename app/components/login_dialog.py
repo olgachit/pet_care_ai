@@ -1,6 +1,7 @@
 import streamlit as st
 
 from src.auth.login_service import authenticate_user
+from src.database.database_service import transfer_guest_conversation
 
 
 @st.dialog("🐾 Log in to PetCare AI")
@@ -29,6 +30,21 @@ def show_login_dialog():
         if user_id is None:
             st.error("Invalid email or password.")
         else:
+            conversation_id = st.session_state.get("conversation_id")
+            session_id = st.session_state.get("session_id")
+
+            # Transfer the current guest conversation if one exists
+            if conversation_id is not None and session_id is not None:
+                transferred = transfer_guest_conversation(conversation_id, session_id, user_id)
+
+                if not transferred:
+                    st.error(
+                        "We couldn't transfer your guest conversation. "
+                        "Please try again."
+                    )
+                    st.stop()
+
+            # Complete login after the conversation transfer
             st.session_state["user_id"] = user_id
             st.rerun()
 

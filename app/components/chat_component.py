@@ -3,7 +3,9 @@ import uuid
 
 from src.agents.groq_agent import run_groq_agent
 from src.agents.groq_setup import GROQ_CLIENT, MODEL_ID
-from src.database.database_service import create_conversation, save_message
+from src.database.database_service import create_conversation, save_message, get_messages, get_user_conversation
+from src.services.user_context_service import get_user_context, format_user_context
+
 
 def apply_chat_styles():
     st.markdown(
@@ -56,24 +58,9 @@ def initialize_chat():
             }
         ]
 
-    # Create one database conversation per Streamlit session
-    if "conversation_id" not in st.session_state:
-        session_id = str(uuid.uuid4())
-
-        conversation_id = create_conversation(
-            session_id=session_id,
-            title="New conversation"
-        )
-
-        st.session_state.conversation_id = conversation_id
-
-        # Save the initial greeting
-        for message in st.session_state.chat_history:
-            save_message(
-                conversation_id=conversation_id,
-                role=message["role"],
-                content=message["content"]
-            )
+    # Create a stable session ID
+    if "session_id" not in st.session_state:
+        st.session_state.session_id = str(uuid.uuid4())
 
 
 def display_chat_history():
@@ -96,7 +83,27 @@ def handle_chat_input(placeholder="Ask me something about pets..."):
     if not user_input:
         return
 
-    # Save user message
+    # Create a conversation when the first user message arrives
+    if "conversation_id" not in st.session_state:
+        title = user_input[:50].strip()
+
+        conversation_id = create_conversation(
+            session_id=st.session_state.session_id,
+            title=title,
+            user_id=st.session_state.get("user_id")
+        )
+
+        st.session_state.conversation_id = conversation_id
+
+        # Save the initial welcome message
+        for message in st.session_state.chat_history:
+            save_message(
+                conversation_id=conversation_id,
+                role=message["role"],
+                content=message["content"]
+            )
+
+    # Save user message in session state
     st.session_state.chat_history.append(
         {
             "role": "user",
@@ -104,6 +111,7 @@ def handle_chat_input(placeholder="Ask me something about pets..."):
         }
     )
 
+    # Save user message in database
     save_message(
         conversation_id=st.session_state.conversation_id,
         role="user",
@@ -120,7 +128,20 @@ def handle_chat_input(placeholder="Ask me something about pets..."):
         for message in st.session_state.chat_history[:-1]
     )
 
+    user_context = ""
+
+    if (
+        st.session_state.get("user_id") is not None
+        and st.session_state.get("use_profile_context", False)
+    ):
+        user_id = st.session_state.user_id
+        context_data = get_user_context(user_id)
+        user_context = format_user_context(context_data)
+
     question = f"""
+    user profile context:
+    {user_context if user_context else "No personal pet context provided."}
+
     Previous conversation:
     {conversation}
 
@@ -176,8 +197,51 @@ def handle_chat_input(placeholder="Ask me something about pets..."):
     st.rerun()
 
 
+def load_conversation(conversation_id):
+    user_id = st.session_state.get("user_id")
+
+    if user_id is None:
+        return False
+
+    # Verify that this conversation belongs to the logged-in user
+    conversation = get_user_conversation(conversation_id, user_id)
+
+    if conversation is None:
+        return False
+
+    # Retrieve saved messages
+    messages = get_messages(conversation_id)
+
+    # Convert database rows into chat history format
+    st.session_state.chat_history = [
+        {
+            "role": message[1],
+            "content": message[2]
+        }
+        for message in messages
+    ]
+
+    # Set the selected conversation as active
+    st.session_state.conversation_id = conversation_id
+
+    return True
+
+
 def show_chat(placeholder="Ask me something about pets..."):
     apply_chat_styles()
     initialize_chat()
+
+    if st.session_state.get("user_id") is not None:
+        st.session_state.setdefault("use_profile_context", True)
+
+        st.checkbox(
+            "Use my pet profiles and preferences as context",
+            key="use_profile_context",
+            help=(
+                "Allow the AI assistant to use your saved pets "
+                "and recommendation preferences when answering."
+            )
+        )
+
     display_chat_history()
     handle_chat_input(placeholder)

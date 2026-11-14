@@ -39,7 +39,18 @@ def search_pets_tool(
         hypoallergenic: True to filter for hypoallergenic breeds.
         temperament: Desired temperament traits, comma-separated.
 
-    Returns:
+        ADDITIONAL RECOMMENDATION GUIDANCE:
+        When user profile context is available:
+        - Consider the user's home and lifestyle preferences.
+        - Consider compatibility with their existing pets.
+        - Consider whether the recommended breed is suitable
+        for households with children.
+        - Consider exercise and grooming requirements.
+        - Use the available breed search filters where appropriate.
+
+        Do not recommend a breed solely because it matches
+        one preference. Consider the overall suitability.
+            Returns:
         List of matching breed dictionaries.
     """
     service = BreedService()

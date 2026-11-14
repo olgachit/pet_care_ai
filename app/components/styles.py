@@ -9,16 +9,27 @@ def apply_global_styles():
             color: #3F3F3F;
         }
 
-        /* Main content area */
+        /* Main content layout */
         .block-container {
-            padding-top: 2rem;
-            padding-bottom: 3rem;
-            max-width: 1200px;
+            margin-top: 25px;
+            max-width: 1500px;
+            padding: 2rem 2rem 4rem;
         }
 
         /* Sidebar */
         [data-testid="stSidebar"] {
             background-color: #F8DEC3;
+        }
+
+        /* Sidebar navigation labels */
+        [data-testid="stSidebar"] [data-testid="stSidebarNav"] span {
+            color: #493D32 !important;
+        }
+
+        /* Sidebar navigation icons */
+        [data-testid="stSidebar"] [data-testid="stSidebarNav"] svg {
+            color: #493D32 !important;
+            fill: none !important;
         }
 
         /* Headings */
@@ -43,22 +54,33 @@ def apply_global_styles():
             border: none;
         }
 
+        /* Sidebar positioning context */
+        [data-testid="stSidebar"] > div:first-child {
+            position: relative;
+            min-height: 100vh;
+        }
+
         /* Keep account menu at the bottom of the sidebar */
         .st-key-sidebar_account_menu {
-            position: fixed;
+            position: absolute;
             bottom: 1rem;
             left: 1rem;
-            width: 17rem;
-            max-width: calc(100vw - 2rem);
+            right: 1rem;
+            width: auto;
             z-index: 999;
             background: #F8DEC3;
             padding: 0.5rem 0 0.25rem;
         }
 
-        /* Sidebar account menu links */
+        /* ==========================================
+        SIDEBAR ACCOUNT MENU
+        ========================================== */
+
+        /* Account menu buttons */
         .st-key-sidebar_create_account button,
         .st-key-sidebar_login button,
         .st-key-sidebar_logout button {
+            width: 100% !important;
             background: #F8DEC3 !important;
             color: #6B5140 !important;
             border: none !important;
@@ -67,31 +89,39 @@ def apply_global_styles():
             font-weight: 500 !important;
             text-align: left !important;
             justify-content: flex-start !important;
-            padding-left: 0.5rem !important;
+            padding: 0.55rem 0.5rem !important;
         }
 
-        /* Link text */
+        /* Streamlit's inner button layout */
+        .st-key-sidebar_create_account button > div,
+        .st-key-sidebar_login button > div,
+        .st-key-sidebar_logout button > div {
+            display: flex !important;
+            width: 100% !important;
+            justify-content: flex-start !important;
+        }
+
+        /* Text and icon alignment */
+        .st-key-sidebar_create_account button [data-testid="stMarkdownContainer"],
+        .st-key-sidebar_login button [data-testid="stMarkdownContainer"],
+        .st-key-sidebar_logout button [data-testid="stMarkdownContainer"] {
+            width: 100% !important;
+            text-align: left !important;
+        }
+
         .st-key-sidebar_create_account button p,
         .st-key-sidebar_login button p,
         .st-key-sidebar_logout button p {
-            color: #6B5140 !important;
-            font-weight: 500 !important;
+            text-align: left !important;
+            margin: 0 !important;
         }
 
-        /* Hover effect */
+        /* Hover */
         .st-key-sidebar_create_account button:hover,
         .st-key-sidebar_login button:hover,
         .st-key-sidebar_logout button:hover {
             background: #F5D2AE !important;
             color: #493D32 !important;
-            text-decoration: underline !important;
-        }
-
-        .st-key-sidebar_create_account button:hover p,
-        .st-key-sidebar_login button:hover p,
-        .st-key-sidebar_logout button:hover p {
-            color: #493D32 !important;
-            text-decoration: underline !important;
         }
 
         /* Shadow around the complete registration dialog */
@@ -333,7 +363,7 @@ def apply_global_styles():
             justify-content: center;
             gap: 6px;
             margin-top: 3px;
-            background-color: #3f3f3f;
+            background-color: #3f3f3f !important;
             color: white !important;
             border-radius: 10px;
             padding: 7px 14px;
@@ -348,7 +378,45 @@ def apply_global_styles():
         }
 
         .assistant-button:hover {
-            background-color: #D48053;
+            background-color: #D48053 !important;
+            color: white !important;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(241, 139, 126, 0.35);
+        }
+
+        .st-key-assistant_link a[data-testid="stPageLink-NavLink"] p {
+            color: white !important;
+        }
+
+        /* Position native AI Assistant link visually inside the card */
+        .st-key-assistant_link {
+            margin-top: -3.5rem;
+            margin-left: 1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* AI Assistant native page link */
+        .st-key-assistant_link a[data-testid="stPageLink-NavLink"] {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #3f3f3f !important;
+            color: white !important;
+            border-radius: 10px;
+            padding: 7px 14px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-decoration: none;
+            box-shadow: 0 3px 6px rgba(241, 139, 126, 0.28);
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease,
+                background-color 0.2s ease;
+        }
+
+        .st-key-assistant_link a[data-testid="stPageLink-NavLink"]:hover {
+            background-color: #D48053 !important;
             color: white !important;
             transform: translateY(-2px);
             box-shadow: 0 5px 10px rgba(241, 139, 126, 0.35);
@@ -404,5 +472,656 @@ def apply_global_styles():
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
         }
 
+        .page-heading {
+            position: relative;
+            padding: 0 0 2.5rem;
+        }
+
+        .page-heading h1 {
+            font-size: 42px;
+            font-weight: 750;
+            letter-spacing: -1.8px;
+            color: #333333;
+            margin: 12px 0;
+        }
+
+        .page-heading p {
+            color: #858585;
+            font-size: 17px;
+            line-height: 1.7;
+            max-width: 850px;
+        }
+
+        .input-label {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            color: #777777;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        /* input and result cards */
+
+        .st-key-input_card,
+        .st-key-result_card {
+            background: #FFFFFF;
+            border: 1px solid #E7E5E4;
+            border-radius: 40px;
+            overflow: hidden;
+        }
+
+        /* Input card */
+
+        .st-key-input_card {
+            padding: 30px 36px;
+            min-height: 500px;
+        }
+
+        /* Result card */
+
+        .st-key-result_card {
+            padding: 0;
+            min-height: 500px;
+        }
+
+        /* Pill buttons */
+
+        div[data-testid="stPills"] button {
+            border-radius: 999px !important;
+            padding: 8px 20px !important;
+            border: 1px solid #E5E5E5 !important;
+            background: #FFFFFF !important;
+            color: #777777 !important;
+            font-size: 15px !important;
+        }
+
+        /* Selected pill */
+
+        div[data-testid="stPills"] button[aria-pressed="true"] {
+            background: #333333 !important;
+            color: #FFFFFF !important;
+            border-color: #333333 !important;
+        }
+
+        div[data-testid="stSelectbox"] > div > div {
+            border-radius: 14px;
+        }
+
+        div[data-testid="stSelectbox"] label {
+            color: #777777;
+            font-size: 14px;
+        }
+
+        /* result header */
+
+        .hero-header {
+            background: #FBECEB;
+            padding: 36px 24px 32px;
+            text-align: center;
+            margin: 0;
+        }
+
+        .hero-label {
+            font-size: 15px;
+            letter-spacing: 3px;
+            color: #777777;
+            font-weight: 500;
+        }
+
+        .hero-stat {
+            font-size: 68px;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -3px;
+            color: #333333;
+            margin: 8px 0;
+        }
+
+        .hero-unit {
+            font-size: 22px;
+            font-weight: 400;
+            color: #777777;
+            letter-spacing: 0;
+        }
+
+        .hero-subtitle {
+            font-size: 16px;
+            color: #858585;
+        }
+
+
+        /* metrics */
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background: #FFFFFF;
+            border-bottom: 1px solid #E7E5E4;
+        }
+
+        .metric-item {
+            text-align: center;
+            padding: 25px 8px;
+        }
+
+        .metric-item + .metric-item {
+            border-left: 1px solid #E7E5E4;
+        }
+
+        .metric-value {
+            font-size: 26px;
+            font-weight: 750;
+            color: #333333;
+        }
+
+        .metric-value span {
+            font-size: 17px;
+            font-weight: 400;
+            color: #858585;
+        }
+
+        .metric-label {
+            font-size: 13px;
+            color: #858585;
+            margin-top: 7px;
+            letter-spacing: 0.3px;
+        }
+
+        /* food recommendation */
+
+        .recommendation-details {
+            padding: 22px 32px 28px;
+        }
+
+        .guidance-list {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0 28px;
+        }
+
+        .guidance-list li {
+            position: relative;
+            padding-left: 36px;
+            margin-bottom: 16px;
+            font-size: 15px;
+            line-height: 1.8;
+            color: #777777;
+        }
+
+        .guidance-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #9AB9AE;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .assistant-link {
+            display: inline-block;
+            font-size: 16px;
+            color: #333333;
+            font-weight: 600;
+            border-bottom: 2px solid #F29B91;
+            padding-bottom: 4px;
+            margin-bottom: 25px;
+        }
+
+        .assistant-link span {
+            margin-left: 8px;
+            font-size: 20px;
+        }
+
+        .disclaimer {
+            border-top: 1px solid #E7E5E4;
+            padding-top: 20px;
+            color: #999999;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+
+        /* layout */
+
+        @media (max-width: 768px) {
+            .block-container {
+                padding: 1rem;
+            }
+            .page-heading h1 {
+                font-size: 30px;
+            }
+            .st-key-input_card {
+                padding: 22px;
+            }
+            .hero-stat {
+                font-size: 52px;
+            }
+            .recommendation-details {
+                padding: 20px;
+            }
+            .metric-value {
+                font-size: 19px;
+            }
+        }
+
+        .empty-result {
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .empty-icon {
+            background: #FBE1DF;
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .empty-result p {
+            color: #858585;
+            max-width: 330px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* Decorative background shapes */
+
+        .stApp {
+            background-image:
+                radial-gradient(
+                    circle at 8% 8%,
+                    #f8dec3 0,
+                    #f8dec3 100px,
+                    transparent 101px
+                ),
+                radial-gradient(
+                    circle at 48% 10%,
+                    #F9E2E0 0,
+                    #F9E2E0 135px,
+                    transparent 136px
+                ),
+                radial-gradient(
+                    circle at 30% 80%,
+                    #D3AC97 0,
+                    #D3AC97 135px,
+                    transparent 101px
+                ),
+                radial-gradient(
+                    circle at 96% 8%,
+                    #FFE8A9 0,
+                    #FFE8A9 100px,
+                    transparent 101px
+                ),
+                radial-gradient(
+                    circle at 90% 100%,
+                    #D2DEDA 0,
+                    #D2DEDA 110px,
+                    transparent 111px
+                );
+
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-size: 100% 100%;
+        }
+
+        .st-key-back_button_container button {
+            display: inline-block !important;
+            background: transparent !important;
+            border: none !important;
+            border-bottom: 2px solid #F29B91 !important;
+            border-radius: 0 !important;
+            color: #333333 !important;
+            font-size: 16px !important;
+            font-weight: 600 !important;
+            padding: 0 0 4px 0 !important;
+            margin-bottom: 25px !important;
+            box-shadow: none !important;
+            width: auto !important;
+            min-height: auto !important;
+        }
+
+        .st-key-back_button_container button:hover {
+            background: transparent !important;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(241, 139, 126, 0.35);
+        }
+
+        .st-key-back_button_container button:focus,
+        .st-key-back_button_container button:active {
+            background: transparent !important;
+            color: #333333 !important;
+            box-shadow: none !important;
+        }
+
+        /* Question containers */
+        div[data-testid="stVerticalBlockBorderWrapper"] {
+            border: 1px solid #E5E5E5;
+            border-radius: 32px;
+            background-color: #FFFFFF;
+            padding: 24px;
+        }
+  
+        .question-title {
+            font-size: 22px;
+            font-weight: 500;
+            color: #383838;
+            margin-bottom: 5px;
+        }
+
+        .question-description {
+            font-size: 16px;
+            color: #777777;
+            margin-bottom: 20px;
+        }
+        
+        /* Radio option cards */
+        div[role="radiogroup"] {
+            gap: 10px;
+        }
+        
+        div[role="radiogroup"] label {
+            border: 1px solid #E7E7E7;
+            border-radius: 20px;
+            padding: 13px 18px;
+            background-color: #FFFFFF;
+            transition: all 0.2s ease;
+        }
+
+        div[role="radiogroup"] label:hover {
+            border-color: #F18B7E;
+            background-color: #FAF9F7;
+        }
+
+        div[role="radiogroup"] label:has(input:checked) {
+            border-color: #F18B7E;
+        }
+
+        div[role="radiogroup"] label > div:first-child {
+            align-self: flex-start;
+        }
+
+        div.stButton > button[kind="primary"] {
+            border-radius: 999px;
+            padding: 10px 30px;
+            color: #FFFFFF;
+            border: none;
+            font-weight: 600;
+            min-height: 44px;
+        }
+
+        div.stButton > button[kind="tertiary"] {
+            color: #3F3F3F;
+            font-size: 15px;
+            border: none;
+            background: transparent;
+        }
+        
+        div.stButton > button[kind="tertiary"]:hover {
+            color: #383838;
+            background: transparent;
+        }
+
+        .answer-counter {
+            color: #3F3F3F;
+            font-size: 15px;
+            text-align: center;
+            padding-top: 12px;
+        }
+
+        div[class*="preference_card_"] {
+            background: #FFFFFF;
+            border: 1px solid #E7E5E4;
+            border-radius: 40px;
+            overflow: hidden;
+            padding: 30px 36px;
+            min-height: 200px;
+        }
+
+        /* Conversation title buttons */
+        [data-testid="stSidebar"] [class*="st-key-recent_conversation"] button {
+            background: transparent !important;
+            color: #494949 !important;
+            border: 1px solid transparent !important;
+            border-radius: 8px !important;
+            box-shadow: none !important;
+            padding: 0.45rem 0.65rem !important;
+            font-weight: 500 !important;
+
+            justify-content: flex-start !important;
+            text-align: left !important;
+        }
+
+        /* Align the button's inner content */
+        [data-testid="stSidebar"]
+        [class*="st-key-recent_conversation"] button > div {
+            width: 100% !important;
+            justify-content: flex-start !important;
+        }
+
+        /* Align the Markdown container and title text */
+        [data-testid="stSidebar"]
+        [class*="st-key-recent_conversation"] button
+        [data-testid="stMarkdownContainer"] {
+            width: 100% !important;
+            text-align: left !important;
+        }
+
+        [data-testid="stSidebar"]
+        [class*="st-key-recent_conversation"] button p {
+            width: 100% !important;
+            text-align: left !important;
+        }
+
+        /* Active conversation */
+        [data-testid="stSidebar"]
+        .st-key-recent_conversation button[kind="primary"] {
+            background: #E8E5E1 !important;
+            color: #383838 !important;
+            border-color: #E0DCD7 !important;
+        }
+
+        /* Hover */
+        [data-testid="stSidebar"]
+        .st-key-recent_conversation button:hover {
+            background: #EEEAE6 !important;
+            color: #333333 !important;
+        }
+
+        /* Hide Streamlit's built-in popover arrow */
+        [data-testid="stSidebar"]
+        [data-testid="stPopoverButton"] > div > div[aria-hidden="true"] {
+            display: none !important;
+        }
+
+        /* Three-dot menu button */
+        [data-testid="stSidebar"] [data-testid="stPopover"] > button {
+            background: transparent !important;
+            color: #686868 !important;
+            border: none !important;
+            box-shadow: none !important;
+            border-radius: 8px !important;
+            padding: 0.35rem !important;
+            min-height: 2.2rem !important;
+        }
+
+        /* Three-dot hover */
+        [data-testid="stSidebar"] [data-testid="stPopover"] > button:hover {
+            background: #E8E5E1 !important;
+            color: #333333 !important;
+        }
+
+        /* ==========================================
+        CONVERSATION CONTEXT MENU
+        ========================================== */
+
+        /* Popover container */
+        [data-testid="stPopoverBody"] {
+            width: 145px !important;
+            min-width: 145px !important;
+            max-width: 145px !important;
+
+            background: #FFFDFA !important;
+            border: 1px solid #E5E0DA !important;
+            border-radius: 10px !important;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.10) !important;
+
+            padding: 0.25rem !important;
+        }
+
+        /* Remove vertical gaps */
+        [data-testid="stPopoverBody"] [data-testid="stVerticalBlock"] {
+            gap: 0 !important;
+        }
+
+        /* Remove element container spacing */
+        [data-testid="stPopoverBody"] [data-testid="stElementContainer"] {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        /* Rename and Delete buttons */
+        [data-testid="stPopoverBody"] .stButton > button {
+            width: 100% !important;
+            min-height: 2.1rem !important;
+
+            background: transparent !important;
+            color: #494949 !important;
+
+            border: none !important;
+            border-radius: 7px !important;
+            box-shadow: none !important;
+
+            text-align: left !important;
+            justify-content: flex-start !important;
+
+            padding: 0.35rem 0.55rem !important;
+            font-size: 0.85rem !important;
+            font-weight: 500 !important;
+        }
+
+        /* Menu button text */
+        [data-testid="stPopoverBody"] .stButton > button p {
+            color: #494949 !important;
+            font-size: 0.85rem !important;
+        }
+
+        /* Hover */
+        [data-testid="stPopoverBody"] .stButton > button:hover {
+            background: #EEEAE6 !important;
+            color: #333333 !important;
+        }
+
+        /* Hover text */
+        [data-testid="stPopoverBody"] .stButton > button:hover p {
+            color: #333333 !important;
+        }
+
+        /* ==========================================
+        RENAME AND DELETE DIALOG BUTTONS
+        ========================================== */
+
+        /* Rename: Save — green */
+        section[role="dialog"] [class*="st-key-rename_save"] button {
+            background: #97B8A5 !important;
+            color: #26352C !important;
+            border: 1px solid #83A893 !important;
+            border-radius: 9px !important;
+        }
+
+        /* Rename: Cancel — soft red */
+        section[role="dialog"] [class*="st-key-rename_cancel"] button {
+            background: #F5C5C1 !important;
+            color: #713F3B !important;
+            border: 1px solid #EAB0AB !important;
+            border-radius: 9px !important;
+        }
+
+        /* Delete: Confirm — soft red */
+        section[role="dialog"] [class*="st-key-delete_confirm"] button {
+            background: #F5C5C1 !important;
+            color: #713F3B !important;
+            border: 1px solid #EAB0AB !important;
+            border-radius: 9px !important;
+        }
+
+        /* Delete: Cancel — neutral grey */
+        section[role="dialog"] [class*="st-key-delete_cancel"] button {
+            background: #EEEAE6 !important;
+            color: #494949 !important;
+            border: 1px solid #DED9D3 !important;
+            border-radius: 9px !important;
+        }
+
+        /* Hover effects */
+        section[role="dialog"] [class*="st-key-rename_save"] button:hover {
+            background: #85AB96 !important;
+        }
+
+        section[role="dialog"] [class*="st-key-rename_cancel"] button:hover,
+        section[role="dialog"] [class*="st-key-delete_confirm"] button:hover {
+            background: #EBAEAA !important;
+        }
+
+        section[role="dialog"] [class*="st-key-delete_cancel"] button:hover {
+            background: #E2DDD7 !important;
+        }
+
+        /* Button text */
+        section[role="dialog"] [class*="st-key-rename_save"] button p,
+        section[role="dialog"] [class*="st-key-rename_cancel"] button p,
+        section[role="dialog"] [class*="st-key-delete_confirm"] button p,
+        section[role="dialog"] [class*="st-key-delete_cancel"] button p {
+            color: inherit !important;
+        }
+
+        /* Raised account menu buttons */
+        .st-key-sidebar_account_guest button,
+        .st-key-sidebar_account_logged_in button {
+            border: 1px solid #D5B69B !important;
+            border-radius: 9px !important;
+            box-shadow: 0 2px 4px rgba(73, 61, 50, 0.13) !important;
+            font-weight: 600 !important;
+            transition: all 0.2s ease !important;
+        }
+
+        /* Guest button */
+        .st-key-sidebar_account_guest button {
+            background: #F0F3B4  !important;
+            border-color: #E1E86B !important;
+        }
+
+        /* Logged-in button */
+        .st-key-sidebar_account_logged_in button {
+            background: #DCE9DF !important;
+            border-color: #A8C3AF !important;
+        }
+
+        /* Hover effect */
+        .st-key-sidebar_account_guest button:hover {
+            background: #EDF099 !important;
+            box-shadow: 0 8px 8px rgba(73, 61, 50, 0.18) !important;
+            transform: translateY(-1px);
+        }
+
+        .st-key-sidebar_account_logged_in button:hover {
+            background: #C9DDCE !important;
+            box-shadow: 0 8px 8px rgba(73, 61, 50, 0.18) !important;
+            transform: translateY(-1px);
+        }
+
+        .st-key-login-required-message [data-testid="stMarkdownContainer"] p {
+            color: #2E1801 !important;
+        }
+ 
     </style>
     """, unsafe_allow_html=True)
