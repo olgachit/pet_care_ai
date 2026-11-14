@@ -1,17 +1,17 @@
 import json
 from src.database.connection import get_connection
 
-def create_conversation(session_id, title=None):
-    """Create a new conversation and return its ID."""
+def create_conversation(session_id, title=None, user_id=None):
+    """Create a conversation and return its ID."""
     connection = get_connection()
 
     try:
         cursor = connection.execute(
             """
-            INSERT INTO conversations (session_id, title)
-            VALUES (?, ?)
+            INSERT INTO conversations (session_id, title, user_id)
+            VALUES (?, ?, ?)
             """,
-            (session_id, title)
+            (session_id, title, user_id)
         )
 
         connection.commit()
