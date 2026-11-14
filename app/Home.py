@@ -3,7 +3,6 @@ from PIL import Image, ImageDraw
 from pathlib import Path
 import sys
 
-
 # Get the project root directory
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -11,6 +10,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from app.components.styles import apply_global_styles
+from app.components.registration_dialog import show_registration_dialog
+from app.components.login_dialog import show_login_dialog
 
 # Page configuration
 st.set_page_config(
@@ -222,10 +223,41 @@ pg = st.navigation(
     {
         "PetCare AI": [
             home_page,
-            assistant_page
+            assistant_page,
+            find_pet_page,
         ]
     }
 )
+
+with st.sidebar:
+    st.markdown("**Recent conversations**")
+
+    is_logged_in = st.session_state.get("user_id") is not None
+
+    account_label = (
+        "👤 Logged in"
+        if is_logged_in
+        else "Guest Account"
+    )
+
+    with st.container(key="sidebar_account_menu"):
+        with st.popover(account_label, use_container_width=True):
+            if is_logged_in:
+                if st.button("Log Out", key="sidebar_logout", type="tertiary", use_container_width=True):
+                    st.session_state.pop("user_id", None)
+                    st.rerun()
+            else:
+                if st.button("Create Account", key="sidebar_create_account", type="tertiary", use_container_width=True):
+                    show_registration_dialog()
+
+                if st.button("Log In", key="sidebar_login", type="tertiary", use_container_width=True):
+                    show_login_dialog()
+
+
+if st.session_state.pop("open_login_dialog", False):
+    show_login_dialog()
+elif st.session_state.pop("open_registration_dialog", False):
+    show_registration_dialog()
 
 # Run selected page
 pg.run()
