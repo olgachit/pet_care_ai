@@ -79,9 +79,8 @@ def show_homepage():
 
         image = load_hero_image(str(image_path))
 
-        st.image(image, width="stretch")
+        st.image(image, width="stretch", caption=None, output_format="auto", alt="Two cute dogs and cats representing the PetCare AI companion")
          
-
     st.divider()
 
     # Feature section heading
