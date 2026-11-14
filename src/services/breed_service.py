@@ -183,4 +183,4 @@ class BreedService:
         if species not in self.providers:
             raise ValueError(f"Unsupported species: {species}")
 
-        return self.providers[species].get_breed_info(name)
+        return self.providers[species].get_breed_info(name.strip())
