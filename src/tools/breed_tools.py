@@ -7,17 +7,27 @@ from src.services.care_plan_service import create_care_plan
 
 @tool
 def search_pets_tool(
-    species: str = "any",
+    species: str = "both",
     hypoallergenic: bool = False,
     apartment_friendly: int | None = None,
     max_weight_kg: float | None = None,
     max_shedding: int | None = None,
     energy_level: int | None = None,
     temperament: str | None = None
-) -> list[dict]:
+) -> dict:
     """
     Search the available pet breed database for users who explicitly
     want to find, discover, or compare suitable breeds.
+
+    DATA LIMITATIONS:
+    - Cats support weight and temperament filters only. Energy, shedding,
+      apartment suitability and hypoallergenic ratings are unavailable.
+    - If the user requests unavailable criteria, still pass those criteria
+      so the result reports the limitation. Never silently remove requirements.
+    - Explain limitations in the result; do not treat unavailable data as
+      no suitable breeds. Do not present excluded cats as verified matches.
+    - For mixed searches, partial means one species could not be evaluated,
+      even if the evaluated species has no matching breeds.
 
     WHEN TO USE:
     - The user asks for breed recommendations.
@@ -31,7 +41,7 @@ def search_pets_tool(
     - When the user has not expressed an intention to find a breed.
 
     Args:
-        species: "cat" or "dog".
+        species: "cat", "dog", or "both" (default); "any" aliases "both".
         max_weight_kg: Maximum breed weight in kilograms.
         energy_level: Energy level rating (1-5).
         max_shedding: Maximum shedding rating (1-5).
@@ -51,11 +61,11 @@ def search_pets_tool(
         Do not recommend a breed solely because it matches
         one preference. Consider the overall suitability.
             Returns:
-        List of matching breed dictionaries.
+        Search status, breed dictionaries, counts, limitations and truncation flag.
     """
     service = BreedService()
 
-    breeds = service.search_breeds(
+    report = service.search_breeds_report(
         species=species,
         max_weight_kg=max_weight_kg,
         energy_level=energy_level,
@@ -65,9 +75,7 @@ def search_pets_tool(
         temperament=temperament
     )
 
-    breeds = list(breeds)[:20]
-
-    return [
+    report["breeds"] = [
         {
             "source": breed.source,
             "external_id": breed.external_id,
@@ -81,8 +89,9 @@ def search_pets_tool(
             "hypoallergenic": breed.traits.hypoallergenic,
             "temperament": breed.temperament
         }
-        for breed in breeds
+        for breed in report["breeds"]
     ]
+    return report
 
 
 @tool
