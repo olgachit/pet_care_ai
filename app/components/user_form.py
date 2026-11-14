@@ -1,7 +1,7 @@
 import sqlite3
 import streamlit as st
 
-from src.database.recommendation_service import save_recommendation_profile
+from src.database.recommendation_service import save_recommendation_profile, get_recommendation_profile
 
 questions = {
     "species": {
