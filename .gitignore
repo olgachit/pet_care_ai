@@ -23,3 +23,7 @@ settings.json
 /src/database/check_users_table.py
 
 data/
+
+# Personal development report and scratch notebook
+/detectupdate.md
+/test.ipynb
