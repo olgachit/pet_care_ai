@@ -1,17 +1,29 @@
 from src.models.breed import Breed
 from src.providers.breed_provider import BreedProvider
-from src.providers.cat_breed_provider import CatBreedProvider
-from src.providers.dog_breed_provider import DogBreedProvider
+from src.providers.cached_breed_provider import DEFAULT_CACHED_PROVIDERS
+
+
+class UnsupportedCatFilters(ValueError):
+    """Requested ratings are not supplied by the current Cat API data."""
+
+    def __init__(self, filters):
+        self.filters = filters
+        super().__init__(
+            "Cat data does not supply these filters: " + ", ".join(filters)
+            + ". Search cats by weight or temperament instead. "
+            "This does not mean no suitable cats exist."
+        )
 
 
 class BreedService:
     """Centralized access to breed data providers."""
 
-    def __init__(self):
-        self.providers: dict[str, BreedProvider] = {
-            "cat": CatBreedProvider(),
-            "dog": DogBreedProvider()
-        }
+    def __init__(self, providers: dict[str, BreedProvider] | None = None):
+        # Copy the registry, not the shared proxies. Tests may inject isolated
+        # providers without touching the application's process-wide cache.
+        self.providers = dict(
+            DEFAULT_CACHED_PROVIDERS if providers is None else providers
+        )
 
     def get_breeds(self, species: str) -> list[Breed]:
         """
@@ -31,6 +43,52 @@ class BreedService:
         return self.providers[species].get_breeds()
 
 
+
+    def search_breeds_report(self, species: str = "both", **filters) -> dict:
+        """Search each requested species and preserve data limitations explicitly.
+
+        Only verified matches are returned. Unsupported Cat criteria are never
+        silently dropped. Upstream failures still propagate as tool errors.
+        """
+        if not isinstance(species, str):
+            raise ValueError("species must be a string")
+        species = species.strip().lower()
+        if species == "any":
+            species = "both"
+        if species not in ("cat", "dog", "both"):
+            raise ValueError(f"Unsupported species: {species}")
+
+        selected = ("cat", "dog") if species == "both" else (species,)
+        breeds = []
+        limitations = []
+        counts = {}
+        # Reserve space for each species instead of letting the first fill it.
+        per_species_limit = 10 if species == "both" else 20
+        for item in selected:
+            try:
+                matches = self.search_breeds(species=item, **filters)
+            except UnsupportedCatFilters as exc:
+                limitations.append({
+                    "species": item,
+                    "unsupported_filters": exc.filters,
+                    "message": str(exc),
+                })
+                continue
+            counts[item] = len(matches)
+            breeds.extend(matches[:per_species_limit])
+
+        if limitations:
+            status = "partial" if counts else "unsupported_filters"
+        else:
+            status = "success" if breeds else "no_matches"
+        return {
+            "status": status,
+            "species": species,
+            "breeds": breeds,
+            "match_counts": counts,
+            "limitations": limitations,
+            "truncated": any(count > per_species_limit for count in counts.values()),
+        }
 
     def search_breeds(
         self,
@@ -98,6 +156,23 @@ class BreedService:
                     raise ValueError(
                         f"{field_name} must be an integer between 1 and 5"
                     )
+
+        if not isinstance(species, str):
+            raise ValueError("species must be a string")
+        species = species.strip().lower()
+        if species not in self.providers:
+            raise ValueError(f"Unsupported species: {species}")
+
+        unsupported = [
+            name for name, enabled in {
+                "energy_level": energy_level is not None,
+                "max_shedding": max_shedding is not None,
+                "apartment_friendly": apartment_friendly is not None,
+                "hypoallergenic": hypoallergenic,
+            }.items() if enabled
+        ]
+        if species == "cat" and unsupported:
+            raise UnsupportedCatFilters(unsupported)
 
         breeds = self.get_breeds(species)
 

@@ -34,7 +34,10 @@ if not GROQ_API_KEY:
     )
 
 # Groq configuration
-MODEL_ID = "qwen/qwen3.8-27b"
-GROQ_CLIENT = Groq(api_key=GROQ_API_KEY)
+MODEL_ID = os.getenv("GROQ_MODEL_ID", "qwen/qwen3.8-27b")
+REASONING_EFFORT = os.getenv("GROQ_REASONING_EFFORT", "none")
+# Avoid hidden SDK retry waits during this latency experiment. The UI exposes
+# a clear retry message; the user can retry explicitly after a rate limit.
+GROQ_CLIENT = Groq(api_key=GROQ_API_KEY, timeout=30.0, max_retries=0)
 
 print(f"Groq client ready. Model: {MODEL_ID}")
