@@ -64,6 +64,23 @@ def initialize_chat():
         st.session_state.session_id = str(uuid.uuid4())
 
 
+def start_new_chat():
+    """Start a fresh chat without deleting previous conversations."""
+    st.session_state.session_id = str(uuid.uuid4())
+
+    st.session_state.pop("conversation_id", None)
+
+    st.session_state.chat_history = [
+        {
+            "role": "assistant",
+            "content": (
+                "Hello! 🐾 I'm your PetCare AI Assistant. "
+                "What would you like to know about pets?"
+            )
+        }
+    ]
+
+
 def display_chat_history():
 
     for message in st.session_state.chat_history:

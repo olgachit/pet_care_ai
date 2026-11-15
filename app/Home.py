@@ -386,7 +386,7 @@ with st.sidebar:
                                      type="tertiary",
                                     width="content"):
                         if st.button(
-                            ":material/rename: Rename",
+                            ":material/edit: Rename",
                             key=f"rename_action_{conversation_id}",
                             width="stretch"
                         ):
