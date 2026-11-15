@@ -80,324 +80,572 @@ print([b["name"] for b in result["breeds"]])
 
 This step improves correctness. Breed-data caching and its speed measurements belong to the next approved step. The personal `test.ipynb` and your existing normalizer deletion are not part of this change.
 
-## 2. Breed caching — implementation plan, not implemented
 
-### First intuition: the situation
+# Breed Caching — Architecture and Implementation Plan
 
-**Currently:** “Find a small dog” downloads Dog breed pages. “Find a low-shedding dog” downloads the same pages again. Repeated downloads slow down tool responses.
+> **Status:** Proposed design — not implemented yet.
+> **Goal:** Reduce repeated Cat/Dog API requests without changing the existing data pipeline.
 
-**After caching:** The first request saves a temporary copy of the breed list in memory. Later requests reuse it and apply their own filters. Think of keeping a reference book on your desk instead of visiting the library for every question.
+---
 
-**Benefit:** Fewer API requests and faster repeated searches. The first download and Groq response generation still take time. We save public breed data, not personal profiles or chat answers.
+## 1. Architecture Decision Record (ADR)
 
-### Sequence: first request and repeated request
+### ADR-001: Introduce Caching for Breed Providers
 
-```mermaid
-sequenceDiagram
-    participant Service as BreedService
-    participant Proxy as CachedBreedProvider
-    participant Provider as Cat or Dog provider
-    participant API as External API
-    Service->>Proxy: get_breeds() — first search
-    Note over Proxy: No fresh copy in memory
-    Proxy->>Provider: get_breeds()
-    Provider->>API: Download breed records
-    API-->>Provider: Raw data
-    Provider-->>Proxy: Mapped Breed objects
-    Note over Proxy: Save list and expiry time
-    Proxy-->>Service: Protected copy of breed list
-    Note over Service: Apply this search's filters
-    Service->>Proxy: get_breeds() — later search
-    Note over Proxy: Saved copy is still fresh
-    Proxy-->>Service: Reuse data without an API request
-    Note over Service: Apply the new search's filters
-```
+**Context**
 
-Named-breed lookup will reuse the same list. Its first call may therefore download the full list; later lookups avoid another fetch.
+Currently, every breed search retrieves data from external Cat/Dog APIs, even when the same breed data was fetched previously.
 
-### Cache-Aside: the caching strategy
+For example:
+- User searches for small dogs → Fetch Dog API data.
+- User searches for low-shedding dogs → Fetch the same Dog API data again.
 
-Cache-Aside describes **when to fetch**. It is a caching/system design strategy, not an OOP class pattern. Our proxy will implement this behavior:
+This creates unnecessary network requests and increases response time.
 
-```mermaid
-flowchart TD
-    A[Need breed data] --> B{Fresh copy saved?}
-    B -->|Yes: cache hit| C[Return protected copy]
-    B -->|No: cache miss or expired| D[Fetch through real provider]
-    D -->|Success| E[Save data for one hour]
-    E --> C
-    D -->|Failure| F[Report error; do not cache failure]
-```
+**Decision**
 
-The one-hour lifetime is a starting setting. Expiry does not start a background job: the next request refreshes the data. Restarting the Python process clears the memory cache.
+Introduce `CachedBreedProvider`, implementing the existing `BreedProvider` interface and wrapping `CatBreedProvider` or `DogBreedProvider`.
 
-### Caching Proxy: the OOP design pattern
+The proxy will:
+- Store successfully retrieved `Breed` objects in memory.
+- Return cached data when available and not expired.
+- Call the real provider when data is missing or expired.
+- Keep Cat and Dog caches separate.
+- Use a configurable cache lifetime (initially one hour).
 
-Proxy describes **how we organize the classes**. `CachedBreedProvider` implements the existing `BreedProvider` interface and wraps a real Cat or Dog provider. To `BreedService`, it looks like an ordinary provider, but it handles reuse and expiry before calling the real provider.
+**Alternatives Considered**
 
-```mermaid
-classDiagram
-    class BreedProvider {
-        <<abstract>>
-        +get_breeds()
-        +get_breed_info(name)
-    }
-    class CachedBreedProvider {
-        -provider: BreedProvider
-        -cached_breeds
-        -expires_at
-        -lock
-        +get_breeds()
-        +get_breed_info(name)
-        +clear_cache()
-    }
-    class CatBreedProvider {
-        +get_breeds()
-        +get_breed_info(name)
-    }
-    class DogBreedProvider {
-        +get_breeds()
-        +get_breed_info(name)
-    }
-    class BreedService
-    BreedProvider <|-- CachedBreedProvider
-    BreedProvider <|-- CatBreedProvider
-    BreedProvider <|-- DogBreedProvider
-    CachedBreedProvider --> BreedProvider : wraps real provider
-    BreedService --> BreedProvider : uses cached providers
-```
+1. Add caching directly inside each provider.
+2. Create a separate caching service.
+3. Use a reusable Caching Proxy.
 
-**Example:** `BreedService → CachedBreedProvider → DogBreedProvider → API`. On a cache hit, the proxy returns data immediately without continuing to the real provider.
+We choose option 3 because it reuses the existing provider interface without duplicating caching logic.
 
-Existing Cat/Dog providers already serve an Adapter role: they turn different APIs into the same interface. The new Proxy adds caching around them. These responsibilities stay separate.
+**Consequences**
 
-### Files and implementation steps
+Advantages:
+- Fewer external API requests.
+- Faster repeated searches.
+- Existing API clients and mappers remain unchanged.
+- The same caching implementation works for Cat and Dog providers.
 
-```text
-src/providers/
-  breed_provider.py          Existing interface — keep it
-  cat_breed_provider.py      Existing Cat fetching and mapping — keep it
-  dog_breed_provider.py      Existing Dog fetching and mapping — keep it
-  cached_breed_provider.py   NEW: Caching Proxy and shared default instances
-src/services/
-  breed_service.py          Use shared cached providers; keep search rules here
-tests/
-  test_breed_cache.py        NEW: verify cache behavior
-```
+Trade-offs:
+- Additional class and cache management.
+- Cached information can become outdated.
+- Cache disappears when the Python process restarts.
+- Concurrent requests require synchronization.
 
-1. Implement a proxy per species with a configurable lifetime, a lock, and a clear operation. Use a controllable clock in tests.
-2. Share the default proxy instances across `BreedService` instances in one Python process. Allow tests to supply isolated providers.
-3. Make `get_breeds()` reuse fresh data and `get_breed_info()` search that same list with the existing exact, case-insensitive name rule.
-4. Prevent simultaneous requests from fetching the same species twice. Return protected copies so callers cannot change everyone's saved data.
-5. Store successful fetches only. If refresh fails, report the error; do not silently return expired data or replace it with a failure result.
-6. Test reuse, expiry, failures, concurrent requests, and copy isolation. Provide notebook cells comparing the first and repeated calls.
+---
 
-**Where to debug:** reuse/expiry → proxy; HTTP/pagination → API clients/providers; wrong fields → mappers; wrong matches → service filters.
+## 2. Current Architecture — Before Caching
 
-### Do we need preloading too?
+### 2.1 Overview Class Diagram
 
-**No. Implement caching first.** Preloading is optional: it fills this same cache in the background before the first search, reducing the chance that the user waits for the initial download.
-
-```mermaid
-flowchart LR
-    A[Optional app-start preload] --> C[Same shared Caching Proxy]
-    B[User search through BreedService] --> C
-    C --> D[Reuse data or fetch once]
-```
-
-If added later, preload must run once per app process, keep the page usable, and use the same proxy so a simultaneous search waits for the existing download. Each separate server process or notebook kernel has its own cache.
-
-**Status:** design only. No caching code changes, commit, or push. This plan replaces the earlier proposal for a separate service cache module.
-
-## 3. Personal walkthrough: how the breed pipeline connects
-
-**Currently:** The service owns real Cat/Dog providers and calls them for every retrieval.
-
-**Proposed:** The service uses shared cached providers instead. Each cached provider wraps one real provider. The real provider still does the same fetching and mapping work, but only when its saved data is missing or expired.
-
-This is a personal code-reading guide, not official documentation. The two class diagrams compare structure; the final flow diagram follows a request and its return values. Database/authentication code is outside this breed-retrieval path.
-
-### A. Current structure — classes and Python function modules
+The existing architecture uses the Adapter, Facade, and Mapper patterns.
 
 ```mermaid
 classDiagram
     direction TB
-    class BreedTools["breed_tools.py"] {
-        <<function module>>
-    }
-    class CarePlanService["care_plan_service.py"] {
-        <<function module>>
-    }
+
+    class BreedTools["breed_tools.py"]
     class BreedService["BreedService — breed_service.py"]
     class BreedProvider["BreedProvider — breed_provider.py"] {
         <<abstract>>
     }
     class CatProvider["CatBreedProvider — cat_breed_provider.py"]
     class DogProvider["DogBreedProvider — dog_breed_provider.py"]
-    class CatAPI["cat_api.py"] {
-        <<function module>>
-    }
-    class DogAPI["dog_api.py"] {
-        <<function module>>
-    }
-    class CatMapper["cat_breed_mapper.py"] {
-        <<function module>>
-    }
-    class DogMapper["dog_breed_mapper.py"] {
-        <<function module>>
-    }
+    class CatAPI["cat_api.py"]
+    class DogAPI["dog_api.py"]
+    class CatMapper["cat_breed_mapper.py"]
+    class DogMapper["dog_breed_mapper.py"]
     class Breed["Breed — models/breed.py"]
-    class LifeSpan
-    class WeightRange
-    class BreedTraits
-    class BreedImage
 
-    BreedTools ..> BreedService : search and named lookup
-    BreedTools ..> CarePlanService : adoption checklist
-    CarePlanService ..> BreedService : optional breed lookup
-    BreedService --> BreedProvider : common interface
-    BreedService --> CatProvider : creates and selects
-    BreedService --> DogProvider : creates and selects
+    BreedTools ..> BreedService : calls
+    BreedService --> BreedProvider : uses interface
+
     BreedProvider <|-- CatProvider
     BreedProvider <|-- DogProvider
-    CatProvider ..> CatAPI : calls fetch functions
-    DogProvider ..> DogAPI : calls fetch functions
-    CatProvider ..> CatMapper : maps raw records
-    DogProvider ..> DogMapper : maps raw records
+
+    CatProvider ..> CatAPI : fetch
+    DogProvider ..> DogAPI : fetch
+
+    CatProvider ..> CatMapper : map
+    DogProvider ..> DogMapper : map
+
     CatMapper ..> Breed : creates
     DogMapper ..> Breed : creates
-    BreedService ..> Breed : filters returned objects
-    Breed *-- LifeSpan
-    Breed *-- WeightRange
-    Breed *-- BreedTraits
-    Breed o-- BreedImage : optional
 ```
 
-**How to read it:** a triangle arrow means “inherits from”; an ordinary arrow means “uses”; a dotted arrow means a dependency or function call. The diamonds group the small data objects held by `Breed`. These connections show structure, not the order of execution.
+### Responsibilities
 
-The API clients, mappers, tools, and care-plan service are **function modules**, not classes. They appear as boxes so you can connect the diagram to actual Python files. The API functions use `requests` to contact the external services; those external services are not Python objects in our project.
+| Component | Responsibility |
+|---|---|
+| `breed_tools.py` | Exposes breed operations to the AI agent |
+| `BreedService` | Selects providers and filters results |
+| `BreedProvider` | Defines the common interface |
+| `CatBreedProvider` | Coordinates Cat API fetching and mapping |
+| `DogBreedProvider` | Coordinates Dog API fetching and mapping |
+| API modules | Fetch raw external data |
+| Mapper modules | Convert raw JSON dictionaries into Breed objects |
+| `Breed` | Standardized domain model |
 
-`BreedService` chooses a provider using the requested species. That provider obtains raw dictionaries through its API client, then passes each record to its mapper. The mapper creates a `Breed` object. The provider returns a list of those objects to the service.
+### 2.2 Current Sequence Diagram
 
-The calculator also calls `BreedService` directly; chat reaches it through tools. A general care checklist needs no breed retrieval; only optional breed enrichment enters this pipeline.
+Example: User searches for small dogs.
 
-### B. Proposed structure — add a Caching Proxy around each provider
+```mermaid
+sequenceDiagram
+    autonumber
+
+    actor User
+    participant Agent as AI Agent
+    participant Tool as breed_tools.py
+    participant Service as BreedService
+    participant Provider as DogBreedProvider
+    participant API as dog_api.py
+    participant Mapper as dog_breed_mapper.py
+
+    User->>Agent: Find small dogs
+    Agent->>Tool: Invoke search tool
+    Tool->>Service: search_breeds(max_weight=10)
+
+    Service->>Provider: get_breeds()
+    Provider->>API: Fetch Dog breeds
+    API-->>Provider: Raw JSON data
+
+    Provider->>Mapper: Map raw records
+    Mapper-->>Provider: Breed objects
+
+    Provider-->>Service: List of Breed objects
+
+    Note over Service: Filter by weight
+
+    Service-->>Tool: Matching breeds
+    Tool-->>Agent: Structured tool result
+    Agent-->>User: Natural-language answer
+```
+
+**Important observation:**
+
+Even if the next user searches for another dog characteristic, the provider fetches the data again.
+
+This is the problem we want to solve.
+
+---
+
+## 3. Proposed Architecture — After Caching
+
+We introduce only **one new class**:
+
+`CachedBreedProvider`
+
+It acts as a Caching Proxy between `BreedService` and the real Cat/Dog providers.
+
+### 3.1 Updated Overview Class Diagram
 
 ```mermaid
 classDiagram
     direction TB
-    class BreedTools["breed_tools.py"] {
-        <<function module>>
-    }
-    class CarePlanService["care_plan_service.py"] {
-        <<function module>>
-    }
+
+    class BreedTools["breed_tools.py"]
     class BreedService["BreedService — breed_service.py"]
     class BreedProvider["BreedProvider — breed_provider.py"] {
         <<abstract>>
     }
-    class CachedProvider["CachedBreedProvider — NEW cached_breed_provider.py"] {
+    class CachedProvider["CachedBreedProvider — cached_breed_provider.py"] {
         <<caching proxy>>
     }
     class CatProvider["CatBreedProvider — cat_breed_provider.py"]
     class DogProvider["DogBreedProvider — dog_breed_provider.py"]
-    class CatAPI["cat_api.py"] {
-        <<function module>>
-    }
-    class DogAPI["dog_api.py"] {
-        <<function module>>
-    }
-    class CatMapper["cat_breed_mapper.py"] {
-        <<function module>>
-    }
-    class DogMapper["dog_breed_mapper.py"] {
-        <<function module>>
-    }
+    class CatAPI["cat_api.py"]
+    class DogAPI["dog_api.py"]
+    class CatMapper["cat_breed_mapper.py"]
+    class DogMapper["dog_breed_mapper.py"]
     class Breed["Breed — models/breed.py"]
-    class LifeSpan
-    class WeightRange
-    class BreedTraits
-    class BreedImage
 
-    BreedTools ..> BreedService : search and named lookup
-    BreedTools ..> CarePlanService : adoption checklist
-    CarePlanService ..> BreedService : optional breed lookup
-    BreedService --> BreedProvider : same common interface
-    BreedService --> CachedProvider : selects shared Cat or Dog proxy
+    BreedTools ..> BreedService : calls
+
+    BreedService --> BreedProvider : uses interface
+    BreedService --> CachedProvider : selects proxy
+
     BreedProvider <|-- CachedProvider
     BreedProvider <|-- CatProvider
     BreedProvider <|-- DogProvider
-    CachedProvider --> BreedProvider : wraps one real provider
-    CachedProvider ..> CatProvider : Cat instance wraps this
-    CachedProvider ..> DogProvider : Dog instance wraps this
-    CachedProvider o-- Breed : temporarily stores mapped records
-    CatProvider ..> CatAPI : fetch on cache miss
-    DogProvider ..> DogAPI : fetch on cache miss
-    CatProvider ..> CatMapper : maps raw records
-    DogProvider ..> DogMapper : maps raw records
+
+    CachedProvider --> BreedProvider : wraps real provider
+    CachedProvider ..> Breed : caches objects
+
+    CatProvider ..> CatAPI : fetch
+    DogProvider ..> DogAPI : fetch
+
+    CatProvider ..> CatMapper : map
+    DogProvider ..> DogMapper : map
+
     CatMapper ..> Breed : creates
     DogMapper ..> Breed : creates
-    BreedService ..> Breed : filters returned copies
-    Breed *-- LifeSpan
-    Breed *-- WeightRange
-    Breed *-- BreedTraits
-    Breed o-- BreedImage : optional
 ```
 
-There is **one new class**, with **two shared default objects**: a Cat proxy wrapping `CatBreedProvider`, and a Dog proxy wrapping `DogBreedProvider`. Each holds its own saved list, expiry time, and lock. Each proxy wraps only one real provider, not both at once.
+### What Changed?
 
-Because the proxy inherits the same `BreedProvider` interface, the service can use it through the same methods. That is the OOP **Proxy pattern**. Checking the saved copy before fetching is the **Cache-Aside strategy** implemented inside that proxy. They describe different aspects of the same design.
+**Before:**
 
-The rest of the pipeline remains familiar. Fetching problems still belong in API/provider files, mapping problems in mapper files, matching problems in `breed_service.py`, and cache reuse/expiry problems in the new proxy file.
+`BreedService → CatBreedProvider → Cat API → Mapper → Breed`
 
-### C. Code journey — calls travel down, values return up
+**After:**
 
-Example: `search_pets_tool.invoke({"species": "dog", "max_weight_kg": 10})`.
+`BreedService → CachedBreedProvider → CatBreedProvider → Cat API → Mapper → Breed`
+
+The important difference:
+
+`CachedBreedProvider` only calls the real provider when the cache is empty or expired.
+
+Everything after the real provider remains unchanged.
+
+### 3.2 Updated Sequence Diagram — Cache Miss and Cache Hit
 
 ```mermaid
-flowchart TD
-    A[Groq requests a search tool call] --> B[Agent executor invokes search_pets_tool]
-    B --> C[breed_tools.py creates BreedService]
-    C --> D[search_breeds_report selects species]
-    D --> E[search_breeds validates filters]
-    E --> F[BreedService.get_breeds selects Dog provider]
-    F --> G[PROPOSED: shared Dog CachedBreedProvider]
-    G --> H{Fresh Dog list exists?}
-    H -->|Yes| N[Proxy returns protected list of Breed objects]
-    H -->|No| I[DogBreedProvider.get_breeds]
-    I --> J[dog_api.get_dog_breeds fetches a page]
-    J --> K[External Dog API returns JSON dictionaries]
-    K --> L[map_dog_breed creates Breed objects]
-    L --> M{More pages needed?}
-    M -->|Yes| J
-    M -->|No| O[Provider returns full list to proxy]
-    O --> P[Proxy saves list and expiry]
-    P --> N
-    N --> Q[Service filters by maximum weight]
-    Q --> R[Report collects candidates, counts and limitations]
-    R --> S[Tool converts Breed objects into dictionaries]
-    S --> T[Executor sends JSON tool result back to Groq]
-    T --> U[Groq writes answer; chat displays it]
+sequenceDiagram
+    autonumber
+
+    participant Tool as breed_tools.py
+    participant Service as BreedService
+    participant Cache as CachedBreedProvider
+    participant Provider as DogBreedProvider
+    participant API as Dog API
+    participant Mapper as Dog Mapper
+
+    Tool->>Service: Search small dogs
+    Service->>Cache: get_breeds()
+
+    alt Cache Miss
+        Note over Cache: No valid data stored
+
+        Cache->>Provider: get_breeds()
+        Provider->>API: Fetch breed records
+        API-->>Provider: Raw JSON
+
+        Provider->>Mapper: Convert records
+        Mapper-->>Provider: Breed objects
+
+        Provider-->>Cache: List of Breed objects
+
+        Note over Cache: Store data and expiry time
+
+    else Cache Hit
+        Note over Cache: Reuse stored Breed objects
+    end
+
+    Cache-->>Service: Breed list
+    Note over Service: Apply search filters
+    Service-->>Tool: Matching breeds
 ```
 
-**Today:** skip the proposed proxy and its saved-data branches: `BreedService.get_breeds()` calls the real provider directly. **After implementation:** that same call reaches the proxy first.
+Notice that filtering remains inside `BreedService`.
 
-Notice the change in data shape on the return journey:
+We cache the breed collection rather than each individual search query.
+
+This allows multiple searches to reuse the same data.
+
+---
+
+## 4. Complete Request Flow — Real Application
+
+This diagram shows how caching fits into the complete PetCare AI request flow, including the AI agent.
+
+Example:
+
+User: "Find dogs weighing less than 10 kg."
+
+### 4.1 Full Sequence Diagram
+
+```mermaid
+sequenceDiagram
+    autonumber
+
+    actor User
+    participant Agent as Groq AI Agent
+    participant Tool as breed_tools.py
+    participant Service as BreedService
+    participant Cache as CachedBreedProvider
+    participant Provider as DogBreedProvider
+    participant API as dog_api.py
+    participant Mapper as dog_breed_mapper.py
+
+    User->>Agent: Find dogs under 10 kg
+
+    Agent->>Tool: search_pets_tool.invoke()
+    Tool->>Service: search_breeds_report()
+
+    Note over Service: Validate species and filters
+
+    Service->>Cache: get_breeds()
+
+    alt Cache Miss or Expired
+        Cache->>Provider: get_breeds()
+
+        loop Until all pages retrieved
+            Provider->>API: get_dog_breeds()
+            API-->>Provider: Raw JSON records
+            Provider->>Mapper: map_dog_breed()
+            Mapper-->>Provider: Breed objects
+        end
+
+        Provider-->>Cache: Complete breed list
+
+        Note over Cache: Save data with TTL
+
+    else Cache Hit
+        Note over Cache: Use stored breed list
+    end
+
+    Cache-->>Service: Breed objects
+
+    Note over Service: Filter weight <= 10 kg
+
+    Service-->>Tool: Breed search report
+
+    Note over Tool: Convert Breed objects to dictionaries
+
+    Tool-->>Agent: Structured JSON tool result
+    Agent-->>User: Generated answer
+```
+
+### 4.2 Data Transformation
+
+The data still follows the same transformation pipeline.
 
 ```text
-External API response
-    → Python dictionaries in the API client
-    → Breed objects created by the mapper
-    → list of Breed objects assembled by the provider
-    → protected copy returned by the proxy (proposed)
-    → filtered Breed objects in the service report
-    → ordinary dictionaries returned by the tool
-    → JSON tool message sent to Groq
-    → natural-language answer shown to the user
+External Dog API
+       |
+       v
+Raw JSON dictionaries
+       |
+       v
+Dog Mapper
+       |
+       v
+Breed objects
+       |
+       v
+DogBreedProvider
+       |
+       v
+CachedBreedProvider (NEW)
+       |
+       v
+BreedService (Filtering)
+       |
+       v
+breed_tools.py (Dictionaries)
+       |
+       v
+Groq AI Agent
+       |
+       v
+Natural-language response
 ```
 
-The API client fetches; the mapper converts; the provider coordinates pages and mapping; the proxy reuses; the service filters; the tool packages; the model explains. The mapper does not call the service back: normal Python return values travel back through the callers.
+**Responsibilities stay separated:**
 
-A supported Cat search follows the same route through Cat files, normally with a single list fetch. An unsupported Cat trait request stops at service validation and returns its limitation without fetching. A `both` search evaluates the two species separately and combines their report. Named lookup will use the proxy's same cached list; the current direct provider lookup paths remain available underneath.
+- API client → Fetches data.
+- Mapper → Converts data.
+- Real provider → Coordinates fetching and mapping.
+- Caching Proxy → Reuses previously fetched objects.
+- BreedService → Filters and processes results.
+- Tool → Prepares structured results for the agent.
+- AI agent → Generates the final response.
 
-**Status:** personal explanation of the proposed design. No caching implementation, commit, or push.
+The data pipeline foundation remains unchanged.
+
+---
+
+## 5. Cache Behavior
+
+The proposed cache uses a **Cache-Aside strategy**.
+
+This means we check the cache before fetching new data.
+
+```mermaid
+flowchart TB
+    A["BreedService requests breed data"]
+    B{"Valid cache exists?"}
+    C["Return cached Breed objects"]
+    D["Call real provider"]
+    E["Fetch API and map records"]
+    F["Save Breed objects"]
+    G["Return Breed objects"]
+
+    A --> B
+    B -->|"Yes: Cache Hit"| C
+    B -->|"No: Cache Miss"| D
+    D --> E
+    E --> F
+    F --> G
+    C --> G
+```
+
+### Cache Rules
+
+- Default cache lifetime: 1 hour (proposed).
+- Cache Cat and Dog data separately.
+- Cache successful results only.
+- Expired data is refreshed on the next request.
+- Failed refreshes return an error rather than silently using expired data.
+- Restarting the Python process clears the cache.
+- Protect cached objects from accidental modification.
+- Use a lock to prevent duplicate simultaneous fetches.
+
+**Cache-Aside vs. Proxy**
+
+These are not the same concept.
+
+- **Cache-Aside:** Defines when to fetch and when to reuse stored data.
+- **Proxy Pattern:** Defines how the caching behavior is organized into classes.
+
+Our Caching Proxy implements the Cache-Aside behavior.
+
+---
+
+## 6. Proxy Design Pattern — Final Reference
+
+### What is a Proxy?
+
+The **Proxy Pattern** is a structural design pattern that provides a substitute for another object to control access to it.
+
+The proxy implements the same interface as the real object.
+
+The client can therefore use the proxy without knowing whether the request is handled directly or delegated.
+
+In our project, the proxy checks the cache before calling the real provider.
+
+### Proxy Pattern Diagram
+
+```mermaid
+flowchart TB
+    A["Client<br/>BreedService (breed_service.py)"]
+    B["Subject<br/>BreedProvider (breed_provider.py)"]
+    C["Proxy<br/>CachedBreedProvider (cached_breed_provider.py)"]
+    D["RealSubject<br/>CatBreedProvider (cat_breed_provider.py)"]
+    E[("In-memory cache")]
+    F["Cat API + Mapper"]
+
+    A --> B
+    B -. implements .-> C
+    B -. implements .-> D
+    C -->|"Cache hit"| E
+    C -->|"Cache miss"| D
+    D --> F
+
+    style C fill:#d8f2df,stroke:#39865c,color:#172b20
+    style E fill:#fff0c9,stroke:#af862d,color:#382b10
+```
+
+### Proxy Pattern Roles
+
+| Formal Role | PetCare AI Class | Responsibility |
+|---|---|---|
+| Client | `BreedService` | Requests breed information |
+| Subject | `BreedProvider` | Defines the common provider interface |
+| Proxy | `CachedBreedProvider` | Checks cache and controls access |
+| RealSubject | `CatBreedProvider` / `DogBreedProvider` | Performs the actual fetching and mapping |
+| Cache Storage | In-memory cache | Temporarily stores Breed objects |
+
+### Key Design Principle
+
+Both the Proxy and RealSubject implement the same abstract interface.
+
+```python
+class BreedProvider(ABC):
+    @abstractmethod
+    def get_breeds(self):
+        pass
+```
+
+Conceptually, the proxy behaves like this:
+
+```python
+class CachedBreedProvider(BreedProvider):
+
+    def __init__(self, real_provider):
+        self.real_provider = real_provider
+        self.cache = None
+
+    def get_breeds(self):
+
+        if self.cache is not None:
+            return self.cache
+
+        breeds = self.real_provider.get_breeds()
+
+        self.cache = breeds
+
+        return breeds
+```
+
+This is a simplified teaching example without expiration or concurrency handling.
+
+### Why Use a Proxy?
+
+Without a proxy, caching logic would need to be added directly to `CatBreedProvider` and `DogBreedProvider`.
+
+With a proxy:
+
+- One caching implementation supports both species.
+- Real providers remain focused on fetching and mapping.
+- `BreedService` continues using the same interface.
+- Caching can be changed independently of the existing data pipeline.
+
+**Main takeaway:** The Proxy Pattern allows us to extend the behavior of existing objects without changing their core implementation.
+
+---
+
+## 7. Implementation Summary
+
+### Files to Change
+
+```text
+src/
+├── providers/
+│   ├── breed_provider.py
+│   ├── cat_breed_provider.py
+│   ├── dog_breed_provider.py
+│   └── cached_breed_provider.py    # NEW
+│
+├── services/
+│   └── breed_service.py            # UPDATE
+│
+└── tools/
+    └── breed_tools.py              # No major changes
+
+tests/
+└── test_breed_cache.py             # NEW
+```
+
+### Implementation Checklist
+
+- [ ] Implement `CachedBreedProvider`.
+- [ ] Wrap the existing Cat and Dog providers.
+- [ ] Share default cached provider instances within one process.
+- [ ] Implement cache expiration (TTL).
+- [ ] Add concurrency protection.
+- [ ] Return protected copies of cached records.
+- [ ] Keep named lookup consistent with the cached breed list.
+- [ ] Integrate the proxy with `BreedService`.
+- [ ] Test cache hits and misses.
+- [ ] Test expiration and API failures.
+- [ ] Test concurrent requests and data isolation.
+- [ ] Compare first-request and repeated-request performance.
+
+### Final Architecture Summary
+
+**Current:**
+
+`BreedService → Real Provider → API → Mapper → Breed`
+
+**Proposed:**
+
+`BreedService → Caching Proxy → Real Provider → API → Mapper → Breed`
+
+The existing pipeline is preserved. Only the provider access layer is extended with caching.
+
+**Implementation status:** Design only. No caching code changes, commits, or pushes have been made.
