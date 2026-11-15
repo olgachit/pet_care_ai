@@ -1,8 +1,9 @@
 import streamlit as st
 import uuid
+from time import monotonic
 
 from src.agents.groq_agent import run_groq_agent
-from src.agents.groq_setup import GROQ_CLIENT, MODEL_ID
+from src.agents.groq_setup import GROQ_CLIENT, MODEL_ID, REASONING_EFFORT
 from src.database.database_service import create_conversation, save_message, get_messages, get_user_conversation
 from src.services.user_context_service import get_user_context, format_user_context
 
@@ -122,11 +123,9 @@ def handle_chat_input(placeholder="Ask me something about pets..."):
     with st.chat_message("user"):
         st.markdown(user_input)
 
-    # Prepare conversation context
-    conversation = "\n".join(
-        f'{message["role"]}: {message["content"]}'
-        for message in st.session_state.chat_history[:-1]
-    )
+    # Full history remains in session/SQLite; the agent selects a bounded
+    # window of structured messages rather than flattening everything into text.
+    history = st.session_state.chat_history[:-1]
 
     user_context = ""
 
@@ -138,21 +137,17 @@ def handle_chat_input(placeholder="Ask me something about pets..."):
         context_data = get_user_context(user_id)
         user_context = format_user_context(context_data)
 
-    question = f"""
-    user profile context:
-    {user_context if user_context else "No personal pet context provided."}
-
-    Previous conversation:
-    {conversation}
-
-    New user question:
-    {user_input}
-
-    Respond naturally and use the available pet-care tools when necessary.
-    """
-
     # Generate assistant response
     with st.chat_message("assistant"):
+        response_area = st.empty()
+        last_draw = 0.0
+
+        def render_partial(text):
+            nonlocal last_draw
+            now = monotonic()
+            if now - last_draw >= 0.05:
+                response_area.markdown(text + " ▌")
+                last_draw = now
 
         with st.spinner("🐾 Thinking..."):
 
@@ -160,8 +155,12 @@ def handle_chat_input(placeholder="Ask me something about pets..."):
                 result = run_groq_agent(
                     client=GROQ_CLIENT,
                     model_id=MODEL_ID,
-                    question=question,
-                    conversation_id=st.session_state.conversation_id
+                    question=user_input,
+                    conversation_id=st.session_state.conversation_id,
+                    history=history,
+                    user_context=user_context,
+                    on_text=render_partial,
+                    reasoning_effort=REASONING_EFFORT,
                 )
 
                 answer = result.get("answer")
@@ -169,7 +168,9 @@ def handle_chat_input(placeholder="Ask me something about pets..."):
                 if not isinstance(answer, str) or not answer.strip():
                     answer = "Sorry, I couldn't generate a response."
 
-                st.markdown(answer)
+                if result.get("status") == "truncated_answer":
+                    answer += "\n\n*Response length limit reached. Ask me to expand a specific point.*"
+                response_area.markdown(answer)
 
             except Exception as e:
 
@@ -178,7 +179,7 @@ def handle_chat_input(placeholder="Ask me something about pets..."):
                     f"generating a response: {e}"
                 )
 
-                st.error(answer)
+                response_area.error(answer)
 
     # Save assistant response
     st.session_state.chat_history.append(
