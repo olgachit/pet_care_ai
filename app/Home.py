@@ -117,7 +117,7 @@ def show_homepage():
         with st.container(key="assistant_link"):
             st.page_link(
                 "pages/ai_assistant.py",
-                label="💬 Open AI Assistant →",
+                label=":material_chat: Open AI Assistant →",
                 use_container_width=False
             )
             
@@ -389,7 +389,7 @@ with st.sidebar:
                                      type="tertiary",
                                     width="content"):
                         if st.button(
-                            ":material/rename: Rename",
+                            ":material/edit: Rename",
                             key=f"rename_action_{conversation_id}",
                             width="stretch"
                         ):
@@ -407,8 +407,8 @@ with st.sidebar:
                             st.rerun()
 
                         if st.button(
-                            "🗑️ Delete",
-                            key=f":material/delete: delete_action_{conversation_id}",
+                            ":material/delete: Delete",
+                            key=f"delete_action_{conversation_id}",
                             width="stretch",
                             type="tertiary"
                         ):

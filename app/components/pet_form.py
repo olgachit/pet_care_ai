@@ -5,7 +5,7 @@ import html
 from app.components.icons import get_icon
 from src.database.pets_service import save_pet, delete_pet, update_pet
 
-@st.dialog("Add a pet", width="medium")
+@st.dialog("Add a pet", width="medium", on_dismiss="rerun")
 def add_pet_dialog(user_id):
     st.markdown(
         "Fill in what you know — you can always update it later."
@@ -110,8 +110,7 @@ def add_pet_dialog(user_id):
                 except Exception as error:
                     st.error(f"Could not save pet: {error}")
 
-
-@st.dialog("Edit pet", width="large", on_dismiss="ignore")
+@st.dialog("Edit pet", width="medium", on_dismiss=lambda: st.session_state.pop("editing_pet_id", None))
 def edit_pet_dialog(user_id, pet):
 
     pet_id = pet["id"]
@@ -236,7 +235,8 @@ def edit_pet_dialog(user_id, pet):
                     st.error(f"Could not update pet: {error}")
 
 
-@st.dialog("Remove pet", on_dismiss="ignore")
+
+@st.dialog("Remove pet", width="medium", on_dismiss=lambda: st.session_state.pop("removing_pet_id", None))
 def remove_pet_dialog(user_id, pet):
 
     pet_id = pet["id"]

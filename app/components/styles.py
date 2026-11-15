@@ -471,15 +471,6 @@ def apply_global_styles():
             padding: 1.2rem;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
         }
-<<<<<<< HEAD
-
-        .block-container {
-            margin-top: 25px;
-            max-width: 1500px;
-            padding: 2rem 2rem 4rem;
-        }
-=======
->>>>>>> origin/development
 
         .page-heading {
             position: relative;
@@ -647,8 +638,6 @@ def apply_global_styles():
             background: transparent;
         }
 
-<<<<<<< HEAD
-=======
         .answer-counter {
             color: #3F3F3F;
             font-size: 15px;
@@ -901,6 +890,5 @@ def apply_global_styles():
             color: #2E1801 !important;
         }
  
->>>>>>> origin/development
     </style>
     """, unsafe_allow_html=True)
