@@ -1,7 +1,6 @@
 from src.models.breed import Breed
 from src.providers.breed_provider import BreedProvider
-from src.providers.cat_breed_provider import CatBreedProvider
-from src.providers.dog_breed_provider import DogBreedProvider
+from src.providers.cached_breed_provider import DEFAULT_CACHED_PROVIDERS
 
 
 class UnsupportedCatFilters(ValueError):
@@ -19,11 +18,12 @@ class UnsupportedCatFilters(ValueError):
 class BreedService:
     """Centralized access to breed data providers."""
 
-    def __init__(self):
-        self.providers: dict[str, BreedProvider] = {
-            "cat": CatBreedProvider(),
-            "dog": DogBreedProvider()
-        }
+    def __init__(self, providers: dict[str, BreedProvider] | None = None):
+        # Copy the registry, not the shared proxies. Tests may inject isolated
+        # providers without touching the application's process-wide cache.
+        self.providers = dict(
+            DEFAULT_CACHED_PROVIDERS if providers is None else providers
+        )
 
     def get_breeds(self, species: str) -> list[Breed]:
         """
