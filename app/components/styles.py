@@ -390,7 +390,7 @@ def apply_global_styles():
 
         /* Position native AI Assistant link visually inside the card */
         .st-key-assistant_link {
-            margin-top: -3.5rem;
+            margin-top: -3.8rem;
             margin-left: 1rem;
             position: relative;
             z-index: 2;

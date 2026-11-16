@@ -3,14 +3,13 @@ import extra_streamlit_components as stx
 from PIL import Image, ImageDraw
 from pathlib import Path
 import sys
+from time import perf_counter
 
 # Get the project root directory
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 # Add project root to Python path
 sys.path.insert(0, str(PROJECT_ROOT))
-
-from src.services.breed_cache import get_cached_breed_service, preload_breed_data
 from app.components.icons import get_icon
 from app.components.styles import apply_global_styles
 from app.components.registration_dialog import show_registration_dialog
@@ -32,6 +31,8 @@ st.set_page_config(
 )
 
 cookie_manager = stx.CookieManager(key="petcare-auth-cookie")
+auth_start = perf_counter()
+
 if "user_id" not in st.session_state:
     auth_token = cookie_manager.get(AUTH_COOKIE_NAME)
     restored_user_id = get_auth_session_user(auth_token)
@@ -44,14 +45,17 @@ if "user_id" not in st.session_state:
             key=f"delete_auth_{auth_token[:8]}",
         )
 
+print(
+    f"Authentication section: "
+    f"{perf_counter() - auth_start:.3f}s"
+)
+
 if st.session_state.pop("auth_cookie_delete_pending", False):
     st.rerun()
 
 # Apply shared styling
 apply_global_styles()
 
-# Preload breed data
-preload_breed_data()
 
 @st.cache_data
 def load_hero_image(image_path):
@@ -104,10 +108,24 @@ def show_homepage():
                 
         image_path = PROJECT_ROOT / "app" / "assets" / "pets-image.jpg"
 
+        image_start = perf_counter()
+
         image = load_hero_image(str(image_path))
 
+        print(
+            f"Hero image processing: "
+            f"{perf_counter() - image_start:.3f}s"
+        )
+
+        display_start = perf_counter()
+        
         st.image(image, width="stretch", caption=None, output_format="auto", alt="Two cute dogs and cats representing the PetCare AI companion")
-         
+
+        print(
+            f"Hero image display call: "
+            f"{perf_counter() - display_start:.3f}s"
+        )
+        
     st.divider()
 
     # Feature section heading
@@ -174,24 +192,6 @@ def show_homepage():
                 <a href="find_your_pet" target="_self" class="assistant-link">
                     Open Find Your Pet ↗
                 </a>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-
-        # Care Checklists
-        st.markdown(
-            f"""
-            <div class="pet-card pet-card-green pet-card-coming">
-                <div class="card-content">
-                    <h3>{get_icon("checklist", size=30, style="margin-right: 8px;")} Care Checklists</h3>
-                    <p>
-                        Find practical checklists for daily dog and cat care.
-                    </p>
-                </div>
-                <span class="coming-badge">
-                    🔒 Coming soon
-                </span>
             </div>
             """,
             unsafe_allow_html=True
@@ -371,8 +371,14 @@ with st.sidebar:
         st.markdown("**Recent conversations**")
 
         user_id = st.session_state.user_id
+        db_start = perf_counter()
         conversations = get_user_conversations(user_id)
 
+        print(
+            f"Sidebar conversation query: "
+            f"{perf_counter() - db_start:.3f}s"
+        )
+        
         if conversations:
             for conversation in conversations:
                 conversation_id = conversation[0]
@@ -522,4 +528,8 @@ if request:
 
 
 # Run selected page
+page_start = perf_counter()
 pg.run()
+print(
+    f"Page execution: {perf_counter() - page_start:.3f}s"
+)
