@@ -2,19 +2,6 @@ from src.models.breed import Breed
 from src.providers.breed_provider import BreedProvider
 from src.providers.cached_breed_provider import DEFAULT_CACHED_PROVIDERS
 
-
-class UnsupportedCatFilters(ValueError):
-    """Requested ratings are not supplied by the current Cat API data."""
-
-    def __init__(self, filters):
-        self.filters = filters
-        super().__init__(
-            "Cat data does not supply these filters: " + ", ".join(filters)
-            + ". Search cats by weight or temperament instead. "
-            "This does not mean no suitable cats exist."
-        )
-
-
 class BreedService:
     """Centralized access to breed data providers."""
 
@@ -60,33 +47,20 @@ class BreedService:
 
         selected = ("cat", "dog") if species == "both" else (species,)
         breeds = []
-        limitations = []
         counts = {}
         # Reserve space for each species instead of letting the first fill it.
         per_species_limit = 10 if species == "both" else 20
         for item in selected:
-            try:
-                matches = self.search_breeds(species=item, **filters)
-            except UnsupportedCatFilters as exc:
-                limitations.append({
-                    "species": item,
-                    "unsupported_filters": exc.filters,
-                    "message": str(exc),
-                })
-                continue
+            matches = self.search_breeds(species=item, **filters)
             counts[item] = len(matches)
             breeds.extend(matches[:per_species_limit])
 
-        if limitations:
-            status = "partial" if counts else "unsupported_filters"
-        else:
-            status = "success" if breeds else "no_matches"
         return {
-            "status": status,
+            "status": "success" if breeds else "no_matches",
             "species": species,
             "breeds": breeds,
             "match_counts": counts,
-            "limitations": limitations,
+            "limitations": [],
             "truncated": any(count > per_species_limit for count in counts.values()),
         }
 
@@ -162,17 +136,6 @@ class BreedService:
         species = species.strip().lower()
         if species not in self.providers:
             raise ValueError(f"Unsupported species: {species}")
-
-        unsupported = [
-            name for name, enabled in {
-                "energy_level": energy_level is not None,
-                "max_shedding": max_shedding is not None,
-                "apartment_friendly": apartment_friendly is not None,
-                "hypoallergenic": hypoallergenic,
-            }.items() if enabled
-        ]
-        if species == "cat" and unsupported:
-            raise UnsupportedCatFilters(unsupported)
 
         breeds = self.get_breeds(species)
 
