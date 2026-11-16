@@ -343,18 +343,6 @@ def apply_global_styles():
             margin-bottom: 6px;
         }
 
-        /* Available badge */
-        .available-badge {
-            position: absolute;
-            top: 14px;
-            right: 14px;
-            background-color: #D8F3DC;
-            color: #237A3B;
-            padding: 5px 10px;
-            border-radius: 12px;
-            font-size: 0.75rem;
-            font-weight: 600;
-        }
 
         /* AI Assistant button */
         .assistant-button {
@@ -466,40 +454,6 @@ def apply_global_styles():
             overflow: hidden;
         }
 
-        /* Blur the card content */
-        .pet-card-coming .card-content {
-            filter: blur(3px);
-            opacity: 0.65;
-            user-select: none;
-        }
-
-        /* Translucent overlay */
-        .pet-card-coming::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: rgba(255, 253, 249, 0.35);
-            backdrop-filter: blur(1.5px);
-            -webkit-backdrop-filter: blur(1.5px);
-            pointer-events: none;
-        }
-
-        /* Keep the badge above the overlay */
-        .pet-card-coming .coming-badge {
-            position: absolute;
-            z-index: 2;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background-color: #F18B7E;
-            color: white;
-            padding: 7px 14px;
-            border-radius: 12px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            white-space: nowrap;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        }
 
         /* Chat window boundary */
         .st-key-chat_window {
@@ -651,7 +605,6 @@ def apply_global_styles():
                 );
 
             background-repeat: no-repeat;
-            background-attachment: fixed;
             background-size: 100% 100%;
         }
 

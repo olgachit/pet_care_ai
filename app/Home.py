@@ -3,7 +3,6 @@ import extra_streamlit_components as stx
 from PIL import Image, ImageDraw
 from pathlib import Path
 import sys
-from time import perf_counter
 
 # Get the project root directory
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -31,8 +30,6 @@ st.set_page_config(
 )
 
 cookie_manager = stx.CookieManager(key="petcare-auth-cookie")
-auth_start = perf_counter()
-
 if "user_id" not in st.session_state:
     auth_token = cookie_manager.get(AUTH_COOKIE_NAME)
     restored_user_id = get_auth_session_user(auth_token)
@@ -44,11 +41,6 @@ if "user_id" not in st.session_state:
             AUTH_COOKIE_NAME,
             key=f"delete_auth_{auth_token[:8]}",
         )
-
-print(
-    f"Authentication section: "
-    f"{perf_counter() - auth_start:.3f}s"
-)
 
 if st.session_state.pop("auth_cookie_delete_pending", False):
     st.rerun()
@@ -107,24 +99,10 @@ def show_homepage():
                 
         image_path = PROJECT_ROOT / "app" / "assets" / "pets-image.jpg"
 
-        image_start = perf_counter()
-
         image = load_hero_image(str(image_path))
-
-        print(
-            f"Hero image processing: "
-            f"{perf_counter() - image_start:.3f}s"
-        )
-
-        display_start = perf_counter()
         
         st.image(image, width="stretch", caption=None, output_format="auto", alt="Two cute dogs and cats representing the PetCare AI companion")
 
-        print(
-            f"Hero image display call: "
-            f"{perf_counter() - display_start:.3f}s"
-        )
-        
     st.divider()
 
     # Feature section heading
@@ -145,7 +123,6 @@ def show_homepage():
         st.markdown(
         f"""
             <div class="pet-card pet-card-yellow">
-                <span class="available-badge">Available</span>
                 <h3>{get_icon("chat", size=30, style="margin-right: 8px;")} AI Assistant</h3>
                 <p>Get answers to your questions about pets and everyday care.</p>
             </div>
@@ -164,7 +141,6 @@ def show_homepage():
         st.markdown(
             f"""
             <div class="pet-card pet-card-pink">
-                <span class="available-badge">Available</span>
                 <h3>{get_icon("dog", size=30, style="margin-right: 8px;")} Explore Breeds</h3>
                 <p>
                     Discover dog and cat breeds and learn about
@@ -183,7 +159,6 @@ def show_homepage():
         st.markdown(
             f"""
             <div class="pet-card pet-card-blue">
-                <span class="available-badge">Available</span>
                 <h3>{get_icon("heart", size=30, style="margin-right: 8px;")} Find Your Pet</h3>
                 <p>
                     Find a pet and breed that suit your lifestyle.
@@ -370,14 +345,8 @@ with st.sidebar:
         st.markdown("**Recent conversations**")
 
         user_id = st.session_state.user_id
-        db_start = perf_counter()
         conversations = get_user_conversations(user_id)
 
-        print(
-            f"Sidebar conversation query: "
-            f"{perf_counter() - db_start:.3f}s"
-        )
-        
         if conversations:
             for conversation in conversations:
                 conversation_id = conversation[0]
@@ -527,8 +496,4 @@ if request:
 
 
 # Run selected page
-page_start = perf_counter()
 pg.run()
-print(
-    f"Page execution: {perf_counter() - page_start:.3f}s"
-)
