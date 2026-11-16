@@ -1,4 +1,5 @@
 import streamlit as st
+import extra_streamlit_components as stx
 from PIL import Image, ImageDraw
 from pathlib import Path
 import sys
@@ -16,6 +17,11 @@ from app.components.registration_dialog import show_registration_dialog
 from app.components.login_dialog import show_login_dialog
 from src.database.database_service import get_user_conversations, rename_conversation, delete_conversation
 from src.agents.preloader import start_agent_preload
+from src.auth.session_service import (
+    AUTH_COOKIE_NAME,
+    get_auth_session_user,
+    revoke_auth_session,
+)
 
 # Page configuration
 st.set_page_config(
@@ -24,6 +30,22 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+cookie_manager = stx.CookieManager(key="petcare-auth-cookie")
+if "user_id" not in st.session_state:
+    auth_token = cookie_manager.get(AUTH_COOKIE_NAME)
+    restored_user_id = get_auth_session_user(auth_token)
+    if restored_user_id is not None:
+        st.session_state["user_id"] = restored_user_id
+    elif auth_token:
+        revoke_auth_session(auth_token)
+        cookie_manager.delete(
+            AUTH_COOKIE_NAME,
+            key=f"delete_auth_{auth_token[:8]}",
+        )
+
+if st.session_state.pop("auth_cookie_delete_pending", False):
+    st.rerun()
 
 # Apply shared styling
 apply_global_styles()
@@ -441,6 +463,15 @@ with st.sidebar:
                 if is_logged_in:
                     if st.button(":material/logout: Log Out", key="sidebar_logout", type="tertiary", width="stretch"):
                         # Log out the registered user
+                        auth_token = cookie_manager.get(AUTH_COOKIE_NAME)
+                        if auth_token:
+                            revoke_auth_session(auth_token)
+                            cookie_manager.delete(
+                                AUTH_COOKIE_NAME,
+                                key=f"delete_auth_{auth_token[:8]}",
+                            )
+                            st.session_state["auth_cookie_delete_pending"] = True
+
                         st.session_state.pop("user_id", None)
 
                         # Reset the active conversation and chat history
@@ -455,17 +486,18 @@ with st.sidebar:
                         # Disable profile context for the guest
                         st.session_state["use_profile_context"] = False
 
-                        st.rerun()
+                        if not auth_token:
+                            st.rerun()
                 else:
                     if st.button(":material/person_add: Create Account", key="sidebar_create_account", type="tertiary", width="stretch"):
                         show_registration_dialog()
 
                     if st.button(":material/login: Log In", key="sidebar_login", type="tertiary", width="stretch"):
-                        show_login_dialog()
+                        show_login_dialog(cookie_manager)
 
 
 if st.session_state.pop("open_login_dialog", False):
-    show_login_dialog()
+    show_login_dialog(cookie_manager)
 elif st.session_state.pop("open_registration_dialog", False):
     show_registration_dialog()
 

@@ -46,6 +46,7 @@ class TestDatabaseSchema(unittest.TestCase):
 
         expected_tables = {
             "users",
+            "auth_sessions",
             "pets",
             "recommendation_profiles",
             "conversations",
@@ -60,6 +61,7 @@ class TestDatabaseSchema(unittest.TestCase):
         connection = get_connection()
 
         expected_relationships = {
+            "auth_sessions": ("users", "user_id", "id"),
             "pets": ("users", "user_id", "id"),
             "recommendation_profiles": ("users", "user_id", "id"),
             "conversations": ("users", "user_id", "id"),

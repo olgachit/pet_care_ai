@@ -1,11 +1,15 @@
 import streamlit as st
 
 from src.auth.login_service import authenticate_user
+from src.auth.session_service import (
+    AUTH_COOKIE_NAME,
+    create_auth_session,
+)
 from src.database.database_service import transfer_guest_conversation
 
 
 @st.dialog("🐾 Log in to PetCare AI")
-def show_login_dialog():
+def show_login_dialog(cookie_manager):
     st.markdown("🐶 **Welcome back!** Log in to your account.")
 
     if st.session_state.get("login_notice"):
@@ -45,8 +49,25 @@ def show_login_dialog():
                     st.stop()
 
             # Complete login after the conversation transfer
+            token, expires_at = create_auth_session(user_id)
+            cookie_manager.set(
+                AUTH_COOKIE_NAME,
+                token,
+                key=f"set_auth_{token[:8]}",
+                expires_at=expires_at,
+                path="/",
+                secure=st.context.url.startswith("https://"),
+                same_site="lax",
+            )
             st.session_state["user_id"] = user_id
-            st.rerun()
+            st.session_state["auth_cookie_write_pending"] = True
+
+    if (
+        st.session_state.get("auth_cookie_write_pending")
+        and not submitted
+    ):
+        st.session_state.pop("auth_cookie_write_pending", None)
+        st.rerun(scope="app")
 
     
     with st.container(key="login_registration_link"):

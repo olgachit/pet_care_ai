@@ -113,6 +113,13 @@ The database is used to record and retrieve conversation and tool-execution hist
 SQLite is included with Python through the `sqlite3` module.
 
 **Database initialization:** Follow the initialization procedure implemented in the project's database connection/setup module. Confirm the configured database path before running the application.
+From the repository root, initialize the schema with:
+
+```bash
+python -m src.database.schema
+```
+
+This also creates the table used to persist browser login sessions.
 
 ## 7. Run the application
 
@@ -121,7 +128,7 @@ PetCare AI provides a Streamlit interface.
 From the repository root, start the application using the project's Streamlit entry-point file:
 
 ```bash
-streamlit run ap/Home.py
+streamlit run app/Home.py
 ```
 
 After starting the application, open the local URL printed by Streamlit.
