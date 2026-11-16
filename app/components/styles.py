@@ -335,7 +335,7 @@ def apply_global_styles():
 
         .pet-card h3 {
             margin-top: 0;
-            margin-bottom: 8px;
+            margin-bottom: 1px;
         }
 
         .pet-card p {
@@ -530,37 +530,13 @@ def apply_global_styles():
             max-width: 850px;
         }
 
-        .input-label {
+        .page-heading-label {
             font-size: 13px;
             font-weight: 600;
             letter-spacing: 3px;
             color: #777777;
             text-transform: uppercase;
             margin-bottom: 12px;
-        }
-
-        /* input and result cards */
-
-        .st-key-input_card,
-        .st-key-result_card {
-            background: #FFFFFF;
-            border: 1px solid #E7E5E4;
-            border-radius: 40px;
-            overflow: hidden;
-        }
-
-        /* Input card */
-
-        .st-key-input_card {
-            padding: 30px 36px;
-            min-height: 500px;
-        }
-
-        /* Result card */
-
-        .st-key-result_card {
-            padding: 0;
-            min-height: 500px;
         }
 
         /* Pill buttons */
@@ -591,124 +567,44 @@ def apply_global_styles():
             font-size: 14px;
         }
 
-        /* result header */
-
-        .hero-header {
-            background: #FBECEB;
-            padding: 36px 24px 32px;
-            text-align: center;
-            margin: 0;
-        }
-
-        .hero-label {
-            font-size: 15px;
-            letter-spacing: 3px;
-            color: #777777;
-            font-weight: 500;
-        }
-
-        .hero-stat {
-            font-size: 68px;
-            font-weight: 800;
-            line-height: 1.2;
-            letter-spacing: -3px;
-            color: #333333;
-            margin: 8px 0;
-        }
-
-        .hero-unit {
-            font-size: 22px;
-            font-weight: 400;
-            color: #777777;
-            letter-spacing: 0;
-        }
-
-        .hero-subtitle {
-            font-size: 16px;
-            color: #858585;
-        }
-
-
-        /* metrics */
-
-        .metric-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            background: #FFFFFF;
-            border-bottom: 1px solid #E7E5E4;
-        }
-
-        .metric-item {
-            text-align: center;
-            padding: 25px 8px;
-        }
-
-        .metric-item + .metric-item {
-            border-left: 1px solid #E7E5E4;
-        }
-
-        .metric-value {
-            font-size: 26px;
-            font-weight: 750;
-            color: #333333;
-        }
-
-        .metric-value span {
-            font-size: 17px;
-            font-weight: 400;
-            color: #858585;
-        }
-
-        .metric-label {
-            font-size: 13px;
-            color: #858585;
-            margin-top: 7px;
-            letter-spacing: 0.3px;
-        }
-
-        /* food recommendation */
-
-        .recommendation-details {
-            padding: 22px 32px 28px;
-        }
-
-        .guidance-list {
-            list-style: none;
-            padding: 0;
-            margin: 12px 0 28px;
-        }
-
-        .guidance-list li {
-            position: relative;
-            padding-left: 36px;
-            margin-bottom: 16px;
-            font-size: 15px;
-            line-height: 1.8;
-            color: #777777;
-        }
-
-        .guidance-list li::before {
-            content: "✓";
-            position: absolute;
-            left: 0;
-            color: #9AB9AE;
-            font-size: 20px;
-            font-weight: 600;
-        }
-
         .assistant-link {
             display: inline-block;
             font-size: 16px;
-            color: #333333;
+            color: #333333 !important;
             font-weight: 600;
+            text-decoration: none;
             border-bottom: 2px solid #F29B91;
             padding-bottom: 4px;
             margin-bottom: 25px;
         }
 
+        .assistant-link:hover,
+        .assistant-link:visited,
+        .assistant-link:active {
+            color: #333333 !important;
+            text-decoration: none !important;
+        }
+
         .assistant-link span {
             margin-left: 8px;
             font-size: 20px;
+        }
+
+        a.assistant-link {
+            display: inline-block;
+            font-size: 16px;
+            color: #3F3F3F;
+            font-weight: 600;
+            border-bottom: 2px solid #F29B91;
+            padding-bottom: 1px;
+            margin-bottom: 25px;
+            text-decoration: none !important;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+
+        a.assistant-link:hover {
+            color: #666666 !important;
+            transform: translateY(-2px);
         }
 
         .disclaimer {
@@ -717,59 +613,6 @@ def apply_global_styles():
             color: #999999;
             font-size: 12px;
             line-height: 1.7;
-        }
-
-
-        /* layout */
-
-        @media (max-width: 768px) {
-            .block-container {
-                padding: 1rem;
-            }
-            .page-heading h1 {
-                font-size: 30px;
-            }
-            .st-key-input_card {
-                padding: 22px;
-            }
-            .hero-stat {
-                font-size: 52px;
-            }
-            .recommendation-details {
-                padding: 20px;
-            }
-            .metric-value {
-                font-size: 19px;
-            }
-        }
-
-        .empty-result {
-            min-height: 300px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 30px;
-        }
-
-        .empty-icon {
-            background: #FBE1DF;
-            width: 66px;
-            height: 66px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            margin-bottom: 15px;
-        }
-
-        .empty-result p {
-            color: #858585;
-            max-width: 330px;
-            font-size: 15px;
-            line-height: 1.6;
         }
 
         /* Decorative background shapes */
@@ -810,82 +653,6 @@ def apply_global_styles():
             background-repeat: no-repeat;
             background-attachment: fixed;
             background-size: 100% 100%;
-        }
-
-        .st-key-back_button_container button {
-            display: inline-block !important;
-            background: transparent !important;
-            border: none !important;
-            border-bottom: 2px solid #F29B91 !important;
-            border-radius: 0 !important;
-            color: #333333 !important;
-            font-size: 16px !important;
-            font-weight: 600 !important;
-            padding: 0 0 4px 0 !important;
-            margin-bottom: 25px !important;
-            box-shadow: none !important;
-            width: auto !important;
-            min-height: auto !important;
-        }
-
-        .st-key-back_button_container button:hover {
-            background: transparent !important;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 10px rgba(241, 139, 126, 0.35);
-        }
-
-        .st-key-back_button_container button:focus,
-        .st-key-back_button_container button:active {
-            background: transparent !important;
-            color: #333333 !important;
-            box-shadow: none !important;
-        }
-
-        /* Question containers */
-        div[data-testid="stVerticalBlockBorderWrapper"] {
-            border: 1px solid #E5E5E5;
-            border-radius: 32px;
-            background-color: #FFFFFF;
-            padding: 24px;
-        }
-  
-        .question-title {
-            font-size: 22px;
-            font-weight: 500;
-            color: #383838;
-            margin-bottom: 5px;
-        }
-
-        .question-description {
-            font-size: 16px;
-            color: #777777;
-            margin-bottom: 20px;
-        }
-        
-        /* Radio option cards */
-        div[role="radiogroup"] {
-            gap: 10px;
-        }
-        
-        div[role="radiogroup"] label {
-            border: 1px solid #E7E7E7;
-            border-radius: 20px;
-            padding: 13px 18px;
-            background-color: #FFFFFF;
-            transition: all 0.2s ease;
-        }
-
-        div[role="radiogroup"] label:hover {
-            border-color: #F18B7E;
-            background-color: #FAF9F7;
-        }
-
-        div[role="radiogroup"] label:has(input:checked) {
-            border-color: #F18B7E;
-        }
-
-        div[role="radiogroup"] label > div:first-child {
-            align-self: flex-start;
         }
 
         div.stButton > button[kind="primary"] {

@@ -6,7 +6,7 @@ def show_ai_assistant():
 
     st.markdown("""
             <div class="page-heading">
-                <div class="input-label">AI ASSISTANT</div>
+                <div class="page-heading-label">AI ASSISTANT</div>
                 <h1>Ask about your pet</h1>
             </div>
         """, unsafe_allow_html=True)

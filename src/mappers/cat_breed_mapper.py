@@ -1,8 +1,11 @@
-
 import re
+import pandas as pd
 
-from src.models.breed import Breed, BreedImage, LifeSpan, WeightRange
+from src.models.breed import Breed, BreedImage, BreedTraits, LifeSpan, WeightRange
 
+CAT_TRAITS = pd.read_csv("resources/cat_traits.csv")
+CAT_TRAITS["id"] = CAT_TRAITS["id"].astype(str).str.strip().str.lower()
+CAT_TRAITS_LOOKUP = CAT_TRAITS.set_index("id").to_dict("index")
 
 def parse_lifespan(value: str | None) -> LifeSpan:
     """Convert a lifespan range such as '14-17' into a LifeSpan."""
@@ -83,6 +86,8 @@ def map_cat_breed(raw: dict) -> Breed:
         if isinstance(url, str) and url.strip():
             image = BreedImage(url=url)
 
+    traits_data = CAT_TRAITS_LOOKUP.get(breed_id.strip().lower(), {})
+
     return Breed(
         source="thecatapi",
         external_id=breed_id,
@@ -94,6 +99,19 @@ def map_cat_breed(raw: dict) -> Breed:
         weight=parse_weight(
             (raw.get("weight") or {}).get("metric")
         ),
-        
+
+        traits = BreedTraits(
+            energy=traits_data.get("energy"),
+            exercise_minutes=None,
+            grooming=traits_data.get("grooming"),
+            shedding=traits_data.get("shedding"),
+            apartment_friendly=traits_data.get("apartment_friendly"),
+            good_with_children=traits_data.get("good_with_children"),
+            good_with_dogs=traits_data.get("good_with_dogs"),
+            good_with_cats=traits_data.get("good_with_cats"),
+            good_with_strangers=traits_data.get("good_with_strangers"),
+            hypoallergenic=traits_data.get("hypoallergenic")
+        ),
+
         image=image
     )

@@ -23,8 +23,13 @@ def render_recommendation_card(form_data: dict):
     rer = 70 * (float(weight_kg) ** 0.75)
 
     if species == "cat":
-        if age in ["Kitten"]:
-            mult = 2.5
+        if age in ["Puppy", "Kitten"]:
+            growth = {
+                "Low": 2.0,
+                "Moderate": 2.5,
+                "High": 3.0
+            }
+            mult = growth[activity]
         elif age == "Senior":
             mult = 1.1
         else: # Adult 
@@ -32,11 +37,16 @@ def render_recommendation_card(form_data: dict):
             mult = cat_activity.get(activity, 1.2)
     else: # Dog
         if age in ["Puppy", "Kitten"]:
-            mult = 2.5 if activity == "Low" else 3.0
+            growth = {
+                "Low": 2.0,
+                "Moderate": 2.5,
+                "High": 3.0
+            }
+            mult = growth[activity]
         elif age == "Senior":
             mult = 1.2
         else: # Adult dog
-            dog_activity = {"Low": 1.2, "Moderate": 1.6, "High": 2.0}
+            dog_activity = {"Low": 1.3, "Moderate": 1.6, "High": 1.8}
             mult = dog_activity.get(activity, 1.6)
 
     # Calculate Daily Calories

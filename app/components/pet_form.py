@@ -5,7 +5,7 @@ import html
 from app.components.icons import get_icon
 from src.database.pets_service import save_pet, delete_pet, update_pet
 
-@st.dialog("Add a pet", width="large")
+@st.dialog("Add a pet", width="medium", on_dismiss="rerun")
 def add_pet_dialog(user_id):
     st.markdown(
         "Fill in what you know — you can always update it later."
@@ -39,7 +39,7 @@ def add_pet_dialog(user_id):
 
         breed = st.text_input(
             "Breed",
-            placeholder="Border Collie"
+            placeholder="e.g. Border Collie, Siamese, etc."
         )
 
         col1, col2 = st.columns(2)
@@ -110,8 +110,7 @@ def add_pet_dialog(user_id):
                 except Exception as error:
                     st.error(f"Could not save pet: {error}")
 
-
-@st.dialog("Edit pet", width="large", on_dismiss="ignore")
+@st.dialog("Edit pet", width="medium", on_dismiss=lambda: st.session_state.pop("editing_pet_id", None))
 def edit_pet_dialog(user_id, pet):
 
     pet_id = pet["id"]
@@ -236,7 +235,8 @@ def edit_pet_dialog(user_id, pet):
                     st.error(f"Could not update pet: {error}")
 
 
-@st.dialog("Remove pet", on_dismiss="ignore")
+
+@st.dialog("Remove pet", width="medium", on_dismiss=lambda: st.session_state.pop("removing_pet_id", None))
 def remove_pet_dialog(user_id, pet):
 
     pet_id = pet["id"]
@@ -253,7 +253,6 @@ def remove_pet_dialog(user_id, pet):
     with col1:
         if st.button(
             "Yes, remove",
-            type="primary",
             use_container_width=True,
             key=f"confirm-remove-{pet_id}"
         ):
@@ -318,26 +317,42 @@ def show_pet_card(pet):
 
     age = format_pet_age(pet.get("date_of_birth"))
     weight_text = f"{weight:g} Kg" if weight is not None else "Weight not set"
-    meta = html.escape(f"{breed} · {sex} · {age} · {weight_text}")
     notes = html.escape(pet.get("notes") or "No notes added yet.")
+
+    species_label = species.upper()
 
     with st.container(key=f"my-pet-card-{pet_id}"):
         st.markdown(f"""
             <div class="my-pet-header">
                 <div class="my-pet-avatar">
-                    {species_icon}
+                    <div class="my-pet-avatar-inner">
+                        {species_icon}
+                    </div>
                 </div>
                 <div class="my-pet-info">
                     <h2>{name}</h2>
-                    <p>{meta}</p>
+                    <span class="my-pet-species">
+                        {species_label}
+                    </span>
                 </div>
-            </div>
-            <div class="my-pet-notes">
-                {notes}
             </div>
         """, unsafe_allow_html=True)
 
-        col1, col2, _ = st.columns([1, 1.3, 3])
+        st.markdown(f"""
+            <div class="my-pet-content">
+                <div class="my-pet-meta">
+                    <span class="my-pet-tag">{breed}</span>
+                    <span class="my-pet-tag">{sex}</span>
+                    <span class="my-pet-tag">{age}</span>
+                    <span class="my-pet-tag">{html.escape(weight_text)}</span>
+                </div>
+                <div class="my-pet-notes">
+                    {notes}
+                </div>
+            </div>
+        """, unsafe_allow_html=True)
+
+        col1, col2, _ = st.columns([2, 3, 5])
 
         with col1:
             if st.button(

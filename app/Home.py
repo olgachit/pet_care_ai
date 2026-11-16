@@ -9,6 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 # Add project root to Python path
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.services.breed_cache import get_cached_breed_service, preload_breed_data
 from app.components.icons import get_icon
 from app.components.styles import apply_global_styles
 from app.components.registration_dialog import show_registration_dialog
@@ -26,6 +27,9 @@ st.set_page_config(
 
 # Apply shared styling
 apply_global_styles()
+
+# Preload breed data
+preload_breed_data()
 
 @st.cache_data
 def load_hero_image(image_path):
@@ -113,24 +117,23 @@ def show_homepage():
         with st.container(key="assistant_link"):
             st.page_link(
                 "pages/ai_assistant.py",
-                label="💬 Open AI Assistant →",
+                label=":material_chat: Open AI Assistant →",
                 use_container_width=False
             )
             
         # Explore Breeds
         st.markdown(
             f"""
-            <div class="pet-card pet-card-coming">
-                <div class="card-content">
-                    <h3>{get_icon("dog", size=30, style="margin-right: 8px;")} Explore Breeds</h3>
-                    <p>
-                        Discover dog and cat breeds and learn about
-                        their characteristics.
-                    </p>
-                </div>
-                <span class="coming-badge">
-                    🔒 Coming Soon
-                </span>
+            <div class="pet-card pet-card-pink">
+                <span class="available-badge">Available</span>
+                <h3>{get_icon("dog", size=30, style="margin-right: 8px;")} Explore Breeds</h3>
+                <p>
+                    Discover dog and cat breeds and learn about
+                    their characteristics.
+                </p>
+                <a href="explore_breeds" target="_self" class="assistant-link">
+                    Open Explore Breeds ↗
+                </a>
             </div>
             """,
             unsafe_allow_html=True
@@ -141,15 +144,14 @@ def show_homepage():
         st.markdown(
             f"""
             <div class="pet-card pet-card-blue">
-                <div class="card-content">
-                    <h3>{get_icon("heart", size=30, style="margin-right: 8px;")} Find Your Pet</h3>
-                    <p>
-                        Find a pet and breed that suit your lifestyle.
-                    </p>
-                    <a href="find_your_pet" target="_self" class="assistant-button">
-                        Find Your Pet →
-                    </a>
-                </div>
+                <span class="available-badge">Available</span>
+                <h3>{get_icon("heart", size=30, style="margin-right: 8px;")} Find Your Pet</h3>
+                <p>
+                    Find a pet and breed that suit your lifestyle.
+                </p>
+                <a href="find_your_pet" target="_self" class="assistant-link">
+                    Open Find Your Pet ↗
+                </a>
             </div>
             """,
             unsafe_allow_html=True
@@ -238,6 +240,7 @@ pg = st.navigation(
             assistant_page,
             food_calculator_page,
             find_pet_page,
+            explore_page,
         ]
     }
 )
@@ -404,8 +407,8 @@ with st.sidebar:
                             st.rerun()
 
                         if st.button(
-                            "🗑️ Delete",
-                            key=f":material/delete: delete_action_{conversation_id}",
+                            ":material/delete: Delete",
+                            key=f"delete_action_{conversation_id}",
                             width="stretch",
                             type="tertiary"
                         ):

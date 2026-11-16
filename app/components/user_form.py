@@ -1,7 +1,7 @@
 import sqlite3
 import streamlit as st
 
-from src.database.recommendation_service import save_recommendation_profile
+from src.database.recommendation_service import save_recommendation_profile, get_recommendation_profile
 
 questions = {
     "species": {
@@ -60,6 +60,19 @@ questions = {
 
 answer_keys = ["species", "home", "time", "children", "other_pets", "experience"]
 
+def load_saved_answers(user_id):
+    profile = get_recommendation_profile(user_id)
+
+    if profile is None:
+        return
+
+    st.session_state["species"] = profile["preferred_species"]
+    st.session_state["home"] = profile["home_type"]
+    st.session_state["time"] = profile["daily_care_time"]
+    st.session_state["children"] = str(profile["has_children"])
+    st.session_state["other_pets"] = str(profile["has_other_pets"])
+    st.session_state["experience"] = profile["experience_level"]
+
 def question_card(question_key, question):
 
     with st.container(key=f"preference_card_{question_key}"):
@@ -97,6 +110,7 @@ def question_card(question_key, question):
         )
 
 def render_user_form(user_id=None):
+    editing = st.session_state.get("editing_preferences", False)
     if st.session_state.get("clear_answers", False):
 
         for key in answer_keys:
@@ -134,8 +148,9 @@ def render_user_form(user_id=None):
     save_col, counter_col, clear_col = st.columns([1, 1, 1])
 
     with save_col:
+        button_text = "Save changes" if editing else "Save answers"
         save_clicked = st.button(
-            "Save answers",
+            button_text,
             type="primary",
             use_container_width=False,
             key="save_answers"
@@ -149,15 +164,32 @@ def render_user_form(user_id=None):
             unsafe_allow_html=True
         )
 
-    with clear_col:
-        clear_clicked = st.button(
-            "⟲ Clear answers",
-            type="tertiary",
-            key="clear_button"
-        )
+    clear_clicked = False
+    cancel_clicked = False
+
+    if editing:
+        with clear_col:
+            cancel_clicked = st.button(
+                "Cancel",
+                type="primary",
+                use_container_width=False,
+                key="cancel_preferences"
+            )
+    else:
+        with clear_col:
+            clear_clicked = st.button(
+                "⟲ Clear answers",
+                type="tertiary",
+                key="clear_button"
+            )
 
     if clear_clicked:
         st.session_state.clear_answers = True
+        st.rerun()
+
+    if cancel_clicked:
+        st.session_state["editing_preferences"] = False
+        st.session_state["preferences_loaded"] = False
         st.rerun()
 
     if save_clicked:
@@ -178,6 +210,10 @@ def render_user_form(user_id=None):
             try:
                 save_recommendation_profile(user_id, answers)
                 st.success("Your preferences have been saved!")
+                st.session_state["editing_preferences"] = False
+                st.session_state["preferences_loaded"] = False
 
             except (sqlite3.Error, OSError) as error:
                 st.error(f"Could not save your preferences: {error}")
+
+            st.rerun()
