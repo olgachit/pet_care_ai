@@ -56,7 +56,6 @@ if st.session_state.pop("auth_cookie_delete_pending", False):
 # Apply shared styling
 apply_global_styles()
 
-
 @st.cache_data
 def load_hero_image(image_path):
     image = Image.open(image_path).convert("RGBA")

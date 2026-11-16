@@ -1,9 +1,9 @@
 import streamlit as st
-import string
 
 from app.components.breed_component import render_breed_card
-from src.services.breed_cache import load_breeds
+from src.services.breed_service import BreedService
 
+breed_service = BreedService()
 def load_breed_styles():
     st.markdown("""
         <style>
@@ -226,8 +226,8 @@ def load_breed_styles():
     """, unsafe_allow_html=True)
 
 def load_all_breeds():
-    cats = load_breeds("cat")
-    dogs = load_breeds("dog")
+    cats = breed_service.get_breeds("cat")
+    dogs = breed_service.get_breeds("dog")
 
     return cats + dogs
 
