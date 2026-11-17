@@ -343,18 +343,6 @@ def apply_global_styles():
             margin-bottom: 6px;
         }
 
-        /* Available badge */
-        .available-badge {
-            position: absolute;
-            top: 14px;
-            right: 14px;
-            background-color: #D8F3DC;
-            color: #237A3B;
-            padding: 5px 10px;
-            border-radius: 12px;
-            font-size: 0.75rem;
-            font-weight: 600;
-        }
 
         /* AI Assistant button */
         .assistant-button {
@@ -390,7 +378,7 @@ def apply_global_styles():
 
         /* Position native AI Assistant link visually inside the card */
         .st-key-assistant_link {
-            margin-top: -3.5rem;
+            margin-top: -3.8rem;
             margin-left: 1rem;
             position: relative;
             z-index: 2;
@@ -422,46 +410,50 @@ def apply_global_styles():
             box-shadow: 0 5px 10px rgba(241, 139, 126, 0.35);
         }
 
+        /* New Chat button */
+        .st-key-new_chat_button button {
+            width: auto !important;
+            min-width: 0 !important;
+            background:
+                linear-gradient(#3f3f3f, #3f3f3f) padding-box,
+                conic-gradient(
+                    from 0deg,
+                    #f3a995,
+                    #d6b4f0,
+                    #a9d9e5,
+                    #f4d49b,
+                    #f3a995
+                ) border-box !important;
+            color: white !important;
+            border: 2px solid transparent !important;
+            border-radius: 10px !important;
+            padding: 7px 16px !important;
+            box-shadow: 0 3px 6px rgba(241, 139, 126, 0.28);
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease,
+                background-color 0.2s ease;
+        }
+
+        /* Button text and icon */
+        .st-key-new_chat_button button p {
+            color: white !important;
+        }
+
+        /* Hover effect */
+        .st-key-new_chat_button button:hover {
+            background-color: #D48053 !important;
+            color: white !important;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(241, 139, 126, 0.35);
+        }
+
         /* Coming Soon cards */
         .pet-card-coming {
             position: relative;
             overflow: hidden;
         }
 
-        /* Blur the card content */
-        .pet-card-coming .card-content {
-            filter: blur(3px);
-            opacity: 0.65;
-            user-select: none;
-        }
-
-        /* Translucent overlay */
-        .pet-card-coming::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: rgba(255, 253, 249, 0.35);
-            backdrop-filter: blur(1.5px);
-            -webkit-backdrop-filter: blur(1.5px);
-            pointer-events: none;
-        }
-
-        /* Keep the badge above the overlay */
-        .pet-card-coming .coming-badge {
-            position: absolute;
-            z-index: 2;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background-color: #F18B7E;
-            color: white;
-            padding: 7px 14px;
-            border-radius: 12px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            white-space: nowrap;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        }
 
         /* Chat window boundary */
         .st-key-chat_window {
@@ -474,7 +466,7 @@ def apply_global_styles():
 
         .page-heading {
             position: relative;
-            padding: 0 0 2.5rem;
+            padding: 0 0 0.5rem;
         }
 
         .page-heading h1 {
@@ -482,7 +474,7 @@ def apply_global_styles():
             font-weight: 750;
             letter-spacing: -1.8px;
             color: #333333;
-            margin: 12px 0;
+            margin: 6px 0;
         }
 
         .page-heading p {
@@ -613,7 +605,6 @@ def apply_global_styles():
                 );
 
             background-repeat: no-repeat;
-            background-attachment: fixed;
             background-size: 100% 100%;
         }
 
@@ -863,27 +854,44 @@ def apply_global_styles():
 
         /* Guest button */
         .st-key-sidebar_account_guest button {
-            background: #F0F3B4  !important;
-            border-color: #E1E86B !important;
+            background: #F5F1D0 !important;
+            border: 1px solid #E5DCA0 !important;
+            color: #3F3F3F !important;
+            border-radius: 10px !important;
+            box-shadow: 0 3px 6px rgba(73, 61, 50, 0.10);
+            transition: all 0.2s ease;
         }
 
         /* Logged-in button */
         .st-key-sidebar_account_logged_in button {
-            background: #DCE9DF !important;
-            border-color: #A8C3AF !important;
+            background: #E2ECE4 !important;
+            border: 1px solid #B8CEBE !important;
+            color: #3F3F3F !important;
+            border-radius: 10px !important;
+            box-shadow: 0 3px 6px rgba(73, 61, 50, 0.10);
+            transition: all 0.2s ease;
         }
 
-        /* Hover effect */
+        /* Guest hover */
         .st-key-sidebar_account_guest button:hover {
-            background: #EDF099 !important;
-            box-shadow: 0 8px 8px rgba(73, 61, 50, 0.18) !important;
-            transform: translateY(-1px);
+            background: #EEE8B9 !important;
+            border-color: #D9CE82 !important;
+            box-shadow: 0 5px 10px rgba(73, 61, 50, 0.16) !important;
+            transform: translateY(-2px);
         }
 
+        /* Logged-in hover */
         .st-key-sidebar_account_logged_in button:hover {
-            background: #C9DDCE !important;
-            box-shadow: 0 8px 8px rgba(73, 61, 50, 0.18) !important;
-            transform: translateY(-1px);
+            background: #D3E3D7 !important;
+            border-color: #A8C3AF !important;
+            box-shadow: 0 5px 10px rgba(73, 61, 50, 0.16) !important;
+            transform: translateY(-2px);
+        }
+
+        /* Keep button text readable */
+        .st-key-sidebar_account_guest button p,
+        .st-key-sidebar_account_logged_in button p {
+            color: #3F3F3F !important;
         }
 
         .st-key-login-required-message [data-testid="stMarkdownContainer"] p {
