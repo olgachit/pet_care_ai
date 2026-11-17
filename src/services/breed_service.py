@@ -205,7 +205,6 @@ class BreedService:
         return breeds
 
 
-
     def get_breed_info(self, species: str, name: str) -> Breed | None:
         """
         Retrieve a specific breed using the appropriate provider.

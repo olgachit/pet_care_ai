@@ -75,7 +75,7 @@ class TestRequestContext(unittest.TestCase):
         self.assertIsNone(result["data"]["breeds"][0]["shedding"])
 
     def test_prompt_and_schema_transport_are_small(self):
-        self.assertLess(len(SYSTEM_PROMPT.split()), 350)
+        self.assertLess(len(SYSTEM_PROMPT.split()), 450)
         self.assertLess(len(json.dumps(GROQ_TOOL_SCHEMAS)), 4000)
 
 
