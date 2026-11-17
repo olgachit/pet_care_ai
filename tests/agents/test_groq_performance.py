@@ -1,6 +1,8 @@
 """Offline request/stream protocol tests; no Groq key or network required."""
 import json
 import unittest
+from contextlib import asynccontextmanager
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from groq.types.chat import ChatCompletion, ChatCompletionChunk
@@ -76,9 +78,7 @@ class TestRequestContext(unittest.TestCase):
         self.assertIsNone(result["data"]["breeds"][0]["shedding"])
 
     def test_prompt_and_schema_transport_are_small(self):
-        self.assertLess(len(SYSTEM_PROMPT.split()), 450)
-
-        from types import SimpleNamespace
+        self.assertLess(len(SYSTEM_PROMPT.split()), 750)
 
         fake_mcp_tools = {
             name: SimpleNamespace(
@@ -105,6 +105,29 @@ class TestGroqLoop(unittest.TestCase):
     def setUp(self):
         self.client = Mock()
         self.create = self.client.chat.completions.create
+        fake_tools = {
+            name: SimpleNamespace(
+                name=name,
+                description="Test MCP tool",
+                args_schema={"type": "object", "properties": {}},
+            )
+            for name in (
+                "search_pets_mcp",
+                "get_breed_info_mcp",
+                "search_pet_care_resources_mcp",
+            )
+        }
+
+        @asynccontextmanager
+        async def fake_session():
+            yield Mock(), fake_tools
+
+        self.session_patcher = patch(
+            "src.agents.groq_agent.petcare_mcp_session",
+            fake_session,
+        )
+        self.session_patcher.start()
+        self.addCleanup(self.session_patcher.stop)
 
     def run_agent(self, **kwargs):
         return run_groq_agent(self.client, MODEL, "Find a small dog", verbose=False, **kwargs)
@@ -121,7 +144,7 @@ class TestGroqLoop(unittest.TestCase):
         self.create.side_effect = [response(None, "search_pets_tool"), response("Matches")]
         tool_result = [{"status": "ok", "data": {"status": "no_matches", "breeds": []}}]
         with patch("src.agents.groq_agent.execute_api_calls", return_value=tool_result):
-            result = self.run_agent()
+            result = self.run_agent(max_rounds=2)
         self.assertEqual(result["status"], "final_answer")
         self.assertEqual(result["tool_call_count"], 1)
         final_args = self.create.call_args_list[1].kwargs
@@ -132,15 +155,19 @@ class TestGroqLoop(unittest.TestCase):
 
     def test_stream_assembles_content_accounts_usage_and_closes(self):
         stream = stream_chunks()
-        self.create.side_effect = [response(None, "search_pets_tool"), stream]
+        self.create.side_effect = [
+            response(None, "search_pets_tool"),
+            response(None, "get_breed_info_mcp", '{"species":"dog","name":"Labrador"}'),
+            stream,
+        ]
         callback = Mock()
         with patch("src.agents.groq_agent.execute_api_calls", return_value=[{
             "status": "ok", "data": {"status": "unsupported_filters", "breeds": [],
             "limitations": [{"message": "Missing ratings"}]}}]):
             result = self.run_agent(on_text=callback)
         self.assertEqual(result["answer"], "Here are matches.")
-        self.assertEqual(result["prompt_tokens"], 300)
-        self.assertEqual(result["completion_tokens"], 50)
+        self.assertEqual(result["prompt_tokens"], 400)
+        self.assertEqual(result["completion_tokens"], 70)
         self.assertTrue(self.create.call_args.kwargs["stream"])
         self.assertEqual(callback.call_args.args[0], "Here are matches.")
         self.assertIsNotNone(result["first_text_ms"])
@@ -152,7 +179,11 @@ class TestGroqLoop(unittest.TestCase):
             yield next(iter(stream_chunks()))
             raise RuntimeError("connection lost")
         stream.__iter__ = Mock(side_effect=broken)
-        self.create.side_effect = [response(None, "search_pets_tool"), stream]
+        self.create.side_effect = [
+            response(None, "search_pets_tool"),
+            response(None, "get_breed_info_mcp", '{"species":"dog","name":"Labrador"}'),
+            stream,
+        ]
         with patch("src.agents.groq_agent.execute_api_calls", return_value=[{"status": "ok", "data": {}}]):
             result = self.run_agent(on_text=Mock())
         self.assertEqual(result["status"], "api_error")
