@@ -1,4 +1,5 @@
 import asyncio
+from pathlib import Path
 
 from src.mcp_client.petcare_mcp_client import petcare_mcp_session
 from src.agents.groq_agent import to_groq_schema
@@ -6,6 +7,8 @@ from src.tools.breed_tools import create_care_plan_tool
 
 
 def test_petcare_mcp_connection():
+    project_root = Path(__file__).resolve().parents[2]
+    (project_root / "src" / "mcp_logs").mkdir(parents=True, exist_ok=True)
 
     async def main():
 
