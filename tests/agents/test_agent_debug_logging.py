@@ -3,6 +3,8 @@ from copy import deepcopy
 import io
 import os
 import unittest
+from contextlib import asynccontextmanager
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from src.agents.debug_logging import debug_logs_enabled, print_debug_details, redact_text
@@ -15,6 +17,30 @@ class TestAgentDebugLogging(unittest.TestCase):
         self.trace = {"turns": [{"calls": [{"name": "search_pets_mcp", "arguments": {
             "species": "dog", "max_shedding": 2, "hypoallergenic": False}}]}],
             "answer": "These breeds shed relatively little."}
+
+        fake_tools = {
+            name: SimpleNamespace(
+                name=name,
+                description="Test MCP tool",
+                args_schema={"type": "object", "properties": {}},
+            )
+            for name in (
+                "search_pets_mcp",
+                "get_breed_info_mcp",
+                "search_pet_care_resources_mcp",
+            )
+        }
+
+        @asynccontextmanager
+        async def fake_session():
+            yield Mock(), fake_tools
+
+        self.session_patcher = patch(
+            "src.agents.groq_agent.petcare_mcp_session",
+            fake_session,
+        )
+        self.session_patcher.start()
+        self.addCleanup(self.session_patcher.stop)
 
     def render(self, **kwargs):
         output = io.StringIO()
