@@ -1,19 +1,18 @@
 import json
 import time
+import asyncio
 
 from src.agents.request_context import build_messages, compact_tool_result
 from src.agents.debug_logging import print_debug_details, safe_tool_name
-
-from src.tools import PET_TOOLS
 from src.database.database_service import save_tool_execution
+from src.mcp_client.petcare_mcp_client import petcare_mcp_session
+from src.tools.breed_tools import create_care_plan_tool
 
-# tools are the only approved operations.
-LANGCHAIN_TOOLS = [item for item in PET_TOOLS]
-
-TOOL_REGISTRY = {item.name: item for item in LANGCHAIN_TOOLS}
+# Local tools
+LOCAL_TOOLS = [create_care_plan_tool]
 
 TOOL_DESCRIPTIONS = {
-    "search_pets_tool": (
+    "search_pets_mcp": (
         "Find suitable cat and dog breeds. species: cat, dog, both (default), "
         "or any. max_weight_kg: maximum breed weight in kg. "
         "For dogs, energy_level, max_shedding, apartment_friendly and "
@@ -28,12 +27,8 @@ TOOL_DESCRIPTIONS = {
         "limitations. Never silently remove requirements or present excluded "
         "cats as verified matches."
     ),
-    "get_breed_info_tool": "Get facts for an exact breed name and species (cat or dog).",
-    "create_care_plan_tool": (
-        "Create an adoption checklist for cat/dog with optional breed_name. "
-        "Performs its own breed lookup; do not look up the breed first."
-    ),
-    "search_pet_care_resources": (
+    "get_breed_info_mcp": "Get facts for an exact breed name and species (cat or dog).",
+    "search_pet_care_resources_mcp": (
         "Search trusted external pet-care resources from approved official "
         "and veterinary sources. Use for questions requiring reliable "
         "supporting information about pet health, nutrition, behaviour, "
@@ -43,26 +38,56 @@ TOOL_DESCRIPTIONS = {
         "topic: general, health, nutrition, behaviour, welfare, or legal; "
         "jurisdiction: relevant country, default Finland."
     ),
+    "create_care_plan_tool": (
+        "Create an adoption checklist for cat/dog with optional breed_name. "
+        "Performs its own breed lookup; do not look up the breed first."
+    ),
 }
 
 
 def to_groq_schema(item):
     """Convert a LangChain tool description into Groq's tool format."""
-    parameters = item.args_schema.model_json_schema()
-    # LangChain repeats the full docstring inside the root JSON schema. Keep
-    # the argument types/required fields, and send the short description once.
+    if isinstance(item.args_schema, dict):
+        parameters = item.args_schema.copy()
+    else:
+        parameters = item.args_schema.model_json_schema()
+
+    # Remove root metadata; keep argument definitions and required fields.
     parameters.pop("description", None)
     parameters.pop("title", None)
+
     return {
         "type": "function",
         "function": {
             "name": item.name,
-            "description": TOOL_DESCRIPTIONS.get(item.name, item.description),
+            "description": TOOL_DESCRIPTIONS.get(
+                item.name,
+                item.description
+            ),
             "parameters": parameters,
         },
     }
 
-GROQ_TOOL_SCHEMAS = [to_groq_schema(item) for item in LANGCHAIN_TOOLS]
+def build_tool_registry(mcp_tools):
+    """Combine MCP-discovered tools with local application tools."""
+
+    all_tools = [
+        *mcp_tools.values(),
+        *LOCAL_TOOLS,
+    ]
+
+    tool_registry = {
+        tool.name: tool
+        for tool in all_tools
+    }
+
+    groq_tool_schemas = [
+        to_groq_schema(tool)
+        for tool in all_tools
+    ]
+
+    return tool_registry, groq_tool_schemas
+
 
 SYSTEM_PROMPT = """
 You are PetCare AI, developed by Group 6 at Metropolia University of Applied
@@ -70,12 +95,12 @@ Sciences. Explain who you are and who developed you when asked; do not repeat
 your introduction otherwise.
 
 Answer greetings and general questions directly. Choose tools by purpose:
-- search_pets_tool: discover and recommend breeds.
-- get_breed_info_tool: retrieve named-breed information.
+- search_pets_mcp: discover and recommend breeds.
+- get_breed_info_mcp: retrieve named-breed information.
+- search_pet_care_resources_mcp: find supporting information from approved
+  official, veterinary and animal-welfare sources.
 - create_care_plan_tool: prepare adoption checklists; it can perform its own
   optional breed lookup.
-- search_pet_care_resources: find supporting information from approved
-  official, veterinary and animal-welfare sources.
 
 Use resource search when reliable external evidence is important, especially
 for Finnish legal or welfare requirements and health, nutrition or behaviour
@@ -129,7 +154,7 @@ asked how the application works. Avoid apologies and unsupported claims.
 """
 
 
-def execute_api_calls(parsed_calls, conversation_id=None):
+async def execute_api_calls(parsed_calls, tool_registry, conversation_id=None):
     """Execute only registered tools and save their execution logs."""
     results = []
 
@@ -141,7 +166,7 @@ def execute_api_calls(parsed_calls, conversation_id=None):
         result_data = None
         error_message = None
         
-        if name not in TOOL_REGISTRY:
+        if name not in tool_registry:
             status = "unknown_tool"
             error_message = "Tool name is not in the approved registry."
 
@@ -161,7 +186,12 @@ def execute_api_calls(parsed_calls, conversation_id=None):
         
         else:
             try:
-                result_data = TOOL_REGISTRY[name].invoke(arguments)
+                tool = tool_registry[name]
+
+                if name.endswith("_mcp"):
+                    result_data = await tool.ainvoke(arguments)
+                else:
+                    result_data = tool.invoke(arguments)
                 status = "success"
 
                 results.append({"status": "ok", "data": result_data})
@@ -191,7 +221,6 @@ def execute_api_calls(parsed_calls, conversation_id=None):
                     error_message=error_message,
                     execution_time_ms=execution_time_ms
                 )
-
             except Exception as exc:
                 print(f"Database logging failed: {type(exc).__name__}")
 
@@ -239,10 +268,12 @@ def _create_with_rate_limit_retry(client, request_args, stream=False):
         print(f"Groq rate limit (429). Retrying once after {delay:g} seconds.")
         time.sleep(delay)
 
-        # If this request also fails, let the normal error handler handle it.
-        response = client.chat.completions.create(**request_kwargs)
-        return response, 1
-
+        try:
+            response = client.chat.completions.create(**request_kwargs)
+            return response, 1
+        except Exception as retry_exc:
+            retry_exc.retry_count = 1
+            raise
 
 
 def _request_turn(client, request_args, on_text=None):
@@ -294,7 +325,7 @@ def _request_turn(client, request_args, on_text=None):
     return text, [], usage, finish_reason, retry_count
 
 
-def run_groq_agent(
+async def _run_groq_agent_async(
     client, model_id, question, max_rounds=3, max_tool_calls=3,
     verbose=True, conversation_id=None, history=None, user_context="",
     on_text=None, reasoning_effort="none",
@@ -321,95 +352,105 @@ def run_groq_agent(
             on_text(text)
 
     try:
-        messages = build_messages(SYSTEM_PROMPT, question, history, user_context)
-        if max_rounds < 1 or max_tool_calls < 1:
-            raise ValueError("Agent limits must be positive")
-        for turn in range(1, max_rounds + 1):
-            # Reserve the final round for an answer, even after tool failures.
-            finalizing = finalizing or (turn == max_rounds)
-            request_args = {
-                "model": model_id, "messages": messages,
-                "max_completion_tokens": 1000 if finalizing else 600,
-            }
-            if model_id == "qwen/qwen3.8-27b":
-                request_args["reasoning_effort"] = reasoning_effort
-                request_args["reasoning_format"] = "hidden"
-            if not finalizing:
-                request_args.update(tools=GROQ_TOOL_SCHEMAS, tool_choice="auto", parallel_tool_calls=False)
+        async with petcare_mcp_session() as (adapter, mcp_tools):
+            tool_registry, groq_tool_schemas = build_tool_registry(mcp_tools)
 
-            payload_bytes = len(json.dumps(request_args, ensure_ascii=False).encode("utf-8"))
-            # A payload bound is not an exact token count; provider rate limits
-            # can still reject a request. Do not repeatedly retry oversized input.
-            if payload_bytes > 24000:
-                trace["status"] = "input_too_large"
-                trace["answer"] = "Please shorten your question or start a new conversation; this request is too large."
-                break
-            metrics = {
-                "turn": turn,
-                "calls": [],
-                "results": [],
-                "request_bytes": payload_bytes,
-                "api_elapsed_ms": None,
-                "retry_count": 0,
-            }
-            trace["turns"].append(metrics)
-            api_start = time.perf_counter()
-            try:
-                content, api_calls, usage, finish_reason, retry_count = _request_turn(
-                    client, request_args, emit if finalizing and on_text else None
-                )
-                metrics["retry_count"] = retry_count
-            finally:
-                metrics["api_elapsed_ms"] = round((time.perf_counter() - api_start) * 1000)
-            metrics["usage"] = usage
-            metrics["finish_reason"] = finish_reason
-            for field in ("prompt_tokens", "completion_tokens"):
-                trace[field] += usage.get(field, 0) or 0
+            messages = build_messages(SYSTEM_PROMPT, question, history, user_context)
 
-            if not api_calls:
-                trace["answer"] = content.strip()
-                trace["status"] = "truncated_answer" if finish_reason == "length" else (
-                    "final_answer" if trace["answer"] else "empty_answer")
-                if trace["answer"]:
-                    emit(trace["answer"])
-                break
+            if max_rounds < 1 or max_tool_calls < 1:
+                raise ValueError("Agent limits must be positive")
+            for turn in range(1, max_rounds + 1):
+                # Reserve the final round for an answer, even after tool failures.
+                finalizing = finalizing or (turn == max_rounds)
+                request_args = {
+                    "model": model_id, "messages": messages,
+                    "max_completion_tokens": 1000 if finalizing else 600,
+                }
+                if model_id == "qwen/qwen3.8-27b":
+                    request_args["reasoning_effort"] = reasoning_effort
+                    request_args["reasoning_format"] = "hidden"
+                if not finalizing:
+                    request_args.update(tools=groq_tool_schemas,
+                                        tool_choice="auto",
+                                        parallel_tool_calls=False)
 
-            calls = []
-            for call in api_calls:
+                payload_bytes = len(json.dumps(request_args, ensure_ascii=False).encode("utf-8"))
+                # A payload bound is not an exact token count; provider rate limits
+                # can still reject a request. Do not repeatedly retry oversized input.
+                if payload_bytes > 24000:
+                    trace["status"] = "input_too_large"
+                    trace["answer"] = "Please shorten your question or start a new conversation; this request is too large."
+                    break
+                metrics = {
+                    "turn": turn,
+                    "calls": [],
+                    "results": [],
+                    "request_bytes": payload_bytes,
+                    "api_elapsed_ms": None,
+                    "retry_count": 0,
+                }
+                trace["turns"].append(metrics)
+                api_start = time.perf_counter()
                 try:
-                    arguments = json.loads(call.function.arguments)
-                except (TypeError, json.JSONDecodeError):
-                    arguments = None
-                calls.append({"name": call.function.name, "arguments": arguments})
-            if trace["tool_call_count"] + len(calls) > max_tool_calls:
-                trace["status"] = "max_tool_calls_reached"
-                trace["answer"] = "That request needs too many steps. Please ask for one breed search or checklist at a time."
-                break
-            signature = json.dumps(calls, sort_keys=True)
-            if signature in seen_requests:
-                trace["status"] = "repeated_tool_request"
-                trace["answer"] = "I couldn't complete that lookup. Please clarify the breed or search criteria."
-                break
-            seen_requests.add(signature)
-            results = execute_api_calls(calls, conversation_id=conversation_id)
-            metrics["calls"], metrics["results"] = calls, results
-            trace["tool_call_count"] += len(calls)
-            messages.append({
-                "role": "assistant", "content": content or None,
-                "tool_calls": [{"id": call.id, "type": "function", "function": {
-                    "name": call.function.name, "arguments": call.function.arguments,
-                }} for call in api_calls],
-            })
-            for call, result in zip(api_calls, results):
+                    content, api_calls, usage, finish_reason, retry_count = _request_turn(
+                        client, request_args, emit if finalizing and on_text else None
+                    )
+                    metrics["retry_count"] = retry_count
+                except Exception as exc:
+                    metrics["retry_count"] = getattr(exc, "retry_count", 0)
+                    raise
+                finally:
+                    metrics["api_elapsed_ms"] = round((time.perf_counter() - api_start) * 1000)
+
+                metrics["usage"] = usage
+                metrics["finish_reason"] = finish_reason
+                for field in ("prompt_tokens", "completion_tokens"):
+                    trace[field] += usage.get(field, 0) or 0
+
+                if not api_calls:
+                    trace["answer"] = content.strip()
+                    trace["status"] = "truncated_answer" if finish_reason == "length" else (
+                        "final_answer" if trace["answer"] else "empty_answer")
+                    if trace["answer"]:
+                        emit(trace["answer"])
+                    break
+
+                calls = []
+                for call in api_calls:
+                    try:
+                        arguments = json.loads(call.function.arguments)
+                    except (TypeError, json.JSONDecodeError):
+                        arguments = None
+                    calls.append({"name": call.function.name, "arguments": arguments})
+                if trace["tool_call_count"] + len(calls) > max_tool_calls:
+                    trace["status"] = "max_tool_calls_reached"
+                    trace["answer"] = "That request needs too many steps. Please ask for one breed search or checklist at a time."
+                    break
+                signature = json.dumps(calls, sort_keys=True)
+                if signature in seen_requests:
+                    trace["status"] = "repeated_tool_request"
+                    trace["answer"] = "I couldn't complete that lookup. Please clarify the breed or search criteria."
+                    break
+                seen_requests.add(signature)
+                results = await execute_api_calls(calls, tool_registry=tool_registry, conversation_id=conversation_id)
+                metrics["calls"], metrics["results"] = calls, results
+                trace["tool_call_count"] += len(calls)
                 messages.append({
-                    "role": "tool", "tool_call_id": call.id,
-                    "content": json.dumps(compact_tool_result(result), ensure_ascii=False, separators=(",", ":")),
+                    "role": "assistant", "content": content or None,
+                    "tool_calls": [{"id": call.id, "type": "function", "function": {
+                        "name": call.function.name, "arguments": call.function.arguments,
+                    }} for call in api_calls],
                 })
-            # Successful invocation (including no matches/unsupported filters)
-            # needs an explanation, not another exploratory tool round.
-            finalizing = all(result["status"] == "ok" for result in results)
-        else:
-            trace["status"] = "max_rounds_reached"
+                for call, result in zip(api_calls, results):
+                    messages.append({
+                        "role": "tool", "tool_call_id": call.id,
+                        "content": json.dumps(compact_tool_result(result), ensure_ascii=False, separators=(",", ":")),
+                    })
+                # Successful invocation (including no matches/unsupported filters)
+                # needs an explanation, not another exploratory tool round.
+                finalizing = all(result["status"] == "ok" for result in results)
+            else:
+                trace["status"] = "max_rounds_reached"
     except ValueError as exc:
         trace.update(status="invalid_input", answer=str(exc))
     
@@ -491,3 +532,26 @@ def run_groq_agent(
                 print("Provider did not expose rate-limit headers.")
         print_debug_details(trace, question=question, history=history, user_context=user_context)
     return trace
+
+
+def run_groq_agent(
+        client, model_id, question, max_rounds=3, max_tool_calls=3,
+    verbose=True, conversation_id=None, history=None, user_context="",
+    on_text=None, reasoning_effort="none",
+):
+    """Synchronous entry point for Streamlit and evaluation scripts."""
+    return asyncio.run(
+        _run_groq_agent_async(
+            client=client,
+            model_id=model_id,
+            question=question,
+            max_rounds=max_rounds,
+            max_tool_calls=max_tool_calls,
+            verbose=verbose,
+            conversation_id=conversation_id,
+            history=history,
+            user_context=user_context,
+            on_text=on_text,
+            reasoning_effort=reasoning_effort,
+        )
+    )

@@ -7,12 +7,12 @@ from unittest.mock import Mock, patch
 
 from src.agents.debug_logging import debug_logs_enabled, print_debug_details, redact_text
 from src.agents.groq_agent import run_groq_agent
-from tests.test_groq_performance import response, MODEL
+from tests.agents.test_groq_performance import response, MODEL
 
 
 class TestAgentDebugLogging(unittest.TestCase):
     def setUp(self):
-        self.trace = {"turns": [{"calls": [{"name": "search_pets_tool", "arguments": {
+        self.trace = {"turns": [{"calls": [{"name": "search_pets_mcp", "arguments": {
             "species": "dog", "max_shedding": 2, "hypoallergenic": False}}]}],
             "answer": "These breeds shed relatively little."}
 
@@ -37,7 +37,7 @@ class TestAgentDebugLogging(unittest.TestCase):
     def test_enabled_prints_tools_arguments_and_final_answer_without_mutation(self):
         original = deepcopy(self.trace)
         output = self.render()
-        self.assertIn("search_pets_tool", output)
+        self.assertIn("search_pets_mcp", output)
         self.assertIn('"max_shedding": 2', output)
         self.assertIn('"hypoallergenic": false', output)
         self.assertIn(self.trace["answer"], output)
@@ -55,18 +55,20 @@ class TestAgentDebugLogging(unittest.TestCase):
     @patch.dict(os.environ, {"DEBUG_AGENT_LOGS": "true"})
     def test_profile_suppresses_answer_and_free_text_arguments(self):
         self.trace["answer"] = "Bella belongs to Alice and lives at Secret Street."
-        self.trace["turns"][0]["calls"] = [{"name": "get_breed_info_tool", "arguments": {
+        self.trace["turns"][0]["calls"] = [{"name": "get_breed_info_mcp", "arguments": {
             "species": "dog", "name": "Bella"}}]
         output = self.render(user_context="Name: Bella\nOwner: Alice\nAddress: Secret Street")
         for private in ("Bella", "Alice", "Secret Street"):
             self.assertNotIn(private, output)
-        self.assertIn("Final answer: [omitted", output)
+        self.assertIn("[omitted: saved profile context is enabled]", output)
 
     @patch.dict(os.environ, {"DEBUG_AGENT_LOGS": "true"})
     def test_personal_input_in_history_also_suppresses_answer(self):
-        self.trace["answer"] = "Your dog's name is Bella."
-        output = self.render(history=[{"role": "user", "content": "My dog is Bella"}])
-        self.assertNotIn("Bella", output)
+        self.trace["answer"] = "Your email address is alice@example.com."
+        output = self.render(history=[
+            {"role": "user", "content": "My email is alice@example.com"}
+        ])
+        self.assertNotIn("alice@example.com", output)
         self.assertIn("[omitted", output)
 
     @patch.dict(os.environ, {"DEBUG_AGENT_LOGS": "true"})
@@ -89,7 +91,7 @@ class TestAgentDebugLogging(unittest.TestCase):
     def test_unknown_tools_and_extra_arguments_are_not_dumped(self):
         self.trace["turns"][0]["calls"].extend([
             {"name": "evil-secret-name", "arguments": {"password": "secret-value"}},
-            {"name": "search_pets_tool", "arguments": {"species": "dog", "profile": "Alice"}},
+            {"name": "search_pets_mcp", "arguments": {"species": "dog", "profile": "Alice"}},
         ])
         output = self.render()
         for private in ("evil-secret-name", "secret-value", "Alice"):
@@ -108,7 +110,7 @@ class TestAgentDebugLogging(unittest.TestCase):
             self.assertIn("usage:", text)
             self.assertIn("First text:", text)
             self.assertIn("total:", text)
-            self.assertEqual("Final answer:" in text, enabled == "true")
+            self.assertEqual("[FINAL RESPONSE]" in text, enabled == "true")
             self.assertEqual(result["answer"], "Hello there")
         self.assertEqual(requests[0], requests[1])
 

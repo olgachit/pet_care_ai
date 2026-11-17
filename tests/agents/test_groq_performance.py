@@ -5,8 +5,9 @@ from unittest.mock import Mock, patch
 
 from groq.types.chat import ChatCompletion, ChatCompletionChunk
 
-from src.agents.groq_agent import SYSTEM_PROMPT, GROQ_TOOL_SCHEMAS, run_groq_agent
+from src.agents.groq_agent import SYSTEM_PROMPT, run_groq_agent
 from src.agents.request_context import build_messages, compact_tool_result
+from src.agents.groq_agent import SYSTEM_PROMPT, build_tool_registry, run_groq_agent
 
 MODEL = "qwen/qwen3.8-27b"
 
@@ -76,7 +77,28 @@ class TestRequestContext(unittest.TestCase):
 
     def test_prompt_and_schema_transport_are_small(self):
         self.assertLess(len(SYSTEM_PROMPT.split()), 450)
-        self.assertLess(len(json.dumps(GROQ_TOOL_SCHEMAS)), 4000)
+
+        from types import SimpleNamespace
+
+        fake_mcp_tools = {
+            name: SimpleNamespace(
+                name=name,
+                description="Test tool",
+                args_schema={
+                    "type": "object",
+                    "properties": {}
+                },
+            )
+            for name in (
+                "search_pets_mcp",
+                "get_breed_info_mcp",
+                "search_pet_care_resources_mcp",
+            )
+        }
+
+        _, groq_tool_schemas = build_tool_registry(fake_mcp_tools)
+
+        self.assertLess(len(json.dumps(groq_tool_schemas)), 4000)
 
 
 class TestGroqLoop(unittest.TestCase):
@@ -157,13 +179,14 @@ class TestGroqLoop(unittest.TestCase):
 
     def test_rate_limit_is_explained_and_failed_request_is_timed(self):
         class RateError(Exception):
-            status_code = 413
+            status_code = 429
         self.create.side_effect = RateError("input token limit")
         result = self.run_agent()
         self.assertEqual(result["status"], "api_error")
         self.assertIn("limit", result["answer"])
         self.assertIsNotNone(result["turns"][0]["api_elapsed_ms"])
-        self.create.assert_called_once()
+        self.assertEqual(self.create.call_count, 2)
+        self.assertEqual(result["turns"][0]["retry_count"], 1)
 
     def test_other_models_do_not_receive_qwen_specific_parameters(self):
         self.create.return_value = response()

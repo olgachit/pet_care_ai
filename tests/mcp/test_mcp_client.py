@@ -7,7 +7,7 @@ from mcp import Client, StdioServerParameters
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 
-SERVER_PATH = PROJECT_DIR / "src" / "mcp_server" / "server.py"
+SERVER_PATH = PROJECT_DIR / "src" / "mcp_server" / "petcare_mcp_server.py"
 
 PETCARE_SERVER = StdioServerParameters(
     command=sys.executable,
@@ -27,40 +27,39 @@ async def main():
             print("Tool description:", tool.description)
             print("Input schema:", json.dumps(tool.input_schema, indent=2, ensure_ascii=False))
 
-        print("\n=== Testing create_care_plan ===")
 
+        print("\n=== Testing get_breed_info_mcp ===")
         result = await client.call_tool(
-            "create_care_plan",
-            arguments={
-                "species": "dog",
-                "breed_name": "Golden Retriever"
-            }
-        )
-
-        print("\nTool result:", result)
-
-        print("\n=== Testing get_breed_info ===")
-        result = await client.call_tool(
-            "get_breed_info",
+            "get_breed_info_mcp",
             arguments={
                 "species": "dog",
                 "name": "Golden Retriever"
             }
         )
-
         print("\nTool result:", result)
 
-        print("\n=== Testing search_pets ===")
 
+        print("\n=== Testing search_pets_mcp ===")
         result = await client.call_tool(
-            "search_pets",
+            "search_pets_mcp",
             arguments={
                 "species": "dog",
                 "apartment_friendly": 4,
                 "max_shedding": 3
             }
         )
+        print("\nTool result:", result)
 
+        print("\n=== Testing search_pet_care_resources_mcp ===")
+        result = await client.call_tool(
+            "search_pet_care_resources_mcp",
+            arguments={
+                "query": "What vaccinations do puppies need?",
+                "species": "dog",
+                "topic": "health",
+                "jurisdiction": "Finland"
+            }
+        )
         print("\nTool result:", result)
 
 

@@ -2,6 +2,8 @@ import unittest
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
+import asyncio
+from langchain_core.tools import StructuredTool
 
 from src.agents.groq_agent import execute_api_calls
 from src.database.schema import create_tables
@@ -42,15 +44,30 @@ class TestToolFailure(unittest.TestCase):
             title="Missing arguments test"
         )
 
-        # Execute a registered tool without required arguments
-        results = execute_api_calls(
-            parsed_calls=[
-                {
-                    "name": "get_breed_info_tool",
-                    "arguments": {}
-                }
-            ],
-            conversation_id=conversation_id
+        # Create a test tool with two required arguments
+        def get_breed_info(species: str, name: str):
+            return "Test breed information"
+
+        test_tool = StructuredTool.from_function(
+            func=get_breed_info,
+            name="get_breed_info_mcp",
+            description="Test breed information tool"
+        )
+
+        # Execute the registered tool without required arguments
+        results = asyncio.run(
+            execute_api_calls(
+                parsed_calls=[
+                    {
+                        "name": "get_breed_info_mcp",
+                        "arguments": {}
+                    }
+                ],
+                tool_registry={
+                    "get_breed_info_mcp": test_tool
+                },
+                conversation_id=conversation_id
+            )
         )
 
         # Verify that the tool execution failed
@@ -60,7 +77,7 @@ class TestToolFailure(unittest.TestCase):
         logs = get_tool_execution_logs(conversation_id)
 
         self.assertEqual(len(logs), 1)
-        self.assertEqual(logs[0][1], "get_breed_info_tool")
+        self.assertEqual(logs[0][1], "get_breed_info_mcp")
         self.assertEqual(logs[0][4], "tool_error")
 
         # Verify that the validation error was recorded
