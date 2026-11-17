@@ -89,9 +89,8 @@ def display_chat_history():
             st.markdown(message["content"])
 
 
-def handle_chat_input(placeholder="Ask me something about pets...", initial_prompt=None):
-
-    user_input = initial_prompt or st.chat_input(placeholder)
+def handle_chat_input(user_input):
+    """Process submitted text inside the message container, above the input."""
 
     if not user_input:
         return
@@ -100,6 +99,10 @@ def handle_chat_input(placeholder="Ask me something about pets...", initial_prom
 
     if not user_input:
         return
+
+    # Render before persistence/model work so submission is visible immediately.
+    with st.chat_message("user"):
+        st.markdown(user_input)
 
     # Create a conversation when the first user message arrives
     if "conversation_id" not in st.session_state:
@@ -135,10 +138,6 @@ def handle_chat_input(placeholder="Ask me something about pets...", initial_prom
         role="user",
         content=user_input
     )
-
-    # Display user's message immediately
-    with st.chat_message("user"):
-        st.markdown(user_input)
 
     # Full history remains in session/SQLite; the agent selects a bounded
     # window of structured messages rather than flattening everything into text.
@@ -261,15 +260,17 @@ def show_chat(placeholder="Ask me something about pets..."):
             )
         )
 
-    display_chat_history()
+    # Allocate this area before the inline composer. New messages and streaming
+    # replies append here, retaining the same order before and after a rerun.
+    messages = st.container(key="chat_messages")
+    with messages:
+        display_chat_history()
+
+    submitted_prompt = st.chat_input(placeholder, key="petcare_chat_input")
     pending_prompt = st.session_state.pop(
         "pending_chat_prompt", None
     )
 
-    if pending_prompt:
-        handle_chat_input(
-            placeholder,
-            initial_prompt=pending_prompt
-        )
-    else:
-        handle_chat_input(placeholder)
+    # Always create the composer, including when another page supplies a prompt.
+    with messages:
+        handle_chat_input(pending_prompt or submitted_prompt)
