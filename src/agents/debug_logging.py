@@ -12,13 +12,13 @@ _EMPTY_PROFILE_CONTEXT = (
 )
 
 _ALLOWED_ARGUMENTS = {
-    "search_pets_tool": {
+    "search_pets_mcp": {
         "species", "hypoallergenic", "apartment_friendly",
         "max_weight_kg", "max_shedding", "energy_level", "temperament"
     },
-    "get_breed_info_tool": {"species", "name"},
+    "get_breed_info_mcp": {"species", "name"},
     "create_care_plan_tool": {"species", "breed_name"},
-    "search_pet_care_resources": {
+    "search_pet_care_resources_mcp": {
         "query", "species", "topic", "jurisdiction"
     },
 }
@@ -177,7 +177,7 @@ def print_debug_details(trace, *, question, history=None, user_context=""):
         if has_personal_input:
             reasons.append("sensitive information detected")
 
-        print(f"Response omitted: {', '.join(reasons)}.")
+        print(f"[omitted: {', '.join(reasons)}]")
     else:
         answer = redact_text(trace.get("answer") or "[none]")
         print(answer)
