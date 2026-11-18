@@ -308,7 +308,7 @@ def apply_global_styles():
             background-color: #FFE4DD;
             padding: 1rem;
             border-radius: 16px;
-            height: 175px;
+            height: 185px;
             box-sizing: border-box;
             margin-bottom: 0.6rem;
             border: 1px solid rgba(0, 0, 0, 0.06);
@@ -330,7 +330,8 @@ def apply_global_styles():
         }
 
         .pet-card-green {
-            background-color: #97b8a5;
+            background-color: #DDE4DE;
+            margin-top: 15px;
         }
 
         .pet-card h3 {

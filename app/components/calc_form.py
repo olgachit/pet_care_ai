@@ -13,7 +13,13 @@ def render_calc_form(breed_service: BreedService) -> dict:
         label_visibility="collapsed",
         key="input_species"
     )
-    species = "dog" if "Dog" in species_display else "cat"
+
+    if species_display == "Dog":
+        species = "dog"
+    elif species_display == "Cat":
+        species = "cat"
+    else:
+        species = "dog"  # Default to dog if neither is selected
 
     # Breed Mode Toggle
     st.markdown('<div class="input-label">SIZE</div>', unsafe_allow_html=True)
