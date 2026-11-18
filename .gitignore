@@ -31,3 +31,7 @@ data/
 
 
 src/mcp_logs/
+/src/mcp_logs/mcp_server.log
+
+# Draft Sprint 2 documents (temporarily excluded)
+/docs/sprint_02/

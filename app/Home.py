@@ -171,6 +171,22 @@ def show_homepage():
             unsafe_allow_html=True
         )
 
+        # Food Calculator
+        st.markdown(
+            f"""
+            <div class="pet-card pet-card-green">
+                <h3>{get_icon("food", size=30, style="margin-right: 8px;")} Food Calculator</h3>
+                <p>
+                    Calculate the appropriate amount of food for your pet.
+                </p>
+                <a href="food_calculator" target="_self" class="assistant-link">
+                    Open Food Calculator ↗
+                </a>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
     # Footer
     st.markdown(
         """
@@ -196,6 +212,12 @@ home_page = st.Page(
     default=True
 )
 
+assistant_page = st.Page(
+    "pages/ai_assistant.py",
+    title="AI Assistant",
+    icon=":material/forum:"
+)
+
 food_calculator_page = st.Page(
     "pages/food_calculator.py",
     title="Food Calculator",
@@ -212,18 +234,6 @@ find_pet_page = st.Page(
     "pages/find_your_pet.py",
     title="Find Your Pet",
     icon=":material/favorite:"
-)
-
-assistant_page = st.Page(
-    "pages/ai_assistant.py",
-    title="AI Assistant",
-    icon=":material/forum:"
-)
-
-checklists_page = st.Page(
-    "pages/care_checklists.py",
-    title="Care Checklists",
-    icon=":material/fact_check:"
 )
 
 start_agent_preload()

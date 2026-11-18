@@ -3,86 +3,110 @@
 **Database:** SQLite  
 **Implementation:** Python (`sqlite3`)  
 **Database file:** `data/petcare.db`  
-**Scope:** Sprint 1 database implementation and Sprint 2 database extensions
+**Scope:** Current database implementation and Sprint 2 extensions
 
 ---
 
 ## 1. Introduction
 
-The PetCare AI database provides persistent storage for user accounts, pet profiles, recommendation preferences, conversations, chat messages, and AI tool execution records.
+The PetCare AI database provides persistent storage for user accounts, authentication sessions, pet profiles, recommendation preferences, conversations, chat messages, and AI tool execution records.
 
-The database was initially introduced to preserve conversations, messages and tool execution records beyond individual Streamlit interactions. It has since been extended to support future registered-user functionality, including saved pet profiles and recommendation preferences.
+The database was initially introduced to preserve conversations, messages, and tool execution records beyond individual Streamlit interactions. It has since been extended to support registered users, persistent login sessions, saved pet profiles, and recommendation preferences.
 
-The database has six main responsibilities:
+The database has seven main responsibilities:
 
 1. Store user account information, including email addresses, optional usernames, and securely hashed passwords.
-2. Store pet profiles associated with registered users.
-3. Store recommendation preferences to support personalised pet recommendations.
-4. Store conversation information for guest and registered-user sessions.
-5. Persist user and assistant messages.
-6. Record AI tool execution attempts, including their arguments, results, status, and errors.
+2. Store persistent authentication session records.
+3. Store pet profiles associated with registered users.
+4. Store recommendation preferences for personalised pet recommendations.
+5. Store conversation information for guest and registered-user sessions.
+6. Persist user and assistant messages.
+7. Record AI tool execution attempts, including arguments, results, status, and errors.
 
 SQLite was selected because it is lightweight, requires no separate database server, and integrates directly with Python.
 
-The current database schema supports registered users and their associated data. However, the authentication and account-management workflows are separate application features and are not yet implemented.
+The database supports both guest and registered-user conversations. Registered users can also have associated pet profiles and recommendation preferences.
 
 ---
 
 ## 2. Database architecture
 
-The database implementation is separated into three Python modules.
+The database implementation is organised into connection management, schema management, and service modules.
+
+### 2.1 Database project structure
 
 ```text
 data/
 └── petcare.db
 
 src/
-└── database/
-    ├── __init__.py
-    ├── connection.py
-    ├── database_service.py
-    └── schema.py
+├── auth/
+|   ├── login_service.py
+│   ├── password_utils.py
+│   ├── registration_service.py
+│   └── session_service.py
+│
+├── database/
+│   ├── connection.py
+│   ├── database_service.py
+│   ├── pets_service.py
+│   ├── recommendation_service.py
+│   ├── schema.py
+│   └── user_service.py
 ```
 
 | File | Responsibility |
 |---|---|
-| `petcare.db` | Stores the persistent application data. |
-| `connection.py` | Creates and configures SQLite database connections, including foreign key enforcement. |
-| `database_service.py` | Provides functions for inserting and retrieving database records. |
-| `schema.py` | Defines database tables, initializes the schema, and applies database migrations. |
+| `petcare.db` | Stores persistent application data. |
+| `connection.py` | Creates SQLite connections, enables foreign-key enforcement, and manages connection cleanup. |
+| `schema.py` | Defines database tables, initializes the schema, and applies migrations. |
+| `database_service.py` | Manages conversations, messages, and tool execution records. |
+| `user_service.py` | Creates users and retrieves users by email or username. |
+| `pets_service.py` | Saves, retrieves, updates, and deletes pet profiles. |
+| `recommendation_service.py` | Saves, updates, and retrieves recommendation profiles. |
+| `auth/` | Contains application-level registration, password, authentication, and session-management functionality. |
 
-### 2.1 Database architecture flow
+### 2.2 Database architecture flow
 
 ```mermaid
 flowchart TD
-    A[Streamlit Application] --> B[Database Service]
-    C[Groq Agent] --> B
-    B --> D[Database Connection]
+    A[Streamlit Application] --> B[Application Services]
+    B --> C[Database Services]
+    C --> D[Database Connection]
     D --> E[(SQLite Database)]
 
-    E --> F[Users]
-    E --> G[Pets]
-    E --> H[Recommendation Profiles]
-    E --> I[Conversations]
-    E --> J[Messages]
-    E --> K[Tool Execution Logs]
+    B --> F[Authentication Services]
+    F --> C
+
+    E --> G[Users]
+    E --> H[Authentication Sessions]
+    E --> I[Pets]
+    E --> J[Recommendation Profiles]
+    E --> K[Conversations]
+    E --> L[Messages]
+    E --> M[Tool Execution Logs]
+
+    N[Groq Agent] --> C
 ```
 
-The Streamlit application uses the database service to manage conversations and messages, and to support future user and pet profile operations.
+The Streamlit application uses the database services to manage user accounts, pet profiles, recommendation preferences, conversations, and messages.
 
-The Groq agent uses the database service to record tool execution attempts.
+Authentication services handle application-level registration, credential verification, and persistent session operations using the database layer.
 
-Both components access the SQLite database through the share connection module. The connection module also enables SQLite foreign key enforcement for each database connection.
+The Groq agent uses the conversation database service to record tool execution attempts.
 
-The schema module creates the database tables and applies migrations when the database structure needs to be extended. For example, the conversations table was migrated to include an optional `user_id` column to support registered-user ownership while retaining guest conversations.
+All database operations use the shared connection module. The connection module enables SQLite foreign-key enforcement for every new connection.
+
+The schema module creates the database tables and applies migrations when the database structure needs to be extended.
 
 ---
 
 ## 3. Entity Relationship Diagram
 
-The database contains six entities:
+The database contains seven entities:
 
 - `users`
+- `auth_sessions`
 - `pets`
 - `recommendation_profiles`
 - `conversations`
@@ -93,12 +117,13 @@ The database contains six entities:
 
 ```mermaid
 erDiagram
+    USERS ||--o{ AUTH_SESSIONS : has
     USERS ||--o{ PETS : owns
     USERS ||--o| RECOMMENDATION_PROFILES : has
-    USERS o|--o{ CONVERSATIONS : owns 
+    USERS o|--o{ CONVERSATIONS : owns
     CONVERSATIONS ||--o{ MESSAGES : contains
     CONVERSATIONS ||--o{ TOOL_EXECUTION_LOGS : records
-    
+
     USERS {
         INTEGER id PK
         TEXT email UK
@@ -108,14 +133,25 @@ erDiagram
         TIMESTAMP updated_at
     }
 
+    AUTH_SESSIONS {
+        INTEGER id PK
+        INTEGER user_id FK
+        TEXT token_hash UK
+        TIMESTAMP expires_at
+        TIMESTAMP created_at
+    }
+
     PETS {
         INTEGER id PK
         INTEGER user_id FK
         TEXT name
         TEXT species
+        TEXT sex
         TEXT breed
         DATE date_of_birth
         BOOLEAN age_estimated
+        REAL weight_kg
+        TEXT notes
         TIMESTAMP created_at
         TIMESTAMP updated_at
     }
@@ -165,6 +201,12 @@ erDiagram
 
 ### 3.2 Entity relationships
 
+**Users → Authentication Sessions (One-to-Many)**
+
+A registered user can have multiple authentication session records.
+
+Each authentication session belongs to exactly one user through `user_id`. The session record stores a token hash and its expiration timestamp.
+
 **Users → Pets (One-to-Many)**
 
 One registered user can have multiple pet profiles.
@@ -181,9 +223,9 @@ Each recommendation profile belongs to exactly one user. The unique constraint o
 
 A registered user can own multiple conversations.
 
-The `user_id` column in the conversations table in nullable. This allows conversations to exist without a registered owner, supporting guest sessions.
+The `user_id` column in the conversations table is nullable. This allows conversations to exist without a registered owner, supporting guest sessions.
 
-A guest conversation has `user_id` = NULL, while a registered user's conversation is associated with their account. 
+A guest conversation has `user_id = NULL`, while a registered user's conversation is associated with their account.
 
 **Conversations → Messages (One-to-Many)**
 
@@ -191,63 +233,68 @@ One conversation can contain multiple messages.
 
 Each message belongs to exactly one conversation through `conversation_id`.
 
-For example:
-
-```text
-Conversation 1
-    ├── User message
-    ├── Assistant message
-    ├── User message
-    └── Assistant message
-```
-
 **Conversations → Tool Execution Logs (One-to-Many)**
 
 One conversation can have multiple tool execution records.
 
 Each tool execution log belongs to one conversation through `conversation_id`.
 
-For example:
+Both successful and failed tool executions can be recorded.
 
-```text
-Conversation 1
-    ├── search_breeds_tool  → success
-    ├── get_breed_info_tool → success
-    └── unknown_tool        → unknown_tool
-```
-
-A tool execution does not need to produce a successful result to be recorded. Failed attempts are also stored.
-
-> These relationships allow PetCare AI to maintain conversation history, associate saved data with registered users, and inspect AI tool execution activity.
+These relationships allow PetCare AI to maintain conversation history, associate saved data with registered users, and inspect AI tool execution activity.
 
 ---
 
 ## 4. Database table documentation
 
-This section describes the six tables used in the PetCare AI database, including their columns, constraints, and relationships.
+This section describes the seven tables used in the PetCare AI database, including their columns, constraints, and relationships.
 
 ### 4.1 Users
 
-The `users` table stores registered user account information. It provides the foundation for associating pet profiles, recommendation preferences, and conversations with individual accounts.
+The `users` table stores registered user account information. It provides the foundation for associating authentication sessions, pet profiles, recommendation preferences, and conversations with individual accounts.
 
 | Column | Data type | Constraint | Description |
 |---|---|---|---|
 | `id` | INTEGER | PRIMARY KEY, AUTOINCREMENT | Unique user identifier. |
-| `email` | TEXT | NOT NULLL, UNIQUE, COLLATE NOCASE | User's email address. Comparisons are case-insensitive. |
+| `email` | TEXT | NOT NULL, UNIQUE, COLLATE NOCASE | User's email address. Comparisons are case-insensitive. |
 | `username` | TEXT | UNIQUE, COLLATE NOCASE | Optional username. Comparisons are case-insensitive. |
 | `password_hash` | TEXT | NOT NULL | Stores the bcrypt password hash, never the plaintext password. |
 | `created_at` | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Account creation time. |
-| `updated_at` | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Last account update time. |
+| `updated_at` | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Account update timestamp. |
 
 **Important design decisions:**
 
 - Email is required and must be unique.
 - Username is optional but must be unique when provided.
-- Both email and username use case-insensitive uniqueness.
-- Passwords must be hashed before storage.
-- `updated_at` is maintained by the application when account information changes.
+- Email and username use case-insensitive uniqueness.
+- Passwords are hashed before storage.
+- Password management and registration validation are handled by the authentication layer.
 
-### 4.2 Pets
+### 4.2 Authentication Sessions
+
+The `auth_sessions` table stores persistent authentication session records for registered users.
+
+| Column | Data type | Constraint | Description |
+|---|---|---|---|
+| `id` | INTEGER | PRIMARY KEY, AUTOINCREMENT | Unique authentication session identifier. |
+| `user_id` | INTEGER | NOT NULL, FOREIGN KEY | Identifies the user associated with the session. |
+| `token_hash` | TEXT | NOT NULL, UNIQUE | Stores the hashed session token. |
+| `expires_at` | TIMESTAMP | NOT NULL | Session expiration timestamp. |
+| `created_at` | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Session creation time. |
+
+**Important design decisions:**
+
+- Each session belongs to one registered user.
+- A user can have multiple session records.
+- Only the token hash is stored in the database, not the original session token.
+- The unique constraint prevents duplicate token hashes.
+- Session expiration is checked during session validation.
+- Revoking a session deletes its corresponding database record.
+- Deleting a user also deletes their associated authentication sessions.
+
+The authentication document describes the complete registration, login, and session-management workflows.
+
+### 4.3 Pets
 
 The `pets` table stores pet profiles belonging to registered users.
 
@@ -256,22 +303,26 @@ The `pets` table stores pet profiles belonging to registered users.
 | `id` | INTEGER | PRIMARY KEY, AUTOINCREMENT | Unique pet identifier. |
 | `user_id` | INTEGER | NOT NULL, FOREIGN KEY | Identifies the owner of the pet. |
 | `name` | TEXT | NOT NULL | Pet's name. |
-| `species` | TEXT | NOT NULL, CHECK | Pet species. Allowed values: dog or cat. |
+| `species` | TEXT | NOT NULL, CHECK | Pet species. Allowed values: `dog` or `cat`. |
+| `sex` | TEXT | DEFAULT `'not_set'` | Pet's sex. |
 | `breed` | TEXT | Nullable | Pet's breed, if known. |
 | `date_of_birth` | DATE | Nullable | Pet's date of birth, if known. |
 | `age_estimated` | BOOLEAN | DEFAULT FALSE | Indicates whether the pet's age is estimated. |
+| `weight_kg` | REAL | Nullable | Pet's weight in kilograms. |
+| `notes` | TEXT | Nullable | Additional information about the pet. |
 | `created_at` | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Pet profile creation time. |
-| `updated_at` | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Last pet profile update time. |
+| `updated_at` | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Pet profile update timestamp. |
 
 **Important design decisions:**
 
 - Each pet must belong to a registered user.
 - One user can have multiple pets.
-- Breed and date of birth are optional because the owner might not know these details.
+- Species is restricted to dogs and cats through a CHECK constraint.
+- Breed, date of birth, weight, and notes can be left empty.
 - `age_estimated` distinguishes estimated age information from a known date of birth.
 - Deleting a user also deletes their associated pet profiles.
 
-### 4.3 Recommendation Profiles
+### 4.4 Recommendation Profiles
 
 The `recommendation_profiles` table stores a user's preferences for personalised pet recommendations.
 
@@ -279,24 +330,24 @@ The `recommendation_profiles` table stores a user's preferences for personalised
 |---|---|---|---|
 | `id` | INTEGER | PRIMARY KEY, AUTOINCREMENT | Unique recommendation profile identifier. |
 | `user_id` | INTEGER | NOT NULL, UNIQUE, FOREIGN KEY | Identifies the user who owns the profile. |
-| `preferred_species` | TEXT | NOT NULL, CHECK | Preferred species: dog, cat, or both. |
-| `home_type` | TEXT | NOT NULL, CHECK | Living environment: apartment or house. |
-| `daily_care_time` | TEXT | NOT NULL, CHECK | Available daily care time: under_30, 30_60, or over_60.|
+| `preferred_species` | TEXT | NOT NULL, CHECK | Preferred species: `dog`, `cat`, or `both`. |
+| `home_type` | TEXT | NOT NULL, CHECK | Living environment: `apartment`, `small_house`, or `large_house`. |
+| `daily_care_time` | TEXT | NOT NULL, CHECK | Available daily care time: `under_30`, `30_60`, or `over_60`. |
 | `has_children` | BOOLEAN | NOT NULL, CHECK | Indicates whether children live in the household. |
 | `has_other_pets` | BOOLEAN | NOT NULL, CHECK | Indicates whether other pets are present. |
-| `experience_level` | TEXT | NOT NULL, CHECK | Pet ownership experience: first_time, some_experience, or experienced. |
+| `experience_level` | TEXT | NOT NULL, CHECK | Pet ownership experience: `first_time`, `some_experience`, or `experienced`. |
 | `created_at` | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Profile creation time. |
 | `updated_at` | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Last profile update time. |
 
 **Important design decisions:**
 
 - Each user can have at most one recommendation profile.
-- A recommendation profile is optional; users do not need to complete it immediately.
-- The CHECK constraints restrict preference values to predefined options.
-- Preference information can be updated without creating another profile.
-- Additional details, such as yard size, can be collected conversationally without necessarily being stored in this table.
+- A recommendation profile is optional.
+- CHECK constraints restrict preference values to predefined options.
+- The profile can be updated without creating another record.
+- The `recommendation_service.py` module uses SQLite's `ON CONFLICT(user_id) DO UPDATE` to insert or update a profile.
 
-### 4.4 Conversations
+### 4.5 Conversations
 
 The `conversations` table stores individual chat sessions between users and the PetCare AI assistant.
 
@@ -304,23 +355,24 @@ The `conversations` table stores individual chat sessions between users and the 
 |---|---|---|---|
 | `id` | INTEGER | PRIMARY KEY, AUTOINCREMENT | Unique conversation identifier. |
 | `session_id` | TEXT | NOT NULL | Identifies the application session associated with the conversation. |
-| `user_id` | INTEGER | FOREIGN KEY, NULLABLE | Identifies the registered owner, if applicable.|
+| `user_id` | INTEGER | FOREIGN KEY, NULLABLE | Identifies the registered owner, if applicable. |
 | `title` | TEXT | Nullable | Conversation title. |
 | `created_at` | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Conversation creation time. |
 | `updated_at` | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Last activity update time. |
 
 **Important design decisions:**
 
-- `session_id` identifies the active application session.
+- `session_id` identifies the application session associated with a conversation.
 - `user_id` is nullable to support both guest and registered-user conversations.
 - Guest conversations have `user_id = NULL`.
-- Registered-user conversations are associated with the account through `user_id`.
-- Existing conversations can be associated with a user after successful authentication.
-- `updated_at` is maintained by the application when conversation activity changes.
+- Registered-user conversations are associated with an account through `user_id`.
+- Guest conversations can be transferred to a registered user.
+- Conversation ownership is checked when retrieving, renaming, or deleting registered-user conversations.
+- `updated_at` is updated when messages or tool execution records are saved.
 
-The `user_id` column was added through a database migration rather than modifying the original table directly. This allowed the existing conversation data to be retained.
+The `user_id` column was added through a database migration to preserve existing conversation records while extending the database for registered users.
 
-### 4.5 Messages
+### 4.6 Messages
 
 The `messages` table stores individual messages belonging to conversations.
 
@@ -336,10 +388,11 @@ The `messages` table stores individual messages belonging to conversations.
 
 - Each message belongs to exactly one conversation.
 - A conversation can contain multiple messages.
-- Messages are stored separately from conversations to maintain a clear **one-to-many** relationship.
+- Messages are stored separately from conversations to maintain a clear one-to-many relationship.
+- Messages are retrieved in chronological order.
 - Deleting a conversation also deletes its associated messages.
 
-### 4.6 Tool execution logs
+### 4.7 Tool Execution Logs
 
 The `tool_execution_logs` table records AI tool execution attempts. It supports debugging, monitoring, and evaluation of the assistant's tool-calling behaviour.
 
@@ -348,8 +401,8 @@ The `tool_execution_logs` table records AI tool execution attempts. It supports 
 | `id` | INTEGER | PRIMARY KEY, AUTOINCREMENT | Unique execution log identifier. |
 | `conversation_id` | INTEGER | NOT NULL, FOREIGN KEY | References `conversations.id`. |
 | `tool_name` | TEXT | NOT NULL | Name of the executed tool. |
-| `arguments` | TEXT | Nullable | Tool input arguments, stored as serialized text. |
-| `result` | TEXT | Nullable | Tool execution result, stored as serialized text. |
+| `arguments` | TEXT | Nullable | Tool input arguments, stored as serialized JSON text. |
+| `result` | TEXT | Nullable | Tool execution result, stored as serialized JSON text. |
 | `status` | TEXT | NOT NULL | Execution status. |
 | `error_message` | TEXT | Nullable | Error details when execution fails. |
 | `execution_time_ms` | INTEGER | Nullable | Tool execution duration in milliseconds. |
@@ -359,13 +412,13 @@ The `tool_execution_logs` table records AI tool execution attempts. It supports 
 
 - Each execution log belongs to one conversation.
 - Both successful and failed tool executions can be recorded.
-- Arguments and results are stored as serialized text, allowing structured data to be preserved.
-- Error messages and execution duration help identify and investigate tool failures.
+- Arguments and results are stored as serialized text.
+- Error messages and execution duration help investigate tool failures.
 - Deleting a conversation also deletes its associated tool execution logs.
 
 ---
 
-## 5. Primary keys, foreign keys and indexes
+## 5. Primary keys, foreign keys, and indexes
 
 This section explains how the database maintains relationships between tables and protects data integrity.
 
@@ -380,7 +433,7 @@ The primary key:
 - Allows records to be referenced by other tables.
 - Uses `INTEGER PRIMARY KEY AUTOINCREMENT` to generate identifiers automatically.
 
-For example, each user has a unique `users.id`, and the `user_id` columns in related tables reference that identifier.
+For example, each user has a unique `users.id`, and related tables use `user_id` to reference that identifier.
 
 ### 5.2 Foreign keys
 
@@ -388,15 +441,14 @@ Foreign keys establish relationships between tables and ensure that referenced r
 
 PetCare AI uses the following foreign key relationships:
 
-|Child table| Foreign key| Referenced table| Referenced column |
-|-----------|------------|-----------------|-------------------|
-| pets | user_id | users | id |
-| recommendation_profiles | user_id | users | id |
-| conversations | user_id | users | id | 
-| messages | conversation_id | conversations | id | 
-| tool_execution_logs | conversation_id | conversations | id | 
-
-These relationships prevent records from referencing non-existent users or conversations.
+| Child table | Foreign key | Referenced table | Referenced column |
+|---|---|---|---|
+| `auth_sessions` | `user_id` | `users` | `id` |
+| `pets` | `user_id` | `users` | `id` |
+| `recommendation_profiles` | `user_id` | `users` | `id` |
+| `conversations` | `user_id` | `users` | `id` |
+| `messages` | `conversation_id` | `conversations` | `id` |
+| `tool_execution_logs` | `conversation_id` | `conversations` | `id` |
 
 The `conversations.user_id` foreign key is nullable because guest conversations do not have a registered account associated with them.
 
@@ -406,23 +458,22 @@ The database uses `ON DELETE CASCADE` for its foreign key relationships.
 
 This means that when a parent record is deleted, its associated child records are automatically deleted.
 
-The cascading relationships are:
+| Parent table | Child table | Behaviour |
+|---|---|---|
+| `users` | `auth_sessions` | Deletes the user's authentication sessions. |
+| `users` | `pets` | Deletes the user's pet profiles. |
+| `users` | `recommendation_profiles` | Deletes the user's recommendation profile. |
+| `users` | `conversations` | Deletes the user's associated conversations. |
+| `conversations` | `messages` | Deletes the conversation's messages. |
+| `conversations` | `tool_execution_logs` | Deletes the conversation's tool execution logs. |
 
-| Parent table | Child table | Behaviour | 
-|--------------|-------------|-----------|
-| users | pets | Deleting a user deletes their pet profiles. | 
-| users | recommendation_profiles | Deleting a user deletes their recommendation profile. | 
-| users | conversations | Deleting a user deletes their associated conversations. | 
-| conversations | messages | Deleting a conversation deletes its messages. | 
-| conversations | tool_execution_logs | Deleting a conversation deletes its tool execution logs. | 
-
-For example, deleting a registered user removes their associated pets, recommendation profile, conversations, messages, and tool execution logs.
+For example, deleting a registered user removes their authentication sessions, pets, recommendation profile, conversations, messages, and tool execution logs.
 
 Guest conversations are not affected by deleting a registered user because they have no associated `user_id`.
 
 ### 5.4 Foreign key enforcement
 
-SQLite does not enable foreign key enforcement automatically for every connection. Therefore, the connection module explicitly enables it:
+SQLite does not enable foreign-key enforcement automatically for every connection. Therefore, the connection module explicitly enables it:
 
 ```python
 connection.execute("PRAGMA foreign_keys = ON")
@@ -430,15 +481,16 @@ connection.execute("PRAGMA foreign_keys = ON")
 
 This setting is applied whenever `get_connection()` creates a new database connection.
 
-Without this setting, SQLite might allow records that violate the defined foreign key relationships.
+Without this setting, SQLite might allow records that violate the defined foreign-key relationships.
 
 ### 5.5 Database indexes
 
 Indexes improve query performance by helping SQLite locate records without scanning the entire table.
 
-PetCare AI currently creates two indexes on the conversations table.
+PetCare AI currently creates two explicit indexes on the conversations table.
 
 **Index 1: User conversation retrieval**
+
 ```sql
 CREATE INDEX IF NOT EXISTS idx_conversations_user_updated
 ON conversations(user_id, updated_at DESC);
@@ -447,7 +499,7 @@ ON conversations(user_id, updated_at DESC);
 This index supports retrieving a registered user's conversations, ordered by the most recently updated conversation.
 
 **Index 2: Guest session conversation retrieval**
-```
+
 ```sql
 CREATE INDEX IF NOT EXISTS idx_conversations_session_updated
 ON conversations(session_id, updated_at DESC);
@@ -455,13 +507,11 @@ ON conversations(session_id, updated_at DESC);
 
 This index supports retrieving conversations associated with a particular application session, ordered by their latest activity.
 
-The `updated_at` DESC ordering places the most recently updated conversations first, which is useful for displaying recent conversations in the application.
+Both indexes use `CREATE INDEX IF NOT EXISTS`, so running database initialization repeatedly does not create duplicate indexes.
 
-Both indexes use `CREATE INDEX IF NOT EXISTS`, so running database initialization multiple times does not create duplicate indexes.
+They are non-unique indexes. They improve retrieval performance but do not enforce uniqueness.
 
-These are non-unique indexes. They improve retrieval performance but do not enforce uniqueness.
-
-SQLite also automatically creates internal indexes for certain constraints, such as UNIQUE constraints on email addresses and usernames.
+SQLite also automatically creates internal indexes for certain constraints, such as UNIQUE constraints on email addresses, usernames, and session token hashes.
 
 ---
 
@@ -472,11 +522,13 @@ Database connections are managed through the `src/database/connection.py` module
 ### 6.1 Database location
 
 The project root is determined dynamically:
+
 ```python
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ```
 
-The database directory is then defined relative to the project root:
+The database directory is defined relative to the project root:
+
 ```python
 DATABASE_DIR = PROJECT_ROOT / "data"
 DATABASE_DIR.mkdir(parents=True, exist_ok=True)
@@ -487,6 +539,7 @@ DATABASE_PATH = DATABASE_DIR / "petcare.db"
 This approach ensures that the database location is based on the project structure rather than a hard-coded absolute path.
 
 The resulting database location is:
+
 ```text
 data/petcare.db
 ```
@@ -496,6 +549,7 @@ The data directory is created automatically if it does not already exist.
 ### 6.2 Creating database connections
 
 All SQLite connections are created through the `get_connection()` function:
+
 ```python
 def get_connection():
     """Create and return a SQLite database connection."""
@@ -509,41 +563,25 @@ def get_connection():
 
 Using a shared connection function provides a single consistent method for accessing the database.
 
-### 6.3 Foreign key enforcement
+### 6.3 Managed connections
 
-Foreign key enforcement is explicitly enabled for every new database connection:
+The `managed_connection()` context manager provides connection cleanup:
+
 ```python
-connection.execute("PRAGMA foreign_keys = ON")
+@contextmanager
+def managed_connection():
+    """Provide a database connection and ensure it is closed."""
+    connection = get_connection()
+
+    try:
+        yield connection
+    finally:
+        connection.close()
 ```
 
-This is necessary because SQLite does not automatically enforce foreign key constraints for every connection.
+Database services use this context manager to ensure that connections are closed even if an error occurs during an operation.
 
-Enabling foreign keys ensures that:
-
-- Child records cannot reference non-existent parent records.
-- ON DELETE CASCADE behaviour is enforced.
-- Database relationships behave consistently across application components.
-
-Because `get_connection()` is used throughout the database implementation, every connection created through this module receives the same foreign key configuration.
-
-### 6.4 Connection cleanup
-
-Database connections are closed using try/finally blocks.
-
-Example:
-```python
-connection = get_connection()
-
-try:
-    # Database operations
-    pass
-finally:
-    connection.close()
-```
-
-This ensures that connections are closed even if an error occurs during a database operation.
-
-The same approach is used in the schema initialization and migration functions.
+Database changes are committed explicitly by the relevant service or schema function using `connection.commit()`.
 
 ---
 
@@ -551,48 +589,51 @@ The same approach is used in the schema initialization and migration functions.
 
 The database schema is managed in:
 
-[src/database/schema.py](/src/database/schema.py)
+`src/database/schema.py`
 
 The module contains two main functions:
 
-1. create_tables()
-2. migrate_conversations()
+1. `create_tables()`
+2. `migrate_conversations()`
 
 ### 7.1 Creating database tables
 
-The `create_tables()` function creates the database tables using `CREATE TABLE IF NOT EXISTS`.
+The `create_tables()` function creates the seven database tables using `CREATE TABLE IF NOT EXISTS`.
 
-The function creates the following tables:
+The function creates:
 
-- conversations
-- messages
-- tool_execution_logs
-- users
-- pets
-- recommendation_profiles
+- `conversations`
+- `messages`
+- `tool_execution_logs`
+- `users`
+- `auth_sessions`
+- `pets`
+- `recommendation_profiles`
 
 The use of:
+
 ```sql
 CREATE TABLE IF NOT EXISTS
 ```
+
 means that running the initialization function repeatedly does not recreate or delete existing tables.
 
 After the table creation statements have completed, the changes are saved using:
+
 ```python
 connection.commit()
 ```
-
-The connection is then closed in the finally block.
 
 ### 7.2 Conversations table migration
 
 The conversations table originally existed without a `user_id` column.
 
 To preserve existing conversation records while extending the database for registered users, the `migrate_conversations()` function checks the current table structure:
+
 ```python
-columns = connection.execute("""
-    PRAGMA table_info(conversations)
-""").fetchall()
+columns = connection.execute(
+    "PRAGMA table_info(conversations)"
+).fetchall()
 
 column_names = [column[1] for column in columns]
 ```
@@ -600,6 +641,7 @@ column_names = [column[1] for column in columns]
 The migration then checks whether `user_id` already exists.
 
 If the column is missing, it is added using:
+
 ```sql
 ALTER TABLE conversations
 ADD COLUMN user_id INTEGER
@@ -607,15 +649,14 @@ REFERENCES users(id)
 ON DELETE CASCADE
 ```
 
-This approach preserves the existing conversation records while allowing registered users to be associated with conversations.
+This approach preserves existing conversation records while allowing registered users to be associated with conversations.
 
 If the column already exists, the migration is skipped.
 
 ### 7.3 Idempotent migration behaviour
 
-The migration can safely run multiple times.
+The migration checks whether the `user_id` column exists before attempting to add it:
 
-It checks whether the `user_id` column exists before attempting to add it:
 ```python
 if "user_id" not in column_names:
 ```
@@ -624,64 +665,119 @@ This prevents SQLite from attempting to add the same column repeatedly.
 
 The migration therefore produces one of two outcomes:
 
-- **Migration successful**: `user_id` was missing and was added.
-- **Migration skipped**: `user_id` already existed.
+- **Migration successful:** `user_id` was missing and was added.
+- **Migration skipped:** `user_id` already existed.
 
 ### 7.4 Conversation indexes
 
 After the migration check, two indexes are created:
+
 ```sql
 CREATE INDEX IF NOT EXISTS idx_conversations_user_updated
-ON conversations(user_id, updated_at DESC)
+ON conversations(user_id, updated_at DESC);
 
 CREATE INDEX IF NOT EXISTS idx_conversations_session_updated
-ON conversations(session_id, updated_at DESC)
+ON conversations(session_id, updated_at DESC);
 ```
 
 The indexes are created after the `user_id` migration because the first index depends on the `user_id` column existing.
 
-`CREATE INDEX IF NOT EXISTS` allows the initialization process to run repeatedly without producing duplicate-index errors.
-
 ### 7.5 Schema initialization sequence
 
 When `schema.py` is executed directly, the following sequence runs:
+
 ```python
 if __name__ == "__main__":
     create_tables()
     migrate_conversations()
 ```
 
-The initialization process therefore follows this order:
+The initialization process follows this order:
+
 ```text
 1. Create database tables if they do not exist
-              ↓
+                 ↓
 2. Check conversations table structure
-              ↓
+                 ↓
 3. Add user_id if required
-              ↓
+                 ↓
 4. Create or verify conversation indexes
-              ↓
+                 ↓
 5. Commit database changes
 ```
 
-This order ensures that the users table exists before the conversations migration references it and that `user_id` exists before the user-conversation index is created.
+The `auth_sessions` table is included in `create_tables()`, so it is created if it does not already exist.
 
-### 7.6 Development migration note
+### 7.6 Development migration approach
 
-The current migration approach is appropriate for the project's current development stage and small number of schema changes.
+The current migration approach is appropriate for the project's current development stage and relatively small number of schema changes.
 
-As the application grows and additional schema changes are introduced, a more structured migration system could be considered. For the current PetCare AI implementation, the explicit migration function provides a clear and understandable way to preserve existing data while extending the database schema.
+As the application grows and additional schema changes are introduced, a more structured migration system could be considered.
 
 ---
 
-## 8. JSON Serialization
+## 8. Database services
+
+Database operations are separated into service modules to keep database access organised and reusable.
+
+### 8.1 User service
+
+The `user_service.py` module provides functions for:
+
+- Creating a user account record.
+- Retrieving a user by email.
+- Retrieving a user by username.
+
+The service stores the supplied password hash rather than handling password hashing itself. Password hashing and registration validation belong to the authentication layer.
+
+### 8.2 Pets service
+
+The `pets_service.py` module provides functions for:
+
+- Saving a pet profile.
+- Retrieving all pets belonging to a user.
+- Updating a pet profile.
+- Deleting a pet profile.
+
+Update and delete operations check both `pet_id` and `user_id`. This ensures that a user can only modify or delete a pet associated with their account.
+
+### 8.3 Recommendation service
+
+The `recommendation_service.py` module provides functions for:
+
+- Saving a recommendation profile.
+- Updating an existing recommendation profile.
+- Retrieving a user's recommendation profile.
+
+The service uses the unique `user_id` constraint and SQLite's `ON CONFLICT` clause to update an existing profile instead of creating duplicate profiles.
+
+### 8.4 Conversation and tool execution service
+
+The `database_service.py` module manages conversation-related records.
+
+Its responsibilities include:
+
+- Creating conversations.
+- Saving and retrieving messages.
+- Saving and retrieving tool execution logs.
+- Retrieving a registered user's conversations.
+- Retrieving a conversation belonging to a specific user.
+- Renaming and deleting registered-user conversations.
+- Deleting guest conversations belonging to a specific application session.
+- Transferring guest conversations to a registered user.
+
+This separation allows the application and Groq agent to use database operations without directly implementing SQL queries throughout the application.
+
+---
+
+## 9. JSON serialization
 
 SQLite does not have a dedicated JSON column type in the current database schema. Instead, tool execution arguments and results are stored as JSON-formatted strings in `TEXT` columns.
 
-The `database_service.py` module handles serialization and deserialization using Python's built-in `json` module:
+The `database_service.py` module handles serialization and deserialization using Python's built-in `json` module.
 
-- **Serialization:** `json.dumps()` converts Python dictionaries and lists into JSON strings before they are stored in the database.
-- **Deserialization:** `json.loads()` converts the retrieved JSON strings back into Python objects.
+- **Serialization:** `json.dumps()` converts Python dictionaries and lists into JSON strings before they are stored.
+- **Deserialization:** `json.loads()` converts retrieved JSON strings back into Python objects.
 
 The process is:
 
@@ -695,7 +791,7 @@ Python dictionary/list
     JSON string
         |
         v
- SQLite TEXT column
+  SQLite TEXT column
         |
         v
     json.loads()
@@ -704,35 +800,48 @@ Python dictionary/list
 Python dictionary/list
 ```
 
-This approach allows tool execution arguments and results to be stored in a flexible format while preserving their structured data when retrieved.
-
 If an argument or result is `None`, the corresponding database column stores `NULL` instead of a JSON string.
 
-## 9. Current limitations
+This approach allows tool execution arguments and results to be stored in a flexible format while preserving their structured data when retrieved.
 
-The current Sprint 1 database implementation has a deliberately limited scope.
+---
 
-1. **Basic migration approach:** Database schema changes are currently handled through explicit migration functions. A dedicated migration management system has not been introduced.
-2. **SQLite scalability:** SQLite is suitable for the current development stage and project requirements. However, a larger deployment with many concurrent users may require a server-based database system.
+## 10. Current limitations
+
+The current database implementation has a deliberately limited scope.
+
+1. **Basic migration approach:** Database schema changes are handled through explicit migration functions. A dedicated migration management system has not been introduced.
+2. **SQLite scalability:** SQLite is suitable for the current project requirements. A larger deployment with many concurrent users may require a server-based database system.
 3. **No dedicated tool-result table:** Tool arguments and results are stored as JSON text in the execution log table.
+4. **Session cleanup:** Expired authentication sessions are rejected during validation, but the current session service does not automatically delete expired session records.
+5. **Limited indexing:** Only two explicit conversation indexes are currently created. Additional indexes may be useful if query volume increases.
 
-## 10. Future Improvements
+---
+
+## 11. Future improvements
 
 The following improvements may be considered as the project evolves:
 
-1. **Database migration management:** Introduce a dedicated migration tool if the database schema becomes more complex and requires multiple versioned migrations.
-2. **Data retention and cleanup:** Define a policy for managing older tool execution logs and removing unnecessary records over time.
-3. **Additional testing:** Extend database tests to cover timestamp updates, migration scenarios, and future authentication-related database operations.
+1. **Database migration management:** Introduce a dedicated migration tool if the schema becomes more complex and requires multiple versioned migrations.
+2. **Data retention and cleanup:** Define a policy for removing expired authentication sessions and managing older tool execution logs.
+3. **Additional testing:** Extend database tests to cover timestamp updates, migration scenarios, and authentication-related database operations.
 4. **Database scalability:** Consider migrating to a server-based database, such as PostgreSQL, if the application requires greater concurrency or supports a larger number of users.
+5. **Index optimisation:** Add indexes for frequently used queries if performance testing identifies a need.
 
 These improvements are not required for the current development stage but may help maintain the database as the application grows.
 
-## 11. Summary
+---
 
-The PetCare AI database uses SQLite to manage application data through six tables: `users`, `pets`, `recommendation_profiles`, `conversations`, `messages`, and `tool_execution_logs`.
+## 12. Summary
 
-The database supports user accounts, pet information, recommendation preferences, conversation history, and tool execution records. Foreign-key relationships and cascading deletion help maintain data integrity, while indexes improve conversation retrieval.
+The PetCare AI database uses SQLite to manage application data through seven tables: `users`, `auth_sessions`, `pets`, `recommendation_profiles`, `conversations`, `messages`, and `tool_execution_logs`.
 
-Database connections, schema initialization, and migrations are handled through dedicated modules. The database schema has also been verified through automated tests, documented separately in [DATABASE_TESTING Document](/docs/DATABASE_TESTING.md).
+The database supports registered-user data, persistent authentication session records, pet profiles, recommendation preferences, conversation history, and tool execution records.
 
-The current implementation provides a foundation for the application's ongoing development, with authentication workflows and further database improvements remaining as future work.
+Foreign-key relationships and cascading deletes help maintain data integrity, while indexes support conversation retrieval.
+
+Database connections, schema initialization, migrations, and data operations are handled through dedicated modules and services.
+
+Authentication workflows are implemented separately from the database layer and documented in [AUTHENTICATION_DOCUMENTATION.md](AUTHENTICATION_DOCUMENTATION.md).
+
+The database implementation is also covered by automated tests, documented separately in [DATABASE_TESTING.md](DATABASE_TESTING.md).
