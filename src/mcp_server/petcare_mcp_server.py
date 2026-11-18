@@ -34,8 +34,8 @@ mcp = MCPServer(
         "and trusted pet-care resource search."
     ),
     instructions=(
-        "This server provides three pet-care tools: search_breeds, "
-        "get_breed_info, and search_pet_care_resources. "
+        "This server provides three pet-care tools: search_pets_mcp, "
+        "get_breed_info_mcp, and search_pet_care_resources_mcp. "
         "Use search_breeds to find suitable breeds, get_breed_info "
         "to retrieve breed details, and search_pet_care_resources "
         "to find information from approved pet-care sources."

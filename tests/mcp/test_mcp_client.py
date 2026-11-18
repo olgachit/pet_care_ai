@@ -16,7 +16,14 @@ PETCARE_SERVER = StdioServerParameters(
 
 async def main():
     async with Client(PETCARE_SERVER) as client:
-        print("Server:", client.server_info)
+        print("Server:", repr(client.server_info))
+
+        if client.server_info:
+            print("Name:", client.server_info.name)
+            print("Version:", client.server_info.version)
+            print("Title:", getattr(client.server_info, "title", None))
+        else:
+            print("Server information is not available.")
 
         tools_result = await client.list_tools()
 
