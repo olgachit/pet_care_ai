@@ -171,6 +171,22 @@ def show_homepage():
             unsafe_allow_html=True
         )
 
+        # Food Calculator
+        st.markdown(
+            f"""
+            <div class="pet-card pet-card-green">
+                <h3>{get_icon("food", size=30, style="margin-right: 8px;")} Food Calculator</h3>
+                <p>
+                    Calculate the appropriate amount of food for your pet.
+                </p>
+                <a href="food_calculator" target="_self" class="assistant-link">
+                    Open Food Calculator ↗
+                </a>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
     # Footer
     st.markdown(
         """
