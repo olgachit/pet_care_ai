@@ -196,6 +196,12 @@ home_page = st.Page(
     default=True
 )
 
+assistant_page = st.Page(
+    "pages/ai_assistant.py",
+    title="AI Assistant",
+    icon=":material/forum:"
+)
+
 food_calculator_page = st.Page(
     "pages/food_calculator.py",
     title="Food Calculator",
@@ -212,18 +218,6 @@ find_pet_page = st.Page(
     "pages/find_your_pet.py",
     title="Find Your Pet",
     icon=":material/favorite:"
-)
-
-assistant_page = st.Page(
-    "pages/ai_assistant.py",
-    title="AI Assistant",
-    icon=":material/forum:"
-)
-
-checklists_page = st.Page(
-    "pages/care_checklists.py",
-    title="Care Checklists",
-    icon=":material/fact_check:"
 )
 
 start_agent_preload()
