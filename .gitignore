@@ -19,4 +19,16 @@ Check.md
 
 settings.json
 
+/src/database/query_existing_tables.py
+/src/database/check_users_table.py
+
 data/
+
+# Personal development report and scratch notebook
+/detectupdate.md
+/Update_detail.md
+/Update_summary.md
+
+
+src/mcp_logs/
+/src/mcp_logs/mcp_server.log

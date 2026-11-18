@@ -1,9 +1,12 @@
 import streamlit as st
 import uuid
+from time import monotonic
 
 from src.agents.groq_agent import run_groq_agent
-from src.agents.groq_setup import GROQ_CLIENT, MODEL_ID
-from src.database.database_service import create_conversation, save_message
+from src.agents.groq_setup import GROQ_CLIENT, MODEL_ID, REASONING_EFFORT
+from src.database.database_service import create_conversation, save_message, get_messages, get_user_conversation
+from src.services.user_context_service import get_user_context, format_user_context
+
 
 def apply_chat_styles():
     st.markdown(
@@ -56,24 +59,26 @@ def initialize_chat():
             }
         ]
 
-    # Create one database conversation per Streamlit session
-    if "conversation_id" not in st.session_state:
-        session_id = str(uuid.uuid4())
+    # Create a stable session ID
+    if "session_id" not in st.session_state:
+        st.session_state.session_id = str(uuid.uuid4())
 
-        conversation_id = create_conversation(
-            session_id=session_id,
-            title="New conversation"
-        )
 
-        st.session_state.conversation_id = conversation_id
+def start_new_chat():
+    """Start a fresh chat without deleting previous conversations."""
+    st.session_state.session_id = str(uuid.uuid4())
 
-        # Save the initial greeting
-        for message in st.session_state.chat_history:
-            save_message(
-                conversation_id=conversation_id,
-                role=message["role"],
-                content=message["content"]
+    st.session_state.pop("conversation_id", None)
+
+    st.session_state.chat_history = [
+        {
+            "role": "assistant",
+            "content": (
+                "Hello! 🐾 I'm your PetCare AI Assistant. "
+                "What would you like to know about pets?"
             )
+        }
+    ]
 
 
 def display_chat_history():
@@ -84,9 +89,8 @@ def display_chat_history():
             st.markdown(message["content"])
 
 
-def handle_chat_input(placeholder="Ask me something about pets..."):
-
-    user_input = st.chat_input(placeholder)
+def handle_chat_input(user_input):
+    """Process submitted text inside the message container, above the input."""
 
     if not user_input:
         return
@@ -96,7 +100,31 @@ def handle_chat_input(placeholder="Ask me something about pets..."):
     if not user_input:
         return
 
-    # Save user message
+    # Render before persistence/model work so submission is visible immediately.
+    with st.chat_message("user"):
+        st.markdown(user_input)
+
+    # Create a conversation when the first user message arrives
+    if "conversation_id" not in st.session_state:
+        title = user_input[:50].strip()
+
+        conversation_id = create_conversation(
+            session_id=st.session_state.session_id,
+            title=title,
+            user_id=st.session_state.get("user_id")
+        )
+
+        st.session_state.conversation_id = conversation_id
+
+        # Save the initial welcome message
+        for message in st.session_state.chat_history:
+            save_message(
+                conversation_id=conversation_id,
+                role=message["role"],
+                content=message["content"]
+            )
+
+    # Save user message in session state
     st.session_state.chat_history.append(
         {
             "role": "user",
@@ -104,34 +132,38 @@ def handle_chat_input(placeholder="Ask me something about pets..."):
         }
     )
 
+    # Save user message in database
     save_message(
         conversation_id=st.session_state.conversation_id,
         role="user",
         content=user_input
     )
 
-    # Display user's message immediately
-    with st.chat_message("user"):
-        st.markdown(user_input)
+    # Full history remains in session/SQLite; the agent selects a bounded
+    # window of structured messages rather than flattening everything into text.
+    history = st.session_state.chat_history[:-1]
 
-    # Prepare conversation context
-    conversation = "\n".join(
-        f'{message["role"]}: {message["content"]}'
-        for message in st.session_state.chat_history[:-1]
-    )
+    user_context = ""
 
-    question = f"""
-    Previous conversation:
-    {conversation}
-
-    New user question:
-    {user_input}
-
-    Respond naturally and use the available pet-care tools when necessary.
-    """
+    if (
+        st.session_state.get("user_id") is not None
+        and st.session_state.get("use_profile_context", False)
+    ):
+        user_id = st.session_state.user_id
+        context_data = get_user_context(user_id)
+        user_context = format_user_context(context_data)
 
     # Generate assistant response
     with st.chat_message("assistant"):
+        response_area = st.empty()
+        last_draw = 0.0
+
+        def render_partial(text):
+            nonlocal last_draw
+            now = monotonic()
+            if now - last_draw >= 0.05:
+                response_area.markdown(text + " ▌")
+                last_draw = now
 
         with st.spinner("🐾 Thinking..."):
 
@@ -139,8 +171,12 @@ def handle_chat_input(placeholder="Ask me something about pets..."):
                 result = run_groq_agent(
                     client=GROQ_CLIENT,
                     model_id=MODEL_ID,
-                    question=question,
-                    conversation_id=st.session_state.conversation_id
+                    question=user_input,
+                    conversation_id=st.session_state.conversation_id,
+                    history=history,
+                    user_context=user_context,
+                    on_text=render_partial,
+                    reasoning_effort=REASONING_EFFORT,
                 )
 
                 answer = result.get("answer")
@@ -148,7 +184,9 @@ def handle_chat_input(placeholder="Ask me something about pets..."):
                 if not isinstance(answer, str) or not answer.strip():
                     answer = "Sorry, I couldn't generate a response."
 
-                st.markdown(answer)
+                if result.get("status") == "truncated_answer":
+                    answer += "\n\n*Response length limit reached. Ask me to expand a specific point.*"
+                response_area.markdown(answer)
 
             except Exception as e:
 
@@ -157,7 +195,7 @@ def handle_chat_input(placeholder="Ask me something about pets..."):
                     f"generating a response: {e}"
                 )
 
-                st.error(answer)
+                response_area.error(answer)
 
     # Save assistant response
     st.session_state.chat_history.append(
@@ -176,8 +214,63 @@ def handle_chat_input(placeholder="Ask me something about pets..."):
     st.rerun()
 
 
+def load_conversation(conversation_id):
+    user_id = st.session_state.get("user_id")
+
+    if user_id is None:
+        return False
+
+    # Verify that this conversation belongs to the logged-in user
+    conversation = get_user_conversation(conversation_id, user_id)
+
+    if conversation is None:
+        return False
+
+    # Retrieve saved messages
+    messages = get_messages(conversation_id)
+
+    # Convert database rows into chat history format
+    st.session_state.chat_history = [
+        {
+            "role": message[1],
+            "content": message[2]
+        }
+        for message in messages
+    ]
+
+    # Set the selected conversation as active
+    st.session_state.conversation_id = conversation_id
+
+    return True
+
+
 def show_chat(placeholder="Ask me something about pets..."):
     apply_chat_styles()
     initialize_chat()
-    display_chat_history()
-    handle_chat_input(placeholder)
+
+    if st.session_state.get("user_id") is not None:
+        st.session_state.setdefault("use_profile_context", True)
+
+        st.checkbox(
+            "Use my pet profiles and preferences as context",
+            key="use_profile_context",
+            help=(
+                "Allow the AI assistant to use your saved pets "
+                "and recommendation preferences when answering."
+            )
+        )
+
+    # Allocate this area before the inline composer. New messages and streaming
+    # replies append here, retaining the same order before and after a rerun.
+    messages = st.container(key="chat_messages")
+    with messages:
+        display_chat_history()
+
+    submitted_prompt = st.chat_input(placeholder, key="petcare_chat_input")
+    pending_prompt = st.session_state.pop(
+        "pending_chat_prompt", None
+    )
+
+    # Always create the composer, including when another page supplies a prompt.
+    with messages:
+        handle_chat_input(pending_prompt or submitted_prompt)

@@ -2,6 +2,7 @@ import unittest
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
+import asyncio
 
 from src.agents.groq_agent import execute_api_calls
 from src.database.schema import create_tables
@@ -43,14 +44,17 @@ class TestUnknownTool(unittest.TestCase):
         )
 
         # Attempt to execute a tool that does not exist
-        results = execute_api_calls(
-            parsed_calls=[
-                {
-                    "name": "nonexistent_test_tool",
-                    "arguments": {}
-                }
-            ],
-            conversation_id=conversation_id
+        results = asyncio.run(
+            execute_api_calls(
+                parsed_calls=[
+                    {
+                        "name": "nonexistent_test_tool",
+                        "arguments": {}
+                    }
+                ],
+                tool_registry={},
+                conversation_id=conversation_id
+            )
         )
 
         # Verify that the agent rejects the tool

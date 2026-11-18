@@ -1,0 +1,108 @@
+id,name,energy,grooming,shedding,apartment_friendly,good_with_children,good_with_dogs,good_with_cats,good_with_strangers,hypoallergenic
+abys,Abyssinian,5,2,2,3,4,4,4,3,0
+aege,Aegean,4,2,3,4,5,4,4,3,0
+abob,American Bobtail,3,3,3,4,5,5,5,5,0
+acur,American Curl,4,2,2,5,5,5,5,4,0
+amer,American Ringtail,4,2,3,4,5,4,4,3,0
+asho,American Shorthair,3,2,3,5,5,5,5,5,0
+awir,American Wirehair,3,1,3,5,5,5,5,5,0
+aphr,Aphrodite Giant,,,,,,,,,0
+amau,Arabian Mau,5,1,2,4,4,4,3,3,0
+asia,Asian Semi-longhair,,,,,,,,,0
+amis,Australian Mist,3,2,2,5,5,5,5,5,0
+bali,Balinese,5,3,2,4,5,5,5,4,1
+bamb,Bambino,4,3,1,5,5,5,5,4,0
+beng,Bengal,5,1,2,2,4,5,5,3,0
+birm,Birman,3,3,3,5,5,5,5,5,0
+bomb,Bombay,3,1,2,5,5,5,5,5,0
+braz,Brazilian Shorthair,,,,,,,,,0
+bslo,British Longhair,2,4,4,5,4,4,4,3,0
+bsho,British Shorthair,2,2,3,5,4,4,4,3,0
+brit,British Tipped,,,,,,,,,0
+bure,Burmese,4,1,2,4,5,5,5,5,0
+buri,Burmilla,3,2,3,5,5,5,5,4,0
+burm,Burmoir,,,,,,,,,0
+cspa,California Spangled,5,2,3,3,4,3,3,3,0
+cara,Caracat,,,,,,,,,0
+ctif,Chantilly-Tiffany,3,3,3,5,4,4,5,2,0
+char,Chartreux,3,3,3,5,5,4,4,3,0
+chau,Chausie,5,1,2,2,2,4,5,4,0
+chas,Chausie,5,1,2,2,2,4,5,4,0
+chee,Cheetoh,,,,,,,,,0
+csho,Colorpoint Shorthair,,,,,,,,,0
+crex,Cornish Rex,5,1,1,4,5,5,5,5,1
+cymr,Cymric,3,3,3,5,5,4,5,4,0
+cypr,Cyprus,4,2,3,4,4,4,4,3,0
+drex,Devon Rex,4,1,1,4,5,5,5,5,1
+doml,Domestic Longhair,3,4,5,5,4,4,4,3,0
+domm,Domestic Mediumhair,,,,,,,,,0
+doms,Domestic Shorthair,,,,,,,,,0
+dons,Donskoy,4,5,1,4,5,4,5,5,0
+lihu,Dragon Li,4,1,3,4,4,3,4,3,0
+dwel,Dwelf,,,,,,,,,0
+emau,Egyptian Mau,5,2,3,3,4,4,5,2,0
+elfc,Elf Cat,,,,,,,,,0
+ebur,European Burmese,4,1,2,4,5,5,5,5,0
+eshr,European Shorthair,,,,,,,,,0
+exlh,Exotic Longhair,,,,,,,,,0
+esho,Exotic Shorthair,2,2,3,5,5,5,5,4,0
+fold,Foldex,,,,,,,,,0
+gene,Genetta,5,1,2,3,4,4,4,4,0
+germ,German Rex,4,2,2,4,5,4,4,3,0
+hbro,Havana Brown,4,1,2,5,5,4,4,4,0
+high,Highlander,5,4,4,3,5,4,4,3,0
+hima,Himalayan,2,5,5,5,4,4,4,5,0
+jbob,Japanese Bobtail,5,2,3,4,5,5,5,4,0
+java,Javanese,5,2,2,4,4,4,5,4,0
+kana,Kanaani,5,1,3,3,4,4,4,3,0
+kell,Kellas Cat,,,,,,,,,0
+khao,Khao Manee,4,1,2,4,5,5,5,5,0
+kora,Korat,4,1,2,4,5,3,4,3,0
+kuri,Kurilian Bobtail,3,2,3,4,5,5,5,4,0
+lape,LaPerm,4,2,2,4,5,5,5,4,0
+lyko,Lykoi,5,4,3,4,4,4,5,4,0
+mcoo,Maine Coon,3,4,4,3,5,5,5,5,0
+mala,Malayan,,,,,,,,,0
+manx,Manx,4,1,3,4,5,4,4,4,0
+mins,Minskin,4,3,1,5,5,4,4,4,0
+minu,Minuet,2,4,4,5,5,4,4,4,0
+munc,Munchkin,4,2,3,5,5,5,5,4,0
+napo,Napoleon Longhair,,,,,,,,,0
+nebe,Nebelung,3,3,4,5,3,4,4,2,0
+norw,Norwegian Forest Cat,4,5,5,4,5,5,5,3,0
+ocic,Ocicat,4,1,2,4,5,5,5,5,0
+ojos,Ojos Azules,3,2,3,5,4,3,4,3,0
+ori1,Oriental Longhair,5,3,3,4,5,5,5,5,0
+orie,Oriental Shorthair,5,1,2,4,5,5,5,5,0
+pant,Pantherette,,,,,,,,,0
+pers,Persian,2,5,5,5,4,4,4,4,0
+pete,Peterbald,4,3,1,5,5,5,5,5,0
+pixi,Pixie-bob,,,,,,,,,0
+poly,Polydactyl,3,3,3,5,5,4,4,4,0
+raas,Raas,,,,,,,,,0
+raga,Ragamuffin,3,3,4,5,5,5,5,4,0
+ragd,Ragdoll,2,3,4,5,5,5,5,4,0
+rblu,Russian Blue,3,2,3,5,4,4,4,2,1
+safa,Safari,,,,,,,,,0
+sava,Savannah,5,1,2,3,4,4,4,3,0
+sfol,Scottish Fold,2,2,3,5,5,5,5,4,0
+srex,Selkirk Rex,3,4,4,5,5,5,4,4,0
+sere,Serengeti,5,1,2,3,4,4,4,3,0
+siam,Siamese,5,1,2,4,5,5,5,4,1
+sibe,Siberian,4,3,4,4,5,5,5,4,1
+sing,Singapura,5,1,2,5,5,5,5,5,0
+sinp,Singapura Tabby,,,,,,,,,0
+skoo,Skookum,4,3,2,5,4,4,4,3,0
+snow,Snowshoe,4,1,2,4,5,5,5,3,0
+soko,Sokoke,5,1,2,3,4,4,4,3,0
+soma,Somali,5,2,3,4,5,5,5,4,0
+sphy,Sphynx,4,4,1,5,5,5,5,5,1
+suph,Suphalak,,,,,,,,,0
+thai,Thai,4,1,2,4,5,5,5,4,0
+tonk,Tonkinese,4,1,2,4,5,5,5,4,0
+toyb,Toybob,,,,,,,,,0
+toyg,Toyger,4,2,3,4,5,5,5,4,0
+tang,Turkish Angora,5,2,2,4,4,5,5,5,0
+tvan,Turkish Van,5,2,2,3,5,5,4,4,0
+ukra,Ukrainian Levkoy,4,3,1,5,4,4,4,3,0
+ycho,York Chocolate,4,4,4,4,5,4,4,5,0

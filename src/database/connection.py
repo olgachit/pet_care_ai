@@ -1,5 +1,6 @@
 import sqlite3
 from pathlib import Path
+from contextlib import contextmanager
 
 # Locate project root
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -18,3 +19,15 @@ def get_connection():
     connection.execute("PRAGMA foreign_keys = ON")
 
     return connection
+
+
+@contextmanager
+def managed_connection():
+    """Provide a database connection and ensure it is closed."""
+    connection = get_connection()
+
+    try:
+        yield connection
+    finally:
+        connection.close()
+        
