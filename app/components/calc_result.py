@@ -19,6 +19,29 @@ def render_recommendation_card(form_data: dict):
         """, unsafe_allow_html=True)
         return
 
+    elif not age or not activity or not species:
+        missing = []
+        if not species:
+             missing.append("species")
+        if not age:
+            missing.append("age")
+        if not activity:
+            missing.append("activity level")
+
+        if len(missing) > 2:
+            missing[-1] = "and " + missing[-1]
+
+        st.markdown(f"""
+            <div class="empty-result">
+                <div class="empty-icon">♧</div>
+                <p>
+                    Select your pet's {" , ".join(missing)}
+                    to see the daily recommendation.
+                </p>
+            </div>
+        """, unsafe_allow_html=True)
+        return
+
     # Calculate caloric and portion requirements
     rer = 70 * (float(weight_kg) ** 0.75)
 
@@ -121,15 +144,26 @@ def render_recommendation_card(form_data: dict):
         f'<li>{item}</li>' for item in guidance
     )
 
+    # Add prompt for AI assistant guidance (commented out for now)
+    #prompt = (
+    #    f"My pet is a {species}, weighs {weight_kg} kg, "
+    #    f"is {age}, and has {activity} activity. "
+    #    f"The recommendation is {daily_kcal} kcal "
+    #    f"and {dry_food_grams} grams of food."
+    #    f"How should I split it across meals and what should I watch?"
+    #)
+
+    # encoded = urllib.parse.urlencode({"prompt": prompt})
+
     st.markdown(
         f"""
         <div class="recommendation-details">
             <ul class="guidance-list">
                 {guidance_html}
             </ul>
-            <div class="assistant-link">
+            <a href="ai_assistant" target="_self" class="assistant-link">
                 Ask the assistant about this plan <span>→</span>
-            </div>
+            </a>
             <div class="disclaimer">
                 A starting point, not a prescription — adjust by about 10%
                 every fortnight until the ribs are easy to feel but not see.
