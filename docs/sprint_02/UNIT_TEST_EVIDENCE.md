@@ -9,7 +9,17 @@
 - **Code coverage:** 72% across `src/` and `app/`
 - **Main areas successfully tested:** authentication, database services, breed providers and mappers, MCP session handling and server tools, Tavily resource requests, care-plan services, user context, Streamlit UI pages, and food-calculator calorie and portion calculations
 
-The suite completed without test failures. External Tavily and MCP dependencies were mocked, no real API or network calls were used in the unit tests.
+The suite completed without test failures. Tavily and several MCP adapter paths are unit-tested with mocks. `test_petcare_mcp_connection()` uses a real local MCP client-server session, but does not call an external live API.
+
+## Test Execution
+
+The complete test suite was executed from the project root with:
+
+```text
+python -m pytest -q --cov=src --cov=app --cov-report=term-missing
+```
+
+No project-specific `pytest.ini`, `pyproject.toml`, `setup.cfg`, or `.coveragerc` file is configured. The command uses the installed pytest coverage plugin and reports coverage for both the `src` and `app` directories.
 
 ## Unit Test Evidence Table
 
@@ -31,6 +41,7 @@ The suite completed without test failures. External Tavily and MCP dependencies 
 | Care-plan generation | General `cat` and `dog`; invalid species `rabbit`; `CAT ` normalization | Species is normalized, cat/dog equipment differs, and rabbit is rejected | Care-plan tests passed for general cat/dog plans, normalization, invalid species, unknown breed, and blank breed name | Pass |
 | Care-plan breed enrichment | Mock breed `Golden Retriever` with 60 exercise minutes; unknown cat breed | Known breed adds status and breed checklist details; unknown breed keeps general checklist | Both breed-enrichment paths passed as implemented in the executed tests | Pass |
 | MCP server metadata and delegation | Expected MCP metadata; dog search with `max_shedding=2`; Beagle lookup; vaccination resource search | Server metadata is correct and MCP functions delegate with the supplied arguments | MCP server tests passed for metadata and all three delegation functions | Pass |
+| MCP real local client-server connection | Start the local PetCare MCP server, discover its tools, and convert the discovered tools to Groq schemas | Local server session opens and all expected tools are available | `test_petcare_mcp_connection()` passed and established a real local MCP session without an external API call | Pass |
 | MCP client session discovery | Mock adapter returns `search_pets_mcp`, `get_breed_info_mcp`, and `search_pet_care_resources_mcp` | Session yields the adapter and a tool map containing all expected names | Discovery test passed and awaited `list_tools()` once | Pass |
 | MCP missing server file | Server path reported as not present | `FileNotFoundError` with the missing-server path | Missing-server test passed and raised `FileNotFoundError` | Pass |
 | MCP missing tools | Adapter returned only `search_pets_mcp` and `get_breed_info_mcp` | `RuntimeError` reports `search_pet_care_resources_mcp` missing | Missing-tool test passed and raised the expected `RuntimeError` | Pass |
@@ -49,5 +60,5 @@ The suite completed without test failures. External Tavily and MCP dependencies 
 
 - Coverage is partial rather than complete across the application.
 - User interface behavior that requires browser interaction or real external services was validated through Streamlit tests or mocked components where direct unit testing was practical.
-- External language-model, Tavily, and MCP behavior was mocked to keep the unit suite deterministic and avoid network credentials or live API calls.
+- Tavily and mocked MCP unit tests avoid live API calls and keep the suite deterministic. The local MCP connection test starts the repository's local MCP server and validates local client-server discovery.
 - The report does not include assistant-level or end-to-end AI evaluation results.
