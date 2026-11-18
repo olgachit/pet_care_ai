@@ -1,344 +1,267 @@
-# PetCare AI — Sprint 1 System Architecture
+# PetCare AI — System Architecture
+
+This document describes the current application architecture, including the Sprint 2 additions. It provides an overview of how the components work together. Detailed implementation explanations are linked in each section.
+
+## Table of Contents
+
+1. [System Overview](#1-system-overview)
+2. [High-Level Architecture](#2-high-level-architecture)
+3. [Application Components](#3-application-components)
+4. [AI Conversation and Tool Flow](#4-ai-conversation-and-tool-flow)
+5. [Breed Data Pipeline and Caching](#5-breed-data-pipeline-and-caching)
+6. [Accounts, Profiles, and Persistence](#6-accounts-profiles-and-persistence)
+7. [Design Decisions](#7-design-decisions)
+8. [Runtime Boundaries and Limitations](#8-runtime-boundaries-and-limitations)
+9. [Detailed Documentation](#9-detailed-documentation)
 
 ## 1. System Overview
 
-PetCare AI is an AI-powered pet information assistant developed as part of the Neural Network Project course. This document describes the system architecture implemented during Sprint 1. The application allows users to ask questions about dogs, cats, breed characteristics, pet care, and responsible pet ownership.
+PetCare AI helps users explore cat and dog breeds, search for suitable pets, ask pet-care questions, and estimate food requirements. Users can create an account, save multiple pet profiles and lifestyle preferences, and return to saved conversations.
 
-The system integrates a Streamlit user interface, a Qwen-based AI agent, LangChain tools, application services, external pet information APIs, and a SQLite database.
+The application has two main paths:
 
-The main architectural components are:
+- **AI chat:** A Qwen model hosted by Groq interprets questions. It can answer directly, use PetCare tools through MCP, or generate an adoption checklist through a local tool.
+- **Application pages:** Streamlit pages call Python services directly for breed browsing, compatibility searches, and food calculations. These operations do not need an AI model request.
 
-- **Streamlit UI:** Provides the interface through which users submit questions and receive responses.
-- **AI Agent:** Interprets user requests, decides whether a tool is required, and generates responses. The current Streamlit application uses Qwen through Groq.
-- **LangChain Tools:** Expose pet-related functions for breed searching, breed information retrieval, and care-plan generation.
-- **Service Layer:** Coordinates business logic, breed filtering, and care-plan generation.
-- **Provider and API Layer:** Retrieves information from the Dog API and The Cat API.
-- **Mapper and Model Layer:** Converts external API responses into standardized `Breed` objects.
-- **Database Service:** Manages conversation records, messages, and tool execution logs.
-- **SQLite Database:** Stores conversation history and recorded tool executions.
+Breed information comes from the Cat and Dog APIs. A local CSV supplements Cat traits. Approved-source resource searches use Tavily. SQLite stores accounts, profiles, conversations, messages, authentication sessions, and tool execution records.
 
-The architecture supports two main workflows: pet information retrieval and conversation/execution-history management.
+The local Qwen implementation remains a separate development and evaluation path. The Streamlit chat uses the Groq agent.
 
-The local Qwen model is also implemented and used in Google Colab for evaluation. However, the current Streamlit interface integrates the Groq-based agent.
-
-## 2. High-Level System Architecture
-
-The following diagram illustrates the PetCare AI workflow implemented during Sprint 1, starting with the user submitting a request and ending with the user receiving the assistant's response.
-
-The AI agent can either answer directly or invoke an appropriate LangChain tool. When a tool is invoked, the application retrieves the necessary data through its service and provider layers before returning the result to the agent.
-
-Conversation messages and Groq tool execution records are handled separately through the database service.
+## 2. High-Level Architecture
 
 ```mermaid
 flowchart TD
-    USER1["User submits a pet-care question"]
-    UI["Streamlit User Interface"]
-    AGENT["Groq Qwen AI Agent"]
-    DECISION{"Tool required?"}
+    User["User"] --> UI["Streamlit application"]
 
-    TOOLS["LangChain PetCare Tools"]
-    SERVICE["Service Layer"]
-    DATA["Breed Data Pipeline: Providers, API Clients, Cat/Dog APIs, Mappers"]
-    RESULT["Tool result returned to agent"]
-
-    RESPONSE["Agent generates response"]
-    DISPLAY["Streamlit displays response"]
-    USER2["User receives the answer"]
-
-    DB["Database Service"]
-    SQLITE[("SQLite: Conversations, Messages, Tool Executions")]
-
-    USER1 --> UI
-    UI --> AGENT
-    AGENT --> DECISION
-
-    DECISION -->|No| RESPONSE
-    DECISION -->|Yes| TOOLS
-
-    TOOLS --> SERVICE
-    SERVICE -->|Retrieve data when needed| DATA
-    DATA --> RESULT
-    SERVICE -->|Result without external retrieval| RESULT
-    RESULT --> RESPONSE
-
-    RESPONSE --> DISPLAY
-    DISPLAY --> USER2
-
-    UI -.->|Conversation and messages| DB
-    AGENT -.->|Tool execution logging| DB
-    DB --> SQLITE
-```
-
-## 3. Pet Information Flow
-
-The pet information workflow begins when a user submits a question through the Streamlit interface.
-
-The Groq Qwen agent interprets the request and determines whether an external tool is necessary. If a tool is required, the agent invokes the appropriate LangChain tool, which communicates with the service layer.
-
-The service layer handles breed retrieval, filtering, or care-plan generation. When breed information is required, the relevant Provider retrieves data through the Cat or Dog API client. The Mapper converts the returned API data into standardized `Breed` objects.
-
-The processed information is returned through the service and tool layers to the agent, which generates a response for the user.
-
-For requests that do not require external information, the agent may generate a response without invoking a tool.
-
-### 3.1 Pet Information Sequence Diagram
-
-```mermaid
-sequenceDiagram
-    autonumber
-
-    actor User
-    participant UI as Streamlit UI
-    participant Agent as Groq Qwen Agent
-    participant Tool as LangChain Tool
-    participant Service as Service Layer
-    participant Provider as Breed Provider
-    participant Client as API Client
-    participant API as Cat / Dog API
-    participant Mapper as Breed Mapper
-
-    User->>UI: Submit pet-related question
-    UI->>Agent: Forward user request
-
-    alt Tool required
-        Agent->>Tool: Invoke selected tool
-        Tool->>Service: Execute requested operation
-
-        opt Breed information required
-            Service->>Provider: Request breed data
-            Provider->>Client: Fetch breed records
-            Client->>API: Send API request
-            API-->>Client: Return raw JSON
-            Client-->>Provider: Return API response
-            Provider->>Mapper: Normalize raw records
-            Mapper-->>Provider: Standardized Breed objects
-            Provider-->>Service: Return breed information
-        end
-
-        Note over Service: Apply filters or generate care plan
-
-        Service-->>Tool: Return processed result
-        Tool-->>Agent: Return structured tool response
-
-    else No tool required
-        Note over Agent: Generate response directly
+    subgraph App["Application Python process"]
+        UI --> Chat["Chat component"]
+        UI --> Pages["Breed search and calculator pages"]
+        Chat --> Agent["Groq agent and request context"]
+        Agent <--> Groq["Groq-hosted Qwen"]
+        Agent --> Client["MCPAdapter client"]
+        Agent --> Local["Local care-plan tool"]
+        Pages --> AppServices["Application services"]
+        Local --> AppServices
+        AppServices --> AppCache["Application breed cache"]
+        Preload["Background preloader"] --> AppCache
+        Chat --> Context["Saved profile context service"]
+        UI --> Auth["Authentication services"]
+        UI --> DBServices["Database services"]
+        Context --> DBServices
+        Auth --> DBServices
+        Agent --> DBServices
     end
 
-    Agent-->>UI: Return final response
-    UI-->>User: Display assistant's answer
-```
-
-### 3.2 Available LangChain Tools
-
-The AI agent can invoke three PetCare tools depending on the user's request:
-
-| Tool | Responsibility |
-|---|---|
-| `search_pets_tool` | Searches for cat or dog breeds using filters such as size, shedding, energy level, and apartment suitability. |
-| `get_breed_info_tool` | Retrieves detailed information about a specific breed. |
-| `create_care_plan_tool` | Generates a basic care and adoption preparation checklist for a selected breed. |
-
-These tools provide a controlled interface between the AI agent and the application's service layer. The agent does not need to interact directly with external API clients, Providers, or Mappers.
-
-## 4. Conversation and Execution-History Flow
-
-PetCare AI uses SQLite to persist conversation information and tool execution records. This workflow operates alongside the pet information retrieval process.
-
-The Streamlit application creates a conversation when a session begins and reuses its conversation ID to associate subsequent messages and tool executions with that conversation.
-
-The database service manages interactions with SQLite, allowing application components to store and retrieve information without directly executing SQL queries.
-
-### 4.1 Conversation and Database Sequence Diagram
-
-```mermaid
-sequenceDiagram
-    autonumber
-
-    actor User
-    participant UI as Streamlit UI
-    participant Agent as Groq Qwen Agent
-    participant Tool as LangChain Tool
-    participant DB as Database Service
-    participant SQLite as SQLite Database
-
-    User->>UI: Submit a question
-
-    UI->>DB: Create or reuse conversation
-    DB->>SQLite: Store or retrieve conversation
-    SQLite-->>DB: Conversation information
-    DB-->>UI: Conversation ID
-
-    UI->>DB: Save user message
-    DB->>SQLite: Insert message record
-
-    UI->>Agent: Process question
-
-    opt Tool invoked
-        Agent->>Tool: Execute selected tool
-        Tool-->>Agent: Return tool result
-        Agent->>DB: Record tool execution
-        DB->>SQLite: Insert tool execution record
+    subgraph MCP["Local MCP subprocess"]
+        Server["PetCare MCP server"] --> Tools["Breed and resource tool wrappers"]
+        Tools --> Services["Breed and resource services"]
+        Services --> MCPCache["Separate breed cache"]
+        Services --> Tavily["Tavily provider"]
     end
 
-    Agent-->>UI: Return final answer
-
-    UI->>DB: Save assistant response
-    DB->>SQLite: Insert message record
-
-    UI-->>User: Display assistant response
+    Client <-->|stdio| Server
+    AppCache --> Pipeline["Providers, API clients and mappers"]
+    MCPCache --> Pipeline
+    Pipeline --> APIs["Cat API and Dog API"]
+    Pipeline --> CSV["Local Cat trait CSV"]
+    Tavily --> Web["Approved pet-care sources via Tavily"]
+    DBServices --> SQLite[("SQLite")]
 ```
 
-### 4.2 Database Responsibilities
+The pipeline box represents shared implementation code used in each process. It does not represent a shared running service or shared memory. The MCP subprocess builds its own providers and cache.
 
-The SQLite database supports three main types of records:
+## 3. Application Components
 
-| Record | Responsibility |
-|---|---|
-| Conversations | Identifies and organizes individual user-assistant conversations. |
-| Messages | Stores user questions and assistant responses associated with conversations. |
-| Tool executions | Records tool invocation details, including the tool name, arguments, and execution information. |
-
-The database service also provides functionality for retrieving stored records, including tool execution history for a particular conversation.
-
-### 4.3 Implementation Considerations
-
-The Groq-based agent supports SQLite tool execution logging during the application workflow.
-
-The Local Qwen implementation also supports optional SQLite tool execution logging when a valid `conversation_id` is provided. Unlike the Groq agent, Local Qwen is not currently integrated into the Streamlit user interface.
-
-Tool execution logging and conversation-message storage are distinct operations. Requests that do not invoke tools can still have conversation and message records without corresponding tool execution records.
-
-The database is used for conversation persistence and execution history, while breed information is retrieved through the external API provider and service layers.
-
-## 5. System Components and Responsibilities
-
-PetCare AI follows a layered architecture that separates user interaction, AI processing, business logic, external data retrieval, and database persistence.
-
-Each component has a defined responsibility, allowing individual parts of the application to be developed, tested, and maintained independently.
-
-### 5.1 Component Overview
-
-| Component | Responsibility |
-|---|---|
-| Streamlit UI | Provides the user interface for submitting questions, displaying responses, and managing conversations. |
-| Groq Qwen Agent | Interprets user requests, selects appropriate LangChain tools when necessary, and generates responses. |
-| Local Qwen Agent | Provides a locally executed AI agent implementation used for development and evaluation. |
-| LangChain Tools | Connect AI agents to application services through structured tool interfaces. |
-| BreedService | Coordinates breed information retrieval, searching, and filtering. |
-| Care Plan Service | Generates basic care and adoption preparation checklists using available breed information. |
-| Breed Providers | Retrieve breed data through the appropriate external API clients and coordinate data normalization. |
-| API Clients | Handle communication with The Cat API and The Dog API. |
-| Breed Mappers | Convert API-specific JSON responses into standardized `Breed` objects. |
-| Breed Model | Provides a consistent representation of cat and dog breed information. |
-| Database Service | Manages conversation creation, message persistence, and tool execution records. |
-| SQLite Database | Stores conversations, messages, and recorded tool executions. |
-
-### 5.2 Separation of Responsibilities
-
-The Streamlit interface handles user interaction without directly implementing breed retrieval or data normalization.
-
-The AI agent interprets natural-language requests and uses LangChain tools to access application functionality. These tools act as an interface between the agent and the service layer.
-
-The service layer contains the application's business logic. It uses Providers to obtain breed information and applies the necessary processing before returning results.
-
-Providers and Mappers isolate differences between external API formats. Both cat and dog information are represented using the same standardized `Breed` model, allowing the rest of the application to work with a consistent data structure.
-
-Database operations are handled separately through the database service. This separation allows conversation history and tool execution records to be managed independently of external breed information retrieval.
-
-### 5.3 External Integrations
-
-PetCare AI uses the following external integrations:
-
-| Integration | Purpose |
-|---|---|
-| The Cat API | Retrieves information about cat breeds. |
-| The Dog API | Retrieves information about dog breeds. |
-| Groq API | Provides remote inference for the Groq-hosted Qwen agent. |
-
-External breed data is normalized before being returned to the application services and AI agent.
-
-The SQLite database is used for conversation persistence and execution history rather than as the primary source of breed information.
-
-### 5.4 Architectural Design
-
-The application uses several software design principles to maintain separation between components:
-
-- **Adapter Pattern:** Cat and Dog Providers implement a common interface despite differences between the external APIs.
-- **Facade Pattern:** `BreedService` provides a centralized interface for breed retrieval and filtering.
-- **Mapper:** Converts external API data into standardized application models.
-- **Composition:** The `Breed` model contains related objects representing lifespan, weight, traits, and images.
-- **Separation of Concerns:** User interaction, AI processing, service operations, external data retrieval, and database persistence are handled by different components.
-
-The detailed implementation of these patterns is documented separately in the project's data-pipeline and design-pattern documentation.
-
-## 6. Implementation Status and Known Limitations
-
-This section summarizes the implementation status of the main components at the end of Sprint 1 and identifies limitations of the current architecture.
-
-### 6.1 Implementation Status
-
-| Component or Feature | Status | Description |
+| Component | Main files or directory | Responsibility |
 |---|---|---|
-| Streamlit user interface | Implemented | Provides the AI Assistant interface for submitting questions and displaying responses. |
-| Groq Qwen agent | Implemented | Processes user requests and supports tool invocation through Groq. |
-| Local Qwen agent | Implemented | Runs locally for development and evaluation, not integrated into the current Streamlit interface. |
-| LangChain pet-care tools | Implemented | Three tools support breed searching, breed information retrieval, and care-plan generation. |
-| Cat and Dog API integration | Implemented | Retrieves external breed information through dedicated API clients. |
-| Providers and Mappers | Implemented | Retrieve and normalize external API data into standardized Breed objects. |
-| BreedService | Implemented | Provides centralized breed retrieval, searching, and filtering. |
-| Care Plan Service | Implemented | Generates basic care and adoption preparation checklists. |
-| SQLite database | Implemented | Stores conversations, messages, and tool execution records. |
-| Streamlit conversation persistence | Implemented | Creates conversation records and saves user and assistant messages. |
-| Groq tool execution logging | Implemented | Records tool execution details when a conversation ID is available. |
-| Local Qwen tool execution logging | Implemented | Supports optional SQLite tool execution logging when a valid conversation ID is provided. |
-| Additional Streamlit features | Planned | Explore Breeds, Find Your Pet, and Care Checklists are represented as future application features. |
+| Application entry point | `app/Home.py` | Navigation, shared interface, account controls, and startup preloading. |
+| Chat interface | `app/components/chat_component.py` | Displays messages, loads conversations, collects optional profile context, and calls the agent. |
+| Feature pages | `app/pages/` | AI Assistant, Explore Breeds, Find Your Pet, and Food Calculator. |
+| Groq agent | `src/agents/groq_agent.py` | Tool selection, bounded execution loop, answer generation, execution records, and performance metrics. |
+| Agent configuration and context | `src/agents/groq_setup.py`, `request_context.py`, `debug_logging.py` | Model settings, compact model inputs, and configurable redacted debug output. |
+| MCP client and server | `src/mcp_client/`, `src/mcp_server/` | Tool discovery and invocation across a local stdio connection. |
+| Tool interfaces | `src/tools/` | Structured interfaces to breed, care-plan, and resource functionality. |
+| Business services | `src/services/` | Breed filtering, adoption checklists, resource-search policy, and user context. |
+| Data pipeline | `src/providers/`, `src/apis/`, `src/mappers/`, `src/models/` | Retrieve external data and convert it into consistent domain objects. |
+| Authentication | `src/auth/` | Registration, password verification, and persistent login sessions. |
+| Persistence | `src/database/` | SQLite connections, schema, users, pets, preferences, conversations, and tool logs. |
 
-### 6.2 Known Architectural Limitations
+The food calculator performs its calculations in `app/components/calc_result.py`. It uses weight, species, age, and activity factors to estimate calories and portions. Breed selection can obtain weight information through `BreedService`; the calculation itself does not call Groq or MCP.
 
-**External API dependency**
+## 4. AI Conversation and Tool Flow
 
-Breed information is retrieved through external Cat and Dog API integrations. Availability, response times, and data completeness therefore depend partly on these external services.
+The chat component saves the user's message and passes the question, recent history, and optional saved profile context to the agent. The agent opens an MCP session and discovers tools before requesting a model response. This discovery currently happens even when the model eventually answers without a tool.
 
-**Incomplete source data**
+### Available agent tools
 
-External APIs may provide incomplete or inconsistent breed attributes. The Mapper layer standardizes available data, but missing information cannot always be recovered.
+| Agent-facing tool | Execution route | Purpose |
+|---|---|---|
+| `search_pets_mcp` | MCP → `search_pets_tool` → `BreedService` | Search breeds by species and available traits. |
+| `get_breed_info_mcp` | MCP → `get_breed_info_tool` → `BreedService` | Retrieve a named breed. |
+| `search_pet_care_resources_mcp` | MCP → resource tool → resource service → Tavily provider | Find information from approved pet-care sources. |
+| `create_care_plan_tool` | Local tool → care-plan service | Generate a basic adoption preparation checklist. |
 
-**Separate AI execution environments**
+MCP provides a discoverable interface around existing functionality. It does not replace the breed services or data pipeline. Tavily is an external search provider behind a PetCare MCP tool, rather than an independently integrated external MCP server.
 
-The Streamlit application currently uses the Groq-hosted Qwen agent. Local Qwen operates separately and requires an appropriate local or notebook execution environment.
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant UI as Streamlit chat
+    participant DB as Database services
+    participant Agent as Groq agent
+    participant MCP as MCP client and server
+    participant Model as Groq Qwen
+    participant Service as Tool and service layers
 
-**Tool invocation consistency**
+    User->>UI: Send question
+    UI->>UI: Display user message
+    UI->>DB: Create or reuse conversation and save message
+    opt Profile context enabled for signed-in user
+        UI->>DB: Read saved pets and preferences
+        DB-->>UI: Profile context
+    end
+    UI->>Agent: Question, history and optional profile context
+    Agent->>MCP: Open session and discover tools
+    MCP-->>Agent: Tool definitions
+    Agent->>Model: Bounded context and tool schemas
+    alt Model requests a tool
+        Model-->>Agent: Tool name and arguments
+        alt MCP tool
+            Agent->>MCP: Invoke discovered tool
+            MCP->>Service: Execute existing functionality
+            Service-->>MCP: Structured result
+            MCP-->>Agent: Tool result
+        else Local care-plan tool
+            Agent->>Service: Execute local checklist tool
+            Service-->>Agent: Structured result
+        end
+        Agent->>DB: Record tool execution when conversation ID exists
+        Agent->>Model: Compact result for final answer
+        Model-->>Agent: Generated answer
+    else Direct answer
+        Model-->>Agent: Generated answer
+    end
+    Agent-->>UI: Answer and execution trace
+    Note over Agent,MCP: MCP session closes when the agent call ends
+    UI->>DB: Save assistant message
+    UI-->>User: Display answer
+```
 
-The AI agent can generate responses without invoking tools. This is appropriate for general questions, but data-dependent requests may require additional validation to ensure the relevant tools are selected.
+### Performance and response controls
 
-**Database scope**
+The agent uses a custom Groq tool-calling loop with default limits of three model rounds and three tool calls. It detects repeated tool requests and reserves the last round for answering. Tool results return to the model, which can answer or request another permitted tool call before the final round.
 
-SQLite supports conversation persistence and tool execution history. It is not currently the primary source for breed information, which is retrieved through the external API and service layers.
+Model input is bounded: recent history uses at most six messages within a 3,000-character budget, saved context has a 1,500-character budget, and questions have a 6,000-character limit. A separate 24,000-byte request guard limits the serialized model request. These are size controls, not exact token counts.
 
-**Performance considerations**
+Only a compact copy of tool results is sent back to the model. The fuller results remain available in the execution trace and database logs. Final synthesis after tool use can stream to the UI; direct answers are returned after their model request completes.
 
-External API requests, model inference, and tool execution can affect response times. The local model may also experience slower inference when optimized GPU operations are unavailable.
+Execution traces include model and tool times, request size, token usage, and time to first displayed text. `DEBUG_AGENT_LOGS` controls additional redacted terminal output. Model and reasoning settings come from `GROQ_MODEL_ID` and `GROQ_REASONING_EFFORT`. The Groq SDK has automatic retries disabled; the agent separately implements one retry for HTTP 429 responses.
 
-### 6.3 Future Improvements
+For discovery, tool schemas, asynchronous execution, and error handling, see [MCP Integration](MCP_INTEGRATION.md).
 
-Future development could improve the system by:
+## 5. Breed Data Pipeline and Caching
 
-1. Strengthening tool-selection consistency for requests requiring verified breed information.
-2. Expanding automated verification of SQLite conversation and tool execution retrieval across both AI agent implementations.
-3. Introducing local storage or caching for breed information to reduce repeated external API requests.
-4. Expanding and integrating the additional Streamlit application features.
-5. Improving error handling, response reliability, and performance monitoring.
+Both direct application pages and breed tools reuse `BreedService`. It obtains data through a common provider interface, applies filters, and returns breed objects or structured search reports.
 
-These improvements can be introduced without fundamentally changing the existing separation between the user interface, AI agents, tools, services, providers, and database components.
+```mermaid
+flowchart LR
+    Caller["Page or breed tool"] --> Service["BreedService"]
+    Service --> Cache{"CachedBreedProvider"}
+    Cache -->|Valid cached collection| Result["Copied Breed objects"]
+    Cache -->|Missing or expired| Provider["Cat or Dog provider"]
+    Provider --> API["API client fetches JSON"]
+    API --> Mapper["Species mapper"]
+    CSV["resources/cat_traits.csv"] -->|Cat trait enrichment| Mapper
+    Mapper --> Breed["Normalized Breed objects"]
+    Breed --> Store["Store collection with expiry"]
+    Store --> Result
+    Result --> Filter["Service filters or finds named breed"]
+    Filter --> Caller
+```
 
-## 7. Related Documentation
+### Sources and normalized data
 
-The following project documents provide further technical details:
+Dog data is retrieved across API pages. Cat data is retrieved through its API client and enriched by matching breed IDs against `resources/cat_traits.csv`. The CSV supplies Cat trait values where available; it is separate from the API response. Cat `exercise_minutes` remains unset in the mapper.
 
-| Document | Purpose |
+Both mappers produce the same `Breed` model, composed of lifespan, weight, traits, and optional image objects. Missing or incompatible source values can affect which filters are reliable. The current implementation must not be described as if every Cat trait comes from the API or every trait is available for every breed.
+
+See [Data Pipeline and Design Patterns](DATA_PIPELINE_AND_DESIGN_PATTERNS.md) for field mapping, source limitations, service filters, class relationships, and tool contracts.
+
+### Cache behavior and process boundaries
+
+`CachedBreedProvider` wraps each real provider. It stores a normalized collection with a default one-hour lifetime. A lock protects loading, and callers receive deep copies so their changes cannot alter the cached collection. Failed refreshes propagate an error rather than serving expired data. Named-breed lookups reuse the collection.
+
+At application startup, a background preloader imports agent modules and warms the application process's Cat and Dog caches concurrently. It does not block the page until both downloads finish.
+
+The MCP server runs in a separate subprocess and therefore has a separate cache. The current client opens a session for each agent invocation. A warm Streamlit cache does not guarantee a warm MCP cache or reuse across chat messages. Within a running process, service instances reuse the default provider proxies.
+
+See [Caching and Background Preloading](CACHING_DOCUMENTATION.md) for the Proxy pattern, cache-aside flow, locking, expiry, and lifecycle diagrams.
+
+### Resource-search pipeline
+
+Resource searches follow a different route: the resource service selects approved sources according to species, topic, and jurisdiction, then the Tavily provider retrieves and normalizes results. Approved domains include Ruokavirasto, AVMA, PDSA, International Cat Care, and the Merck Veterinary Manual. This route does not use the breed cache.
+
+## 6. Accounts, Profiles, and Persistence
+
+Registration and login use authentication services rather than model tools. Passwords are hashed with bcrypt. Persistent sessions use a browser cookie and a hashed session token stored in SQLite. The authentication service validates expiry and supports revocation on logout.
+
+A user can save multiple pets and one recommendation profile containing lifestyle preferences. When profile context is enabled in chat, `user_context_service.py` reads those records and formats them for the agent. Saved data becomes explicit model input for that request; it is not model training or unlimited conversation memory.
+
+| SQLite table | Responsibility |
 |---|---|
-| [Data Pipeline](docs/DATA_PIPELINE_AND_DESIGN_PATTERNS.md) | Describes API integration, Providers, Mappers, standardized Breed models, and architectural design patterns. |
-| [Sprint 1 model evaluation report](docs/MODEL_EVALUATION.md) | Documents the AI assistant evaluation scenarios, results, limitations, and recommendations from Sprint 1. |
-| [Model Evaluation Notebook](notebooks/PetCare_AI_Model_Evaluation.ipynb) | Contains the evaluation code, model responses, tool traces, and recorded results. |
+| `users` | Account identity and password hashes. |
+| `auth_sessions` | Hashed session tokens and expiry times. |
+| `pets` | Saved pet profiles associated with a user. |
+| `recommendation_profiles` | A user's pet preferences and lifestyle information. |
+| `conversations` | Conversation identity, ownership, and timestamps. |
+| `messages` | User and assistant messages belonging to a conversation. |
+| `tool_execution_logs` | Tool arguments, results, status, errors, and execution time. |
 
-This architecture document describes the PetCare AI system and its user-facing workflows as implemented during Sprint 1. The supporting documentation provides further implementation and evaluation details.
+Conversation and message persistence are separate from tool logging. A direct model answer can have saved messages without a tool execution record. Full saved conversation history is also separate from the smaller context sent to Groq.
+
+SQLite is not the breed cache. Breed collections are stored in process memory, while account and conversation records persist in the database.
+
+See [Authentication Documentation](AUTHENTICATION_DOCUMENTATION.md) for session and password flows, and [Database Documentation](DATABASE_DOCUMENTATION.md) for the schema, relationships, service functions, and migration process.
+
+## 7. Design Decisions
+
+| Decision | Reason and effect | Detailed reference |
+|---|---|---|
+| Layered UI, tools, services, and data access | Pages and agents reuse business logic without implementing API mapping themselves. | [Data pipeline](DATA_PIPELINE_AND_DESIGN_PATTERNS.md) |
+| Provider adapters and a common `Breed` model | Cat and Dog source formats become consistent application objects. | [Provider and mapper design](DATA_PIPELINE_AND_DESIGN_PATTERNS.md#3-design-patterns-and-oop-principles) |
+| `BreedService` as a facade | Provides one interface for collections, named lookup, and breed filtering. | [Breed service](DATA_PIPELINE_AND_DESIGN_PATTERNS.md#25-breed-service-and-reports) |
+| Caching Proxy around providers | Reduces repeat downloads without changing the provider interface. | [Caching ADR](CACHING_DOCUMENTATION.md#1-architecture-decision-record-adr) |
+| Background preloading alongside lazy loading | Prepares application data early while allowing cache misses to load normally. | [Preloading](CACHING_DOCUMENTATION.md#7-background-preloading-strategy) |
+| MCP wrappers around existing tools | Makes selected capabilities discoverable while retaining existing service logic. | [MCP Integration](MCP_INTEGRATION.md) |
+| Local care-plan tool alongside MCP tools | Retains the existing checklist execution route in the agent registry. | [Local tool](MCP_INTEGRATION.md#5-local-tool-care-plan-generation) |
+| Bounded model context and compact results | Reduces request size and model processing while keeping fuller persistence records. | `src/agents/request_context.py` |
+| SQLite behind dedicated services | Centralizes persistent account, profile, and conversation operations. | [Database architecture](DATABASE_DOCUMENTATION.md#2-database-architecture) |
+
+## 8. Runtime Boundaries and Limitations
+
+- **External dependencies:** Chat inference needs Groq. Uncached breed retrieval needs the relevant API. Resource searches need Tavily. Their availability and response times affect the application.
+- **MCP startup:** Tool discovery occurs before the first model request, including direct-answer requests. A server startup failure can therefore prevent a chat answer before any tool is selected.
+- **Separate caches:** Application preloading does not warm subprocess memory. MCP startup and cache lifetime remain relevant to chat latency.
+- **Cat enrichment quality:** The CSV can contain missing values or numeric types that require normalization. The detailed pipeline document records the current filter limitations. CSV changes require reloading the mapper, rather than only waiting for cache expiry.
+- **Database setup:** An existing local database must have the current schema, including `auth_sessions`. Initialization and conversation migration are provided by `python3 -m src.database.schema`.
+- **Server logging setup:** The current MCP server creates a file handler for `src/mcp_logs/mcp_server.log` and assumes its parent directory exists. Standard output is reserved for stdio protocol messages; diagnostics use standard error and the log file.
+- **Evaluation environment:** Local Qwen is separate from the Streamlit production path. Its results and hardware requirements should be assessed separately from Groq.
+
+These describe the current implementation rather than guarantees that every workflow has passed end-to-end evaluation.
+
+## 9. Detailed Documentation
+
+| Document | Read for |
+|---|---|
+| [Data Pipeline and Design Patterns](DATA_PIPELINE_AND_DESIGN_PATTERNS.md) | API retrieval, Cat CSV enrichment, providers, mappers, domain objects, filters, and OOP relationships. |
+| [Caching and Background Preloading](CACHING_DOCUMENTATION.md) | Caching decision, Proxy pattern, cache-aside retrieval, concurrency, and process boundaries. |
+| [MCP Integration](MCP_INTEGRATION.md) | MCP server, client, available tools, Groq integration, and integration tests. |
+| [Authentication Documentation](AUTHENTICATION_DOCUMENTATION.md) | Registration, bcrypt verification, session cookies, expiry, and logout. |
+| [Database Documentation](DATABASE_DOCUMENTATION.md) | Tables, relationships, database services, initialization, and migrations. |
+| [Database Testing](DATABASE_TESTING.md) | Database verification approach. |
+| [API Documentation](API_DOCUMENTATION.md) | External breed API integration details. |
+| [Setup](SETUP.md) | Application installation and startup instructions. |
+| [Sprint 1 Model Evaluation](sprint_01/MODEL_EVALUATION.md) | Historical evaluation of the earlier implementation. |
+
+The linked documents provide subsystem detail. This overview describes how those subsystems connect in the current application.
