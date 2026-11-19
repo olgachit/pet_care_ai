@@ -7,9 +7,9 @@
 |---|---|
 | Project | PetCare AI |
 | Course | Neural Networks — Metropolia University of Applied Sciences |
-| Sprint | Sprint 2 |
 | Sprint Period | 5–18 November 2026 |
 | Sprint Review Date | 18 November 2026 |
+| Updated Evaluation Date | 19 November 2026 |
 | Scrum Master | Twe He Gam Aung |
 | Product Owner | Sandip Ranjit |
 | Developers | Twe He Gam Aung, Sandip Ranjit, Dinal Maha Vidanelage, Olga Chitembo |
@@ -18,49 +18,42 @@
 
 ### Sprint Goal
 
-Extend the existing PetCare AI prototype with MCP integration, additional user and pet management features, improved data retrieval performance, and stronger testing while preserving the core functionality developed during Sprint 1.
+Extend the PetCare AI prototype with MCP integration, new user and pet management features, improved data retrieval, and automated testing while preserving Sprint 1 functionality.
 
-### Sprint Goal Outcome
+### Sprint Outcome
 
-The team completed the selected core Sprint 2 implementation work and expanded the application into a more integrated AI-powered pet-care assistant.
+The team completed the selected core Sprint 2 implementation work.
 
 The increment includes:
 
-- An MCP server and client integrated with the Groq AI agent.
+- An MCP server and client integrated with the AI assistant.
 - User authentication and persistent pet profiles.
 - Compatibility search and nutrition functionality.
-- An updated Streamlit interface.
-- Breed-data caching and background preloading.
+- Streamlit interface enhancements.
+- Caching and background breed-data preloading.
 - Persistent conversations and tool execution history.
 - Automated testing and end-to-end assistant evaluation.
-- Updated architecture and Scrum documentation.
+- Updated project and Scrum documentation.
 
-**Backlog outcome:** 15 of 16 numbered cards completed. One optional feature, image classification, was deferred to Sprint 3 due to reduced development capacity.
-
-The scope adjustment did not affect the core Sprint Goal.
+**Backlog outcome:** 15 completed cards and one optional feature deferred to Sprint 3.
 
 ## 3. Sprint 1 Baseline and Sprint 2 Increment
 
-Sprint 2 continued development of the same PetCare AI application rather than creating a separate MCP demonstration.
-
 | Area | Sprint 1 Foundation | Sprint 2 Increment |
 |---|---|---|
-| AI Assistant | Qwen assistant with LangChain tools | MCP-enabled Groq agent |
-| Breed Information | Dog API and The Cat API | Expanded search and optimized data retrieval |
-| Pet Features | Breed recommendations and basic care guidance | Compatibility search, nutrition calculator, and pet profiles |
-| User Management | Basic conversation context | Authentication and persistent user profiles |
-| Database | Initial application persistence | Expanded SQLite database with seven tables |
+| AI Assistant | Qwen with LangChain tools | MCP-enabled assistant workflow |
+| External Data | Dog API and The Cat API | Existing APIs with optimized retrieval |
+| Pet Features | Breed search and care guidance | Compatibility search, nutrition, and profiles |
+| Database | Initial application persistence | Expanded SQLite database |
 | Interface | Initial Streamlit application | Updated interface with additional functionality |
-| Testing | Initial functional and model evaluation | Automated tests and end-to-end assistant evaluation |
-| Architecture | Existing tools and services | Integrated MCP client/server workflow |
+| Testing | Initial functional and model evaluation | Automated tests and end-to-end evaluation |
+| Architecture | Existing tools and services | Integrated MCP client/server architecture |
 
-The Sprint 2 implementation preserves the original product direction while expanding its capabilities.
+The Sprint 2 implementation extends the same application rather than creating a separate product.
 
 ## 4. Sprint Backlog Results
 
-The completed work is recorded using the original Trello card numbers and updated titles.
-
-| Card | Trello Card Title | Sprint 2 Outcome |
+| Card | Trello Card Title | Outcome |
 |---|---|---|
 | #1 | User Profile / Authentication | Completed |
 | #2 | Create pet profile | Completed |
@@ -79,122 +72,89 @@ The completed work is recorded using the original Trello card numbers and update
 | #15 | Conduct Sprint Review and Retrospective | Completed |
 | #16 | Update Sprint 2 Documentation | Completed |
 
-### Sprint Completion Summary
-
-| Status | Cards |
-|---|---:|
-| Completed | 15 |
-| Deferred | 1 |
-| Total | 16 |
-
-Image classification was excluded from the delivered Sprint 2 increment and moved to the Sprint 3 backlog for reconsideration.
+**Summary:** 15 completed and one optional feature deferred.
 
 ## 5. Working Product Increment
 
-### 5.1 MCP Client and Server Integration
+### 5.1 MCP Integration
 
-A major Sprint 2 improvement was the implementation of the Model Context Protocol (MCP).
+PetCare AI uses a project-owned MCP server and a client based on LangChain's `MCPAdapter`.
 
-PetCare AI uses a project-owned MCP server and an MCP client connected to the Groq agent.
+The server uses the Python MCP SDK and local `stdio` communication.
 
-The architecture includes:
-
-- Python MCP SDK.
-- LangChain `MCPAdapter`.
-- Local `stdio` transport.
-- Asynchronous MCP tool execution.
-- The existing Groq agent and Streamlit interface.
-
-The MCP server exposes three tools:
+The MCP server exposes:
 
 | MCP Tool | Functionality |
 |---|---|
-| `search_pets_mcp` | Searches dog and cat breeds |
-| `get_breed_info_mcp` | Retrieves detailed breed information |
-| `search_pet_care_resources_mcp` | Searches approved external pet-care resources |
+| `search_pets_mcp` | Search dog and cat breeds |
+| `get_breed_info_mcp` | Retrieve detailed breed information |
+| `search_pet_care_resources_mcp` | Retrieve approved pet-care resources |
 
-The `create_care_plan_tool` remains a local LangChain tool.
+The regular Python `create_care_plan_tool` remains available alongside the MCP tools.
 
-The MCP client starts the local server automatically, discovers available tools, and makes them accessible to the Groq agent.
+**Application workflow:**
 
-**Integrated workflow:**
+Streamlit → AI Agent → MCP Client → MCP Server → Application Services → Tool Results → Assistant Response
 
-Streamlit → Groq Agent → MCP Client → MCP Server → Application Services / External Resources → Tool Result → Assistant Response
+The corrected evaluation confirmed that both local Qwen and Groq-hosted Qwen used the same MCP adapter and server.
 
-External resource search uses Tavily as a search provider through the MCP-exposed resource tool.
+Both models were provided with an identical system prompt and tool registry containing three MCP tools and one Python care-plan tool.
 
-**Evidence:** [MCP Integration Documentation](../MCP_INTEGRATION.md)
+The local model was adapted to execute MCP calls instead of using direct Python substitutes for those operations.
+
+**Evidence:** [MCP Integration](../MCP_INTEGRATION.md), [Sprint 2 Evaluation](SPRINT_2_EVALUATION.md)
 
 ### 5.2 Database and User Management
 
-The SQLite database supports seven principal entities:
+SQLite supports:
 
-1. `users`
-2. `auth_sessions`
-3. `pets`
-4. `recommendation_profiles`
-5. `conversations`
-6. `messages`
-7. `tool_execution_logs`
+- Registered users and authentication sessions.
+- Pet profiles and recommendation preferences.
+- Conversations and messages.
+- AI tool execution records.
 
-The database supports:
-
-- User registration and authentication.
-- Persistent login sessions.
-- Saved pet profiles.
-- Recommendation preferences.
-- Guest and registered-user conversations.
-- Stored messages and tool execution history.
-- Data integrity and ownership checks.
-
-The implementation includes foreign-key constraints, cascading deletes, indexes, and schema migrations.
+The database includes seven main tables, foreign-key constraints, ownership checks, and schema migration support.
 
 **Evidence:**
 - [Database Documentation](../DATABASE_DOCUMENTATION.md)
 - [Database Testing](../DATABASE_TESTING.md)
 
-### 5.3 Data Pipeline and Performance
+### 5.3 Additional Features and Optimization
 
-The breed-data pipeline was extended with caching and background preloading.
+The sprint extended the application with:
 
-These improvements support more efficient retrieval of breed information while preserving the existing providers, mappers, and services.
+- Pet compatibility search.
+- Nutrition calculations.
+- User and pet profile management.
+- Conversation history.
+- Streamlit improvements.
+- Breed-data caching and background preloading.
 
-**Evidence:** [Caching Documentation](../CACHING_DOCUMENTATION.md)
+These features build on the existing provider, mapper, and service architecture.
 
-### 5.4 Additional Application Features
+**Evidence:** [Caching Documentation](../CACHING_DOCUMENTATION.md), [Unit Testing](SPRINT_2_UNIT_TESTING.md)
 
-Sprint 2 also extended the application with:
+## 6. Sprint Review Demonstration and Evidence
 
-- User authentication.
-- Pet profile creation and management.
-- Compatibility-based breed search.
-- Nutrition and portion calculations.
-- Streamlit UI enhancements.
-- Conversation history management.
+The Sprint Review examines the integrated PetCare AI increment and its continued support for Sprint 1 functionality.
 
-These features extend the original pet-care assistant into a more complete application.
+The corrected evaluation provides the following supporting evidence.
 
-## 6. Sprint Review Demonstration
-
-The Sprint Review examines the working Sprint 2 increment, including preserved Sprint 1 functionality, additional application features, and MCP-enabled interactions.
-
-### Demonstration and Verification Evidence
-
-| ID | Demonstration / Verification | Evidence | Outcome |
+| ID | Demonstration / Verification | Observed Evidence | Outcome |
 |---|---|---|---|
-| D-01 | Existing breed recommendation workflow | Groq evaluation R1: MCP breed search executed, with an unsupported additional recommendation identified | Pass with limitation |
-| D-02 | Breed information retrieval | Groq evaluation R2: Bolognese details matched retrieved breed data | Pass |
-| D-03 | Care-plan generation | Groq evaluation R3: Existing care-plan tool returned a structured checklist | Pass |
-| D-04 | MCP resource search | Groq evaluation R5: Finnish Food Authority results retrieved through MCP | Pass |
-| D-05 | MCP error handling | Groq evaluation R7: Sweden-specific legal search returned an error with incomplete handling | Partial |
-| D-06 | Streamlit interaction | Recorded GUI observation displayed an answer with Finnish Food Authority links | Pass |
-| D-07 | Database operations | Automated tests verified persistence, ownership, constraints, and data integrity | Pass |
+| D-01 | Breed recommendation | Both models called MCP breed search but included recommendations not fully supported by the returned records | Partial |
+| D-02 | Breed information | Both models retrieved Bolognese information through MCP | Pass |
+| D-03 | Care-plan generation | Both models used the regular Python care-plan tool | Pass |
+| D-04 | Finnish dog welfare | Both models retrieved Finnish Food Authority information through MCP | Pass |
+| D-05 | Unknown breed | Local Qwen verified `not_found`; Groq did not call the lookup tool | Mixed |
+| D-06 | MCP error handling | Unsupported Swedish legal search returned a generic MCP tool error | Partial |
+| D-07 | Database operations | Automated tests verified persistence, relationships, and constraints | Pass |
 
-The automated and recorded evaluation evidence supports these outcomes. The Streamlit screenshot confirms visible user-facing behavior but does not independently verify the internal MCP trace for that particular GUI request.
+The model evaluation was updated on 19 November 2026, following the Sprint 2 period.
 
-**Supporting evidence:**
-- [Sprint 2 Evaluation](SPRINT_2_EVALUATION.md)
-- [Sprint 2 Unit Testing](SPRINT_2_UNIT_TESTING.md)
+The documented scenarios provide execution and tool evidence. The corrected report does not independently establish a complete MCP trace for a Streamlit GUI interaction.
+
+**Evidence:** [Sprint 2 Evaluation](SPRINT_2_EVALUATION.md)
 
 ## 7. Testing and Evaluation
 
@@ -206,38 +166,35 @@ The project-wide test suite was executed using:
 python -m pytest -q --cov=src --cov=app --cov-report=term-missing
 ```
 
-**Reported results:**
-
-| Metric | Result |
+| Metric | Reported Result |
 |---|---|
 | Tests Passed | 254 |
 | Additional Subtests | 24 |
 | Failed | 0 |
 | Skipped | 0 |
-| Code Coverage (`src/` and `app/`) | 72% |
+| Code Coverage | 72% |
 
-The automated tests cover:
+Testing includes:
 
-- Authentication, registration, and session handling.
-- SQLite database operations and constraints.
-- Breed API providers, mapping, and search validation.
-- Care-plan services and nutrition calculations.
-- MCP server metadata, tool discovery, and client connection.
-- MCP integration and error scenarios using mocks.
-- Tavily request validation and provider errors.
-- Streamlit page and business-logic behavior.
+- Authentication and registration.
+- Database operations and constraints.
+- Breed API providers and data mapping.
+- Breed search validation and filtering.
+- Nutrition and care-plan calculations.
+- MCP server/client functionality.
+- Tool discovery and execution.
+- Tavily request validation.
+- Streamlit page and business logic.
 
-The test suite includes a real local MCP client/server connection test, while several external service interactions are tested using mocks.
+Several integration paths use mocks. The test suite also contains a real local MCP client/server connection test.
 
-These tests verify application components but do not replace complete assistant evaluation.
+Unit tests verify individual functions and components but do not replace assistant-level evaluation.
 
-The reported coverage is 72% rather than complete coverage.
-
-**Full report:** [Sprint 2 Unit Testing](SPRINT_2_UNIT_TESTING.md)
+**Evidence:** [Sprint 2 Unit Testing](SPRINT_2_UNIT_TESTING.md)
 
 ### 7.2 Database Testing
 
-The database-specific test report documents 14 passing tests:
+The database-specific testing report documents:
 
 | Category | Tests | Result |
 |---|---:|---|
@@ -245,104 +202,106 @@ The database-specific test report documents 14 passing tests:
 | Database Schema | 10 | Passed |
 | Total | 14 | 14 Passed |
 
-The tests verify database persistence, constraints, relationships, and integrity.
+These results are documented separately from the project-wide pytest run.
 
-These results are presented separately from the larger pytest report.
-
-**Full report:** [Database Testing](../DATABASE_TESTING.md)
+**Evidence:** [Database Testing](../DATABASE_TESTING.md)
 
 ### 7.3 End-to-End Assistant Evaluation
 
-The assistant evaluation was conducted on 18 November 2026.
+**Evaluation Date:** 19 November 2026
 
-It examined complete request-to-answer behavior using seven scenarios covering Sprint 1 functionality, MCP-enabled retrieval, error handling, and care-plan generation.
+The corrected evaluation assessed two Qwen configurations using:
 
-An additional Streamlit GUI interaction was recorded.
+- The same seven user requests.
+- The same system prompt.
+- The same three MCP tools.
+- The same Python care-plan tool.
+- The same MCP adapter and server.
 
-#### Groq Assistant Evaluation
+The evaluation used an isolated SQLite database to record tool execution evidence.
 
-| ID | Scenario | Actual Result | Outcome |
+#### Evaluation Scenarios
+
+| Scenario | Groq Qwen | Local Qwen | Main Finding |
 |---|---|---|---|
-| E-01 | Breed recommendation | MCP breed search succeeded, but one recommendation was not supported by the returned records | Pass |
-| E-02 | Breed information | Retrieved Bolognese details matched the source record; an additional claim was not verified | Pass |
-| E-03 | Unknown breed | Avoided inventing details but did not call the expected breed lookup tool | Partial |
-| E-04 | Finnish dog welfare | MCP resource search returned official Finnish Food Authority information | Pass |
-| E-05 | Sweden legal search | MCP tool returned an error; failure reporting was incomplete | Partial |
-| E-06 | Care-plan generation | Existing local tool returned the requested care checklist | Pass |
-| E-07 | Veterinary dental guidance | MCP resource search returned Merck Veterinary Manual information | Pass |
+| Breed recommendation | Partial | Partial | Both invoked MCP but included unsupported recommendations |
+| Bolognese information | Pass | Pass | Both retrieved the expected breed information |
+| Bolognese care plan | Pass | Pass | Both used the Python care-plan tool |
+| Unknown breed | Partial | Pass | Groq skipped verification; local Qwen retrieved `not_found` |
+| Finnish dog welfare | Pass | Pass | Both used MCP to retrieve official Finnish sources |
+| Veterinary dental guidance | Pass | Pass | Both retrieved veterinary reference information |
+| Swedish legal requirements | Partial | Partial | MCP returned an error; failure handling was incomplete |
 
-#### Evaluation Summary
+#### Recorded Outcomes
 
-| Metric | Result |
-|---|---:|
-| Groq Scenarios | 7 |
-| Passed | 5 |
-| Partially Passed | 2 |
-| Failed | 0 |
-| Separate Streamlit GUI Observation | Pass |
+| Metric | Groq Qwen | Local Qwen |
+|---|---:|---:|
+| Scenarios | 7 | 7 |
+| Pass | 4 | 5 |
+| Partial | 3 | 2 |
+| Fail | 0 | 0 |
+| Expected Tool Selection | 6/7 | 7/7 |
+| Tool Execution Records | 7 | 7 |
 
-The recorded Streamlit interaction showed a readable response to a Finnish dog-welfare question, including links to official sources.
+The evaluation recorded 14 model runs and 14 SQLite tool execution records.
 
-The evaluation also included a separate direct MCP failure check, which confirmed that an error response was returned but lacked a useful explanation.
+The report also includes a direct MCP failure check performed without either language model.
 
 #### Main Findings
 
-- Existing breed search, breed information retrieval, and care-plan functionality were preserved.
-- MCP integration successfully supported breed retrieval and approved external resource searches.
-- Some AI-generated statements exceeded the available verified tool data.
-- The unknown-breed scenario did not always invoke the expected verification tool.
-- MCP error responses require clearer information and more accurate execution-status logging.
+- Both configurations successfully used MCP tools.
+- Local Qwen selected the expected tool in all seven scenarios.
+- Groq skipped the breed lookup in the unknown-breed scenario.
+- Both models sometimes generated recommendations or additional claims not supported by retrieved records.
+- The unsupported Swedish legal request produced a generic MCP error.
+- The SQLite logs recorded the MCP error as a successful execution despite the error returned by the tool.
 
-A repeated Finnish welfare scenario also showed variation between runs: an earlier attempt returned tool-call markup, while the later saved run completed successfully.
+The evaluation results are manual judgments based on recorded behavior and supporting evidence.
 
-The recorded results describe the tested scenarios and do not establish a general reliability rate.
+One execution per model and scenario does not establish general reliability or repeatability.
 
-**Full evaluation:** [Sprint 2 Evaluation](SPRINT_2_EVALUATION.md)
+**Evidence:** [Sprint 2 Evaluation](SPRINT_2_EVALUATION.md)
 
 ### 7.4 Local Qwen vs Groq Comparison
 
-The team compared two Qwen configurations using the same seven questions.
-
 | Configuration | Model | Execution |
 |---|---|---|
-| Groq | `qwen/qwen3.8-27b` | Hosted through Groq, using MCP tools |
-| Local | `Qwen/Qwen3.5-4B` | Google Colab with 4-bit quantization, using direct Python tools |
+| Groq | `qwen/qwen3.8-27b` | Hosted Groq inference with MCP tools |
+| Local | `Qwen/Qwen3.5-4B` | Google Colab, 4-bit quantization, MCP tools |
+
+Both models used the same three MCP tools and Python care-plan tool.
 
 #### Comparison Results
 
 | Metric | Groq Qwen | Local Qwen |
 |---|---:|---:|
-| Scenarios | 7 | 7 |
-| Pass | 5 | 6 |
-| Partial | 2 | 1 |
+| Pass | 4 | 5 |
+| Partial | 3 | 2 |
 | Fail | 0 | 0 |
-| Recorded Response Time | Faster in all seven runs | Slower in all seven runs |
+| Expected Tool Selection | 6/7 | 7/7 |
+| Average Execution Time | 12.17 s | 40.65 s |
 
-Both configurations successfully performed breed information retrieval, care-plan generation, and supported resource searches.
+Groq was faster in all seven recorded executions.
 
-Local Qwen performed the expected breed lookup for the nonexistent breed, while Groq answered without making that tool call.
+Local Qwen achieved one additional Pass and demonstrated the expected tool verification in the unknown-breed scenario.
 
-Both configurations encountered limitations in the unsupported Sweden-specific legal search.
+The models differed in size, inference environment, and orchestration. These timings include application and tool overhead and should not be treated as controlled model-only benchmarks.
 
-The Groq configuration was faster in all seven recorded runs. However, the models used different execution paths, so the timing results include differences in tools and application overhead.
-
-Neither configuration consistently restricted every generated statement to verified source information.
-
-**Full comparison:** [Sprint 2 Evaluation](SPRINT_2_EVALUATION.md)
+**Evidence:** [Sprint 2 Evaluation](SPRINT_2_EVALUATION.md)
 
 ## 8. Scrum Process and Team Collaboration
 
 ### 8.1 Sprint Planning
 
-Sprint 2 tasks were selected based on the existing Sprint 1 product, the course requirements, product value, and technical dependencies.
+The team selected Sprint 2 tasks based on course requirements, the existing Sprint 1 implementation, product priorities, and technical dependencies.
 
-The team organized the tasks in Trello and assigned development responsibilities.
+Trello was used to organize tasks and assign responsibilities.
 
-### 8.2 Team Communication
+### 8.2 Communication
 
-The team used Zoom and WhatsApp to communicate throughout the sprint.
+The team used Zoom and WhatsApp for coordination.
 
-Recorded Zoom meetings were held on:
+Zoom meetings were held on:
 
 - 6 November 2026
 - 8 November 2026
@@ -351,135 +310,139 @@ Recorded Zoom meetings were held on:
 - 17 November 2026
 - 18 November 2026
 
-Daily coordination also took place through WhatsApp, with additional project discussions during course sessions.
+Daily communication took place through WhatsApp, with additional project discussions during course sessions.
 
-### 8.3 Development Coordination
+### 8.3 Team Responsibilities
 
-The Scrum Master coordinated sprint activities, tracked progress, supported issue resolution, and prepared Scrum documentation.
+The Scrum Master coordinated sprint activities, monitored progress, and prepared Scrum documentation.
 
-The Product Owner managed product priorities and supported scope decisions.
+The Product Owner supported product prioritization and scope decisions.
 
-All four members contributed to development, integration, testing, and review preparation.
-
-Trello was used to maintain visibility of completed, ongoing, and deferred work.
+All four members participated in development, integration, testing, and preparation for the review.
 
 ## 9. Challenges and Scope Adaptation
 
-### 9.1 Growing Application Complexity
+### 9.1 Growing Project Complexity
 
-As the project expanded, integrating additional features into the existing codebase required more coordination.
+As the application expanded, development required more coordination across services, data handling, MCP integration, and application features.
 
-The breed-data pipeline, database functionality, and MCP architecture introduced dependencies between application components.
-
-The team managed these challenges through communication and incremental integration.
+The team addressed these challenges through communication and integration work.
 
 ### 9.2 MCP Integration
 
-Introducing MCP required the existing Groq agent to support asynchronous MCP tool execution while maintaining compatibility with the Streamlit interface.
+The MCP implementation required asynchronous tool execution within the existing AI agent workflow.
 
-The implemented solution uses an asynchronous MCP session internally and a synchronous wrapper for the Streamlit-facing agent function.
+The team integrated MCP through the existing agent architecture while retaining the Streamlit application interface.
 
 ### 9.3 Reduced Development Capacity
 
 The Scrum Master's illness reduced available development time during Sprint 2.
 
-The team prioritized the required sprint functionality and deferred the optional image classification feature.
+The team prioritized mandatory requirements and deferred the optional image classification feature.
 
-| Card | Feature | Sprint 2 Outcome | Next Action |
+| Card | Feature | Outcome | Next Action |
 |---|---|---|---|
 | #6 | Image Classification(optional) | Deferred | Reconsider during Sprint 3 Planning |
 
-The card was moved to Trello's **Blockers/limitations** list.
+The card was moved to the Trello Blockers/limitations list.
 
-This scope adjustment allowed the team to focus on the core Sprint Goal.
+## 10. Review Findings and Product Backlog Updates
 
-## 10. Sprint Review Feedback and Product Backlog Updates
+The evaluation identified improvement areas affecting product quality and reliability.
 
-### Review Feedback
+| Finding | Product Backlog Action |
+|---|---|
+| Unsupported breed recommendations | Strengthen response grounding against retrieved records |
+| Missing breed verification in Groq | Improve tool-selection and lookup behavior |
+| Generic MCP error messages | Improve error propagation and diagnostics |
+| Incorrect success logging for tool errors | Distinguish application errors from successful execution |
+| Limited evaluation repetitions | Expand repeated end-to-end testing |
+| Deferred optional image classification | Reconsider during Sprint 3 Planning |
 
-The Sprint Review was scheduled for 18 November 2026. Formal stakeholder feedback and final review acceptance decisions are not recorded in the available sprint evidence.
-
-### Product Backlog Updates
-
-| Backlog Area | Decision | Next Action |
-|---|---|---|
-| Image Classification(optional) | Deferred from Sprint 2 | Reassess during Sprint 3 Planning |
-| AI Response Grounding | Improve alignment between generated answers and verified tool results | Add stricter source verification |
-| MCP Error Handling | Improve diagnostic information and error-status reporting | Refine error propagation and logging |
-| Assistant Evaluation | Expand testing beyond the selected scenarios | Add repeatable regression and integration evaluations |
-
-The Product Backlog continues to reflect future development priorities based on implementation experience and evaluation findings.
+Formal stakeholder feedback and review acceptance decisions are not recorded in the supplied evidence.
 
 ## 11. Sprint Retrospective
 
 ### 11.1 What Went Well
 
-The team completed the selected core implementation work despite increasing technical complexity.
+The team completed the selected core implementation work while extending an increasingly complex AI application.
 
-Regular Zoom meetings and WhatsApp communication supported task coordination and integration.
+Regular Zoom meetings and WhatsApp communication supported task coordination.
 
-The team successfully extended the existing architecture with MCP, additional application features, and automated testing.
+The implementation of MCP and expanded automated testing provided a stronger foundation for future development.
 
-The automated test suite provided broader verification of application components.
+The team also adapted sprint scope to account for reduced capacity.
 
 ### 11.2 What Could Be Improved
 
-The expanding codebase increased the need for coordination when changing shared components.
+The growing codebase increased the need for coordination between components.
 
-Data-pipeline optimization and MCP integration required additional technical preparation.
+MCP integration and data-pipeline changes required additional technical preparation.
 
-Assistant evaluation also revealed limitations in response grounding, tool verification, and error handling.
+The corrected evaluation highlighted areas requiring improvement in tool selection, response grounding, and error reporting.
 
-Reduced development availability highlighted the importance of planning optional work according to team capacity.
+The team also recognized the importance of separating optional work from mandatory sprint commitments.
 
 ### 11.3 Improvement Actions
 
 | Improvement | Responsible Members | Expected Benefit |
 |---|---|---|
 | Coordinate changes to shared components earlier | All developers | Reduce integration difficulties |
-| Identify technical dependencies during Sprint Planning | Scrum Master and developers | Improve task planning |
-| Run relevant tests during feature development | All developers | Detect problems earlier |
-| Improve source verification and MCP error handling | AI and MCP contributors | Increase response reliability |
-| Separate mandatory and optional sprint work | Scrum Master and Product Owner | Improve capacity planning |
-| Update documentation alongside implementation | Responsible developers | Maintain accurate technical documentation |
+| Identify technical dependencies during Sprint Planning | Scrum Master and developers | Improve planning |
+| Test new features incrementally | All developers | Detect issues earlier |
+| Validate AI answers against tool results | AI contributors | Improve answer reliability |
+| Improve MCP error handling and logging | MCP contributors | Make failures easier to diagnose |
+| Separate mandatory and optional tasks | Scrum Master and Product Owner | Improve capacity planning |
 
 ### Retrospective Conclusion
 
-Sprint 2 demonstrated the team's ability to extend a growing AI application while coordinating work across multiple components.
+Sprint 2 demonstrated the team's ability to extend an existing AI application through collaboration, MCP integration, and automated testing.
 
-The experience highlighted the importance of clear architecture, incremental testing, team communication, and realistic sprint planning.
+The experience highlighted the importance of clear architecture, team coordination, incremental testing, and accurate evaluation evidence.
 
-These lessons will guide future development and improvements.
+These lessons will guide future development.
 
 ## 12. Sprint 3 Recommendations
 
-Based on the Sprint 2 outcomes, the team identified the following future priorities:
-
-| Priority Area | Planned Improvement |
+| Priority Area | Proposed Improvement |
 |---|---|
 | Image Classification | Reconsider the deferred optional feature |
-| Retrieval-Augmented Generation (RAG) | Explore knowledge retrieval for more grounded responses |
-| Model Fine-Tuning | Investigate domain-specific improvements for pet-care tasks |
-| AI Reliability | Improve response grounding and source verification |
-| Error Handling | Improve MCP and external-service failure reporting |
-| Testing | Expand automated integration and end-to-end regression testing |
-| Performance | Continue optimizing data retrieval and application responsiveness |
+| Retrieval-Augmented Generation (RAG) | Explore knowledge retrieval to improve response grounding |
+| Model Fine-Tuning | Investigate domain-specific model improvements |
+| Response Accuracy | Verify generated claims against tool results |
+| MCP Reliability | Improve tool selection, error reporting, and execution logging |
+| Testing | Expand repeatable end-to-end and regression testing |
+| Performance | Continue optimizing data retrieval and responsiveness |
 
-RAG and fine-tuning are proposed future development activities and were not part of the completed Sprint 2 increment.
+RAG and model fine-tuning are proposed future work, not completed Sprint 2 features.
 
 ## 13. Sprint Review Conclusion
 
-Sprint 2 extended PetCare AI from its initial prototype into a more integrated application with MCP-enabled tool execution, persistent user and pet data, expanded functionality, and improved data retrieval.
+Sprint 2 extended PetCare AI with MCP integration, persistent user and pet data, expanded application features, and improved data handling.
 
 The team recorded 15 completed backlog cards and deferred one optional feature to Sprint 3.
 
-Automated testing reported **254 passing tests, 24 additional subtests, zero failures, and 72% code coverage**.
+Automated testing reported:
 
-End-to-end assistant evaluation recorded **5 Pass and 2 Partial** results for Groq and **6 Pass and 1 Partial** for local Qwen across seven scenarios each.
+- 254 passing tests.
+- 24 additional subtests.
+- Zero failures.
+- 72% code coverage.
 
-The results demonstrated functioning breed retrieval, care-plan generation, and MCP-backed resource searches while identifying limitations in response grounding, tool verification, and error handling.
+The corrected model evaluation recorded:
 
-The sprint established a foundation for further development, including RAG, model fine-tuning, expanded testing, and additional pet-care functionality.
+| Model | Pass | Partial | Fail |
+|---|---:|---:|---:|
+| Groq Qwen | 4 | 3 | 0 |
+| Local Qwen | 5 | 2 | 0 |
+
+Both models demonstrated MCP tool execution under the tested conditions.
+
+Local Qwen achieved one additional Pass, while Groq recorded shorter execution times in all seven scenarios.
+
+The evaluation identified limitations in response grounding, tool verification, and error handling.
+
+These findings provide specific priorities for improving the application in future sprints.
 
 ## 14. Supporting Documentation
 
