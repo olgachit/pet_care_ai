@@ -266,7 +266,19 @@ def show_chat(placeholder="Ask me something about pets..."):
     with messages:
         display_chat_history()
 
-    submitted_prompt = st.chat_input(placeholder, key="petcare_chat_input")
+    with st.bottom:
+        submitted_prompt = st.chat_input(
+            placeholder,
+            key="petcare_chat_input",
+        )
+
+        selected_model = st.radio(
+            "Choose AI model:",
+            options=["Groq", "Local Qwen"],
+            horizontal=True,
+            key="selected_ai_model",
+        )
+    
     pending_prompt = st.session_state.pop(
         "pending_chat_prompt", None
     )

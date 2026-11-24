@@ -312,7 +312,7 @@ def show_find_your_pet():
 
     if user_id is None:
         with st.container(key="login-required-message"):
-            st.warning("Please log in to continue.")
+            st.warning("Please log in to access this feature!")
         return
 
     # Check whether the questionnaire is completed
