@@ -79,7 +79,11 @@ def _build_args_schema(tool):
 
     model_name = f"{tool.name}Arguments"
 
-    return create_model(model_name, **fields)
+    return create_model(
+        model_name,
+        __config__={"extra": "forbid"},
+        **fields,
+    )
 
 
 class OfficialMCPTool:
