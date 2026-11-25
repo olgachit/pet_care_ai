@@ -90,7 +90,6 @@ def load_qwen_model():
     with _load_lock:
 
         if is_qwen_loaded():
-            print("Qwen model already loaded. Reusing existing resources.")
             return get_qwen_resources()
 
         # Check GPU availability.
