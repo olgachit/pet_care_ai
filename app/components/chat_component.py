@@ -1,3 +1,4 @@
+from numpy import True_
 import streamlit as st
 import uuid
 from time import monotonic
@@ -168,16 +169,36 @@ def handle_chat_input(user_input):
         with st.spinner("🐾 Thinking..."):
 
             try:
-                result = run_groq_agent(
-                    client=GROQ_CLIENT,
-                    model_id=MODEL_ID,
-                    question=user_input,
-                    conversation_id=st.session_state.conversation_id,
-                    history=history,
-                    user_context=user_context,
-                    on_text=render_partial,
-                    reasoning_effort=REASONING_EFFORT,
+                selected_model = st.session_state.get(
+                    "selected_ai_model", "Groq"
                 )
+
+                if selected_model == "Local Qwen":
+                    # Import and load Qwen only when the user selects it.
+                    from src.agents.qwen import load_qwen_model
+                    from src.agents.qwen_local_agent import run_local_agent
+
+                    load_qwen_model()
+
+                    result = run_local_agent(
+                        question=user_input,
+                        conversation_id=st.session_state.conversation_id,
+                        history=history,
+                        user_context=user_context,
+                        verbose=False,
+                    )
+
+                else:
+                    result = run_groq_agent(
+                        client=GROQ_CLIENT,
+                        model_id=MODEL_ID,
+                        question=user_input,
+                        conversation_id=st.session_state.conversation_id,
+                        history=history,
+                        user_context=user_context,
+                        on_text=render_partial,
+                        reasoning_effort=REASONING_EFFORT,
+                    )
 
                 answer = result.get("answer")
 
