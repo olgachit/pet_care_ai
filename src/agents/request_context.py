@@ -34,10 +34,10 @@ def build_messages(system_prompt, question, history=None, user_context=""):
     while selected and selected[0]["role"] != "user":
         selected.pop(0)
     if len(selected) < len(history):
-        messages.append({
-            "role": "system",
-            "content": "Earlier chat is omitted. Ask for clarification if a reference is missing.",
-        })
+        messages[0]["content"] += (
+            "\n\nEarlier chat is omitted. "
+            "Ask for clarification if a reference is missing."
+        )
     if user_context:
         clipped = user_context[:PROFILE_CHARS]
         if len(user_context) > PROFILE_CHARS:
