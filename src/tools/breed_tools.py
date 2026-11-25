@@ -1,9 +1,8 @@
-
 from langchain_core.tools import tool
 
 from src.services.breed_service import BreedService
 from src.services.care_plan_service import create_care_plan
-
+from pydantic import BaseModel, ConfigDict, Field
 
 @tool
 def search_pets_tool(
@@ -164,7 +163,13 @@ def get_breed_info_tool(species: str, name: str) -> dict:
     }
 
 
-@tool
+class CreateCarePlanInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    species: str
+    breed_name: str = ""
+
+@tool(args_schema=CreateCarePlanInput)
 def create_care_plan_tool(species: str, breed_name: str = "") -> dict:
     """
     Create a general adoption preparation checklist for a cat or dog.
