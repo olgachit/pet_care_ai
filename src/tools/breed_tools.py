@@ -2,7 +2,7 @@ from langchain_core.tools import tool
 
 from src.services.breed_service import BreedService
 from src.services.care_plan_service import create_care_plan
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 @tool
 def search_pets_tool(
