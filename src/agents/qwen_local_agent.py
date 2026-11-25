@@ -4,7 +4,7 @@ import time
 import torch
 import asyncio
 
-from src.agents.qwen import MODEL_ID, model, processor, tokenizer
+from src.agents.qwen import MODEL_ID, get_qwen_resources
 from src.database.database_service import save_tool_execution
 from src.mcp_client.petcare_mcp_client import petcare_mcp_session
 from src.tools.breed_tools import create_care_plan_tool
@@ -272,6 +272,11 @@ async def execute_local_call(name, arguments, tool_registry, conversation_id=Non
             status = "tool_error"
             error_message = f"{type(exc).__name__}: {exc}"[:300]
 
+            print(
+                f"Tool error ({safe_tool_name(name)}): "
+                f"{type(exc).__name__}"
+            )
+            
             result = {
                 "status": status,
                 "name": name,
@@ -293,16 +298,14 @@ async def execute_local_call(name, arguments, tool_registry, conversation_id=Non
                 execution_time_ms=execution_time_ms,
             )
         except Exception as exc:
-            print(f"Database logging failed: {exc}")
+            print(f"Database logging failed: {type(exc).__name__}")
 
     return result
 
 
 def generate_local(messages, tool_schemas, max_new_tokens=384):
     """Generate from the model using the supplied tool schemas."""
-
-    if "model" not in globals() or "processor" not in globals():
-        raise RuntimeError("First execute %run -i qwen_load.py.")
+    model, processor, tokenizer = get_qwen_resources()
     
     inputs = processor.apply_chat_template(
         messages,
@@ -371,8 +374,7 @@ async def _run_local_agent_async(
                     "results": [],
                 }
                 trace["turns"].append(turn)
-                if verbose:
-                    print(f"\nRound {round_no}:", raw[:700])
+
                 if parse_error:
                     trace["status"] = parse_error
                     break
@@ -398,12 +400,15 @@ async def _run_local_agent_async(
                         tool_registry,
                         conversation_id=conversation_id)
                     turn["results"].append(result)
-                    if verbose:
-                        print("  Tool result:", json.dumps(result, ensure_ascii=False)[:700])
+                    
                     messages.append({
                         "role": "tool",
                         "name": call["name"],
-                        "content": json.dumps(result, ensure_ascii=False),
+                        "content": json.dumps(
+                            compact_tool_result(result),
+                            ensure_ascii=False,
+                            separators=(",", ":"),
+                        ),
                     })
                 if trace["status"] == "repeated_call":
                     break
@@ -411,14 +416,37 @@ async def _run_local_agent_async(
         trace["status"] = "generation_or_runtime_error"
         trace["error"] = f"{type(exc).__name__}: {str(exc)}"[:500]
         if verbose:
-            print("Local Qwen request failed:", trace["error"])
+            print(
+                f"Local Qwen request failed: "
+                f"{type(exc).__name__}"
+            )
     finally:
         trace["elapsed_seconds"] = round(time.perf_counter() - started, 2)
     if verbose:
-        print("\nStatus:", trace["status"])
-        print("Tool calls:", trace["tool_call_count"])
-        print("Elapsed seconds:", trace["elapsed_seconds"])
-        print("Final answer:", trace["answer"] or "[none]")
+        print(
+            f"Agent {MODEL_ID}: {trace['status']} "
+            f"| tool calls: {trace['tool_call_count']}"
+        )
+
+        for turn in trace["turns"]:
+            for call, result in zip(
+                turn["calls"],
+                turn["results"],
+            ):
+                print(
+                    f"  {safe_tool_name(call['name'])}: "
+                    f"{result.get('execution_time_ms', 0)} ms"
+                )
+
+        print(f"Total time: {trace['elapsed_seconds']} seconds")
+
+        print_debug_details(
+            trace,
+            question=question,
+            history=history,
+            user_context=user_context,
+        )
+
     return trace
 
 
