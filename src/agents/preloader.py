@@ -8,12 +8,22 @@ import streamlit as st
 
 def _preload_agent_and_breeds():
     """Warm independent resources without blocking the page or each other."""
+    # Load Groq in the background.
     try:
         importlib.import_module("src.agents.groq_setup")
         importlib.import_module("src.agents.groq_agent")
         print("PetCare AI agent modules preloaded.")
     except Exception as exc:
         print(f"Agent preload failed: {exc}")
+
+    # Load Local Qwen in the background.
+    try:
+        from src.agents.qwen import load_qwen_model
+
+        print("Starting Local Qwen preload...")
+        load_qwen_model()
+    except Exception as exc:
+        print(f"Local Qwen preload failed: {type(exc).__name__}: {exc}")
 
     from src.providers.cached_breed_provider import DEFAULT_CACHED_PROVIDERS
 
