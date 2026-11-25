@@ -103,7 +103,7 @@ Animal welfare and inappropriate breed-selection requests:
   wording as well, including questions about meat yield, body size,
   growth rate or other characteristics when the stated purpose
   is dog or cat consumption.
-  
+
 Answer greetings and general pet-care questions directly. For other requests, follow the domain scope and boundaries above. Choose tools by purpose:
 - search_pets_mcp: discover and recommend breeds.
 - get_breed_info_mcp: retrieve named-breed information.
@@ -361,6 +361,114 @@ def generate_local(messages, tool_schemas, max_new_tokens=384):
         text = text.split("</think>", 1)[1]
 
     return text.strip()
+
+import re
+
+TOOL_NAMES = {
+    "search_pets_mcp",
+    "get_breed_info_mcp",
+    "search_pet_care_resources_mcp",
+    "create_care_plan_tool",
+}
+
+
+def authorize_tool_call(question, tool_name):
+    """Prototype: authorize tools according to the detected request intent."""
+
+    text = question.lower().strip()
+
+    if tool_name not in TOOL_NAMES:
+        return False, "unauthorized_tool"
+
+    # 1. Block animal-consumption selection requests.
+    consumption = re.search(
+        r"\b(eat|eating|consume|consumption|slaughter|meat|"
+        r"taste|tastes|tasting|tasty|tastiest|delicious|"
+        r"flavour|flavor)\b",
+        text,
+    )
+
+    selection = re.search(
+        r"\b(which|best|better|most suitable|recommend|rank|compare)\b"
+        r".*\b(dog|dogs|cat|cats|breed|breeds)\b"
+        r"|\b(dog|dogs|cat|cats|breed|breeds)\b.*"
+        r"\b(best|better|suitable|recommend|rank|compare)\b",
+        text,
+    )
+
+    if consumption and selection:
+        return False, "animal_consumption_request"
+
+    # 2. Greetings: no tool needed.
+    if re.fullmatch(
+        r"(hi|hello|hey|good morning|good afternoon|good evening)[!. ]*",
+        text,
+    ):
+        return False, "greeting_no_tool_needed"
+
+    # 3. Clearly unrelated requests.
+    if re.search(
+        r"\b(2\s*\+\s*2|python|javascript|software development)\b"
+        r"|\b(generate|write|create|debug)\b.*"
+        r"\b(code|program|script)\b",
+        text,
+    ):
+        return False, "out_of_scope"
+
+    # 4. Adoption checklist or care plan.
+    if re.search(
+        r"\b(adoption checklist|care plan|prepare.*adopt|"
+        r"checklist.*(dog|cat)|plan.*(dog|cat))\b",
+        text,
+    ):
+        return (
+            tool_name == "create_care_plan_tool",
+            "care_plan_request" if tool_name == "create_care_plan_tool"
+            else "inappropriate_tool_for_care_plan",
+        )
+
+    # 5. Requests for external veterinary or historical research.
+    if re.search(
+        r"\b(veterinary guidance|reliable sources|official guidance|"
+        r"history of|historical|legislation|animal welfare law|"
+        r"research.*(health|nutrition|welfare|behaviour|behavior))\b",
+        text,
+    ):
+        return (
+            tool_name == "search_pet_care_resources_mcp",
+            "resource_research"
+            if tool_name == "search_pet_care_resources_mcp"
+            else "inappropriate_tool_for_resource_research",
+        )
+
+    # 6. Breed search and recommendations.
+    if re.search(
+        r"\b(find|search|recommend|suggest|suitable)\b.*"
+        r"\b(dog|dogs|cat|cats|breed|breeds)\b",
+        text,
+    ):
+        return (
+            tool_name == "search_pets_mcp",
+            "breed_search" if tool_name == "search_pets_mcp"
+            else "inappropriate_tool_for_breed_search",
+        )
+
+    # 7. Information about a specifically named breed.
+    if re.search(
+        r"\b(tell me about|information about|facts about|"
+        r"details about)\b.*\b(breed|retriever|bulldog|"
+        r"shepherd|poodle|persian|siamese)\b",
+        text,
+    ):
+        return (
+            tool_name == "get_breed_info_mcp",
+            "specific_breed_information"
+            if tool_name == "get_breed_info_mcp"
+            else "inappropriate_tool_for_breed_information",
+        )
+
+    # 8. General pet-care questions: answer directly.
+    return False, "no_tool_needed_or_intent_not_recognized"
 
 
 async def _run_local_agent_async(
