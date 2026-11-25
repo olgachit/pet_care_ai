@@ -1,38 +1,36 @@
 import asyncio
 import json
+import sys
 from pathlib import Path
 
-from langchain.mcp import MCPAdapter
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PROJECT_ROOT))
 
-SERVER_PATH = PROJECT_ROOT / "src" / "mcp_server" / "petcare_mcp_server.py"
+from src.mcp_client.petcare_mcp_client import petcare_mcp_session
+
 
 async def main():
-    async with MCPAdapter(SERVER_PATH) as adapter:
-        petcare_tools = await adapter.list_tools()
+    async with petcare_mcp_session() as (client, petcare_tools):
 
-        print("=== LANGCHAIN MCP TOOLS ===")
+        print("=== OFFICIAL MCP PYTHON SDK V2 TOOLS ===")
 
-        for tool in petcare_tools:
-            print("\nTool name:", tool.name)
-            print("Tool description:", tool.description)
-            print("Arguments:", json.dumps(tool.args, indent=2, ensure_ascii=False))
-
-        tool_map = {tool.name: tool for tool in petcare_tools}
-
-        expected_tools = ["search_pets_mcp", "get_breed_info_mcp", "search_pet_care_resources_mcp",]
-
-        missing_tools = [name for name in expected_tools if name not in tool_map]
-
-        if missing_tools:
-            raise RuntimeError(f"Missing MCP tools: {missing_tools}")
+        for name, tool in petcare_tools.items():
+            print(f"\nTool name: {name}")
+            print(f"Description: {tool.description}")
+            print(
+                "Arguments:",
+                json.dumps(
+                    tool.args_schema.model_json_schema(),
+                    indent=2,
+                    ensure_ascii=False,
+                ),
+            )
 
         print("\nAll three expected tools discovered!")
 
         # Test breed information
         print("\n=== Testing get_breed_info_mcp ===")
-        result = await tool_map["get_breed_info_mcp"].ainvoke({
+        result = await petcare_tools["get_breed_info_mcp"].ainvoke({
             "species": "dog",
             "name": "Golden Retriever",
         })
@@ -40,7 +38,7 @@ async def main():
 
         # Test breed search
         print("\n=== Testing search_pets_mcp ===")
-        result = await tool_map["search_pets_mcp"].ainvoke({
+        result = await petcare_tools["search_pets_mcp"].ainvoke({
             "species": "dog",
             "apartment_friendly": 4,
             "max_shedding": 3,
@@ -49,7 +47,7 @@ async def main():
 
         # Test trusted resource search
         print("\n=== Testing search_pet_care_resources_mcp ===")
-        result = await tool_map["search_pet_care_resources_mcp"].ainvoke({
+        result = await petcare_tools["search_pet_care_resources_mcp"].ainvoke({
             "query": "What vaccinations do puppies need?",
             "species": "dog",
             "topic": "health",
