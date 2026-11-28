@@ -72,6 +72,20 @@ async def execute_api_calls(parsed_calls, tool_registry, conversation_id=None):
                 "status": "ok",
                 "data": execution["data"],
             })
+
+            # Extract RAG metadata
+            if name == "search_pet_docs":
+                try:
+                    parsed = json.loads(execution["data"])
+
+                    result["sources"] = parsed.get(
+                        "sources",
+                        []
+                    )
+
+                except Exception:
+                    result["sources"] = []
+
         else:
             result.update({
                 "status": execution["status"],
@@ -192,7 +206,7 @@ async def _run_groq_agent_async(
     history separately. Raw results stay in the trace/DB; compact copies go to Groq.
     """
     trace = {
-        "model": model_id, "status": "running", "answer": None,
+        "model": model_id, "status": "running", "answer": None, "sources": [],
         "turns": [], "tool_call_count": 0, "elapsed_seconds": 0.0,
         "prompt_tokens": 0, "completion_tokens": 0,
         "first_text_ms": None,
@@ -319,6 +333,9 @@ async def _run_groq_agent_async(
                     break
                 seen_requests.add(signature)
                 results = await execute_api_calls(calls, tool_registry=tool_registry, conversation_id=conversation_id)
+                for result in results:
+                    if result.get("sources"):
+                        trace["sources"].extend(result["sources"])
                 metrics["calls"], metrics["results"] = calls, results
                 trace["tool_call_count"] += len(calls)
                 messages.append({

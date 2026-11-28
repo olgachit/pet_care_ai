@@ -1,6 +1,9 @@
 # LangChain
 langchain
 langchain-core
+langchain-huggingface
+langchain-chroma
+sentence-transformers
 
 # Qwen
 transformers>=4.57.0

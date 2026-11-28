@@ -88,6 +88,53 @@ def display_chat_history():
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
 
+            if message["role"] == "assistant":
+                display_sources(
+                    message.get("sources", [])
+                )
+
+def display_sources(sources):
+
+    if not sources:
+        return
+
+    with st.expander("Sources"):
+        for source in sources:
+
+            title = source.get("title", "Unknown source")
+
+            st.markdown(f"**{title}**")
+
+            # Display all metadata fields
+            fields = [
+                ("Publisher", "publisher"),
+                ("Type", "type"),
+                ("URL", "url"),
+                ("Language", "language"),
+                ("Original language", "original_language"),
+                ("Translation", "translation"),
+                ("Topic", "topic"),
+                ("Section", "section"),
+                ("Section title", "section_title"),
+                ("Page", "page"),
+            ]
+            
+            for label, key in fields:
+                value = source.get(key)
+
+                # Don't show empty metadata
+                if value is not None:
+                    if key == "url":
+                        st.markdown(
+                            f"**{label}:** "
+                            f"[Open source]({value})"
+                        )
+                    else:
+                        st.write(
+                            f"**{label}:** {value}"
+                        )
+
+            st.divider()
 
 def _build_summary_messages(existing_summary, transcript):
     return [
@@ -137,7 +184,6 @@ def summarize_with_local_qwen(existing_summary, transcript):
         tool_schemas=[],
         max_new_tokens=256,
     )
-
 
 def handle_chat_input(user_input):
     """Process submitted text inside the message container, above the input."""
@@ -241,6 +287,7 @@ def handle_chat_input(user_input):
                         conversation_summary=conversation_summary,
                         verbose=False,
                     )
+                    sources = result.get("sources", [])
 
                 else:
                     result = run_groq_agent(
@@ -254,6 +301,7 @@ def handle_chat_input(user_input):
                         reasoning_effort=REASONING_EFFORT,
                         conversation_summary=conversation_summary,
                     )
+                    sources = result.get("sources", [])
 
                 answer = result.get("answer")
 
@@ -263,6 +311,7 @@ def handle_chat_input(user_input):
                 if result.get("status") == "truncated_answer":
                     answer += "\n\n*Response length limit reached. Ask me to expand a specific point.*"
                 response_area.markdown(answer)
+                display_sources(sources)
 
             except Exception as e:
 
@@ -273,11 +322,13 @@ def handle_chat_input(user_input):
 
                 response_area.error(answer)
 
+    st.session_state.last_sources = sources
     # Save assistant response
     st.session_state.chat_history.append(
         {
             "role": "assistant",
-            "content": answer
+            "content": answer,
+            "sources": sources
         }
     )
 

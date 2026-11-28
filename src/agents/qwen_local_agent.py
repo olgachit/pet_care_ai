@@ -100,6 +100,18 @@ async def execute_local_call(name, arguments, tool_registry, conversation_id=Non
 
     if execution["status"] == "success":
         result["data"] = execution["data"]
+        # Extract RAG metadata
+        if name == "search_pet_docs":
+            try:
+                parsed = json.loads(execution["data"])
+        
+                result["sources"] = parsed.get(
+                    "sources",
+                    []
+                )
+        
+            except Exception:
+                result["sources"] = []
     else:
         result["error"] = execution["error"]
 
@@ -169,6 +181,7 @@ async def _run_local_agent_async(
         "question": question,
         "status": "max_rounds",
         "answer": "",
+        "sources": [],
         "tool_call_count": 0,
         "turns": [],
     }

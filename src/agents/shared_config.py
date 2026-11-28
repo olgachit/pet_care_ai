@@ -31,6 +31,12 @@ TOOL_DESCRIPTIONS = {
         "Create an adoption checklist for cat/dog with optional breed_name. "
         "Performs its own breed lookup; do not look up the breed first."
     ),
+    "search_pet_docs": (
+        "Search the application's local pet-care knowledge base built from "
+        "Finnish legislation, Finnish Food Authority guidance and trusted "
+        "veterinary resources. Use for questions about pet health, nutrition, "
+        "behaviour, welfare and Finnish legal requirements."
+    )
 }
 
 
@@ -74,6 +80,22 @@ Answer greetings and general pet-care questions directly. For other requests, fo
   official, veterinary and animal-welfare sources.
 - create_care_plan_tool: prepare adoption checklists; it can perform its
   own optional breed lookup.
+- search_pet_docs:
+    Search the local Pet Care AI knowledge base.
+    Use when answering questions about:
+
+    - Finnish legislation
+    - animal welfare
+    - nutrition
+    - vaccinations
+    - travelling
+    - behaviour
+    - responsible ownership
+
+    Use this instead of general knowledge whenever reliable supporting
+    information is important.
+    Do not search for ordinary conversational questions.
+    Search once using the most relevant query.
 
 Use resource search when reliable external evidence is important,
 especially for Finnish legal or welfare requirements and health,
