@@ -1,4 +1,4 @@
-from src.database.database_service import create_conversation, save_message, get_conversation_summary_state,
+from src.database.database_service import create_conversation, save_message, get_conversation_summary_state
 from src.services.conversation_summary_service import update_conversation_summary
 
 
