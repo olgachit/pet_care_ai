@@ -131,8 +131,37 @@ def migrate_conversations():
 
         connection.commit()
 
+def migrate_conversation_summaries():
+    """Add persistent summary fields to conversations."""
+    with managed_connection() as connection:
+        columns = connection.execute(
+            "PRAGMA table_info(conversations)"
+        ).fetchall()
+
+        column_names = [column[1] for column in columns]
+
+        if "summary" not in column_names:
+            connection.execute("""
+                ALTER TABLE conversations
+                ADD COLUMN summary TEXT
+            """)
+
+        if "summary_updated_at" not in column_names:
+            connection.execute("""
+                ALTER TABLE conversations
+                ADD COLUMN summary_updated_at TIMESTAMP
+            """)
+
+        if "summary_through_message_id" not in column_names:
+            connection.execute("""
+                ALTER TABLE conversations
+                ADD COLUMN summary_through_message_id INTEGER DEFAULT 0
+            """)
+
+        connection.commit()
 
 if __name__ == "__main__":
     create_tables()
     migrate_conversations()
+    migrate_conversation_summaries()
     

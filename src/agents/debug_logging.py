@@ -99,7 +99,7 @@ def _format_arguments(name, arguments, private_context):
             continue
 
         # Search queries can contain personal information.
-        if name == "search_pet_care_resources" and key == "query":
+        if name == "search_pet_care_resources_mcp" and key == "query":
             safe[key] = "[omitted: search query]"
             continue
 

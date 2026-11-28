@@ -27,7 +27,6 @@ bcrypt
 
 # MCP
 mcp==2.3.0
-langchain[mcp]>=1.4.0,<2
 
 # Tavily connection
 tavily-python

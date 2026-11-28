@@ -22,7 +22,6 @@ def show_ai_assistant():
 
     st.divider()
 
-    with st.container(key="chat_window"):
-        show_chat()
+    show_chat()
 
 show_ai_assistant()

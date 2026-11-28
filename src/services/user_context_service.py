@@ -1,6 +1,4 @@
-
 from src.database.connection import managed_connection
-
 
 def get_user_context(user_id):
     """Retrieve the user's recommendation profile and saved pets."""
