@@ -65,8 +65,6 @@ def search_pet_docs(query: str, multi_document: bool = False) -> str:
             "page": doc.metadata.get("page"),
         })
 
-    print("\n--- RAG SOURCES ---")
-    print(json.dumps(sources, indent=2, ensure_ascii=False))
     return json.dumps(
         {
             "context": "\n\n".join(context_chunks),

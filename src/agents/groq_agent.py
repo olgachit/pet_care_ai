@@ -75,16 +75,15 @@ async def execute_api_calls(parsed_calls, tool_registry, conversation_id=None):
 
             # Extract RAG metadata
             if name == "search_pet_docs":
-                try:
-                    parsed = json.loads(execution["data"])
+                data = execution["data"]
 
-                    result["sources"] = parsed.get(
-                        "sources",
-                        []
-                    )
+                if isinstance(data, str):
+                    data = json.loads(data)
 
-                except Exception:
-                    result["sources"] = []
+                result["sources"] = data.get(
+                    "sources",
+                    []
+                )
 
         else:
             result.update({

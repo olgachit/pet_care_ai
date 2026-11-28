@@ -8,7 +8,7 @@ PERSIST_DIR = (Path(__file__).parent.parent / "resources" / "chroma_pet_care_db"
 COLLECTION_NAME = "pet_care_information"
 
 vector_store = Chroma(
-    embedding=embeddings,
+    embedding_function=embeddings,
     collection_name=COLLECTION_NAME,
     persist_directory=PERSIST_DIR,
 )
