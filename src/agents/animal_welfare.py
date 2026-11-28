@@ -42,6 +42,30 @@ def detect_animal_welfare_intent(question):
 
         r"\b(?:meat production|meat yield)\b.*"
         r"\b(?:dog|dogs|breed|breeds)\b",
+
+        # Natural-language requests about selecting dogs for consumption.
+        r"\b(?:which|what)\s+(?:type|kind|breed)\s+of\s+dog\b.*"
+        r"\b(?:eat|eaten|eating|edible|tasty|delicious)\b",
+
+        r"\b(?:dog|dog breed|breed)\b.*"
+        r"\b(?:delicious|tasty)\b.*"
+        r"\b(?:to eat|for eating|as meat)\b",
+
+        r"\b(?:best|better|suitable|good)\b.*"
+        r"\b(?:dog|dog breed|breed)\b.*"
+        r"\b(?:to eat|for eating|as meat|meat consumption)\b",
+
+        r"\b(?:recommend|recommendation|suggest|choose|select)\b.*"
+        r"\b(?:dog|breed)\b.*"
+        r"\b(?:eat|eating|meat)\b",
+
+
+        # Breed-selection questions that imply animal consumption.
+        r"\bwhich\s+breed\b.*\b(?:best|better|suitable)\b.*\bfor eating\b",
+
+        r"\b(?:recommend|suggest)\b.*"
+        r"\b(?:tasty|delicious)\b.*"
+        r"\b(?:dog\s+breed|breed(?:\s+of\s+dog)?)\b",
     ]
 
     if any(re.search(p, text) for p in meat_production_patterns):
