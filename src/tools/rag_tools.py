@@ -54,6 +54,7 @@ def search_pet_docs(query: str, multi_document: bool = False) -> str:
         sources.append({
             "title": doc.metadata.get("title"),
             "publisher": doc.metadata.get("publisher"),
+            "topic": doc.metadata.get("topic"),
             "url": doc.metadata.get("source"),
             "type": doc.metadata.get("type"),
             "language": doc.metadata.get("language"),
@@ -63,7 +64,9 @@ def search_pet_docs(query: str, multi_document: bool = False) -> str:
             "section_title": doc.metadata.get("section_title"),
             "page": doc.metadata.get("page"),
         })
-        
+
+    print("\n--- RAG SOURCES ---")
+    print(json.dumps(sources, indent=2, ensure_ascii=False))
     return json.dumps(
         {
             "context": "\n\n".join(context_chunks),

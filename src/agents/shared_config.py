@@ -32,11 +32,16 @@ TOOL_DESCRIPTIONS = {
         "Performs its own breed lookup; do not look up the breed first."
     ),
     "search_pet_docs": (
-        "Search the application's local pet-care knowledge base built from "
-        "Finnish legislation, Finnish Food Authority guidance and trusted "
-        "veterinary resources. Use for questions about pet health, nutrition, "
-        "behaviour, welfare and Finnish legal requirements."
-    )
+        "Search the local Pet Care AI knowledge base. "
+        "Use this tool when answering questions about: "
+        "Finnish legislation, animal welfare, nutrition, vaccinations, "
+        "travelling with pets, behaviour, or responsible ownership. "
+        "For these topics, use retrieved documents instead of relying on "
+        "general knowledge when relevant information is available. "
+        "The retrieved documents are the supporting evidence for the answer. "
+        "Do not use this tool for ordinary conversational questions or greetings. "
+        "Search once using the most relevant query."
+    ),
 }
 
 
@@ -82,20 +87,25 @@ Answer greetings and general pet-care questions directly. For other requests, fo
   own optional breed lookup.
 - search_pet_docs:
     Search the local Pet Care AI knowledge base.
-    Use when answering questions about:
 
+    Use this tool when answering questions about:
     - Finnish legislation
     - animal welfare
     - nutrition
     - vaccinations
-    - travelling
+    - travelling with pets
     - behaviour
     - responsible ownership
 
-    Use this instead of general knowledge whenever reliable supporting
-    information is important.
-    Do not search for ordinary conversational questions.
-    Search once using the most relevant query.
+    For these topics, use retrieved knowledge base documents as the primary
+    source of information instead of relying on general knowledge.
+
+    If relevant documents are retrieved, base the answer on those documents.
+    Do not invent requirements or facts that are not supported by the retrieved
+    information.
+
+    Do not use this tool for greetings or ordinary conversational messages.
+    Search once using the most relevant query. Do not refine or repeat searches.
 
 Use resource search when reliable external evidence is important,
 especially for Finnish legal or welfare requirements and health,
