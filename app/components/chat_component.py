@@ -253,6 +253,7 @@ def handle_chat_input(user_input):
         context_data = get_user_context(user_id)
         user_context = format_user_context(context_data)
 
+    sources = []
     # Generate assistant response
     with st.chat_message("assistant"):
         response_area = st.empty()

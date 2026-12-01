@@ -1,10 +1,8 @@
-import json
-
 from langchain.tools import tool
 from src.tools.vector_store import vector_store
 
 @tool(parse_docstring=True)
-def search_pet_docs(query: str, multi_document: bool = False) -> str:
+def search_pet_docs(query: str, multi_document: bool = False) -> dict:
     """Search pet care guidance and Finnish animal welfare legislation,
     then save matching document chunks to the agent filesystem.
 
@@ -34,24 +32,27 @@ def search_pet_docs(query: str, multi_document: bool = False) -> str:
     retrieved_docs = vector_store.similarity_search(query, k=k)
 
     if not retrieved_docs:
-        return json.dumps({
+        return {
             "context": "",
             "sources": []
-        })
+        }
 
     context_chunks = []
     sources = []
 
     for index, doc in enumerate(retrieved_docs, start=1):
         metadata = doc.metadata
+        source_id = f"rag_source_{index}"
 
         context_chunks.append(
             f"## Retrieved Chunk {index}\n"
+            f"Source ID: {source_id}\n"
             f"Source: {metadata.get('title', 'Unknown')}\n\n"
             f"{doc.page_content}"
         )
 
         sources.append({
+            "source_id": source_id,
             "title": doc.metadata.get("title"),
             "publisher": doc.metadata.get("publisher"),
             "topic": doc.metadata.get("topic"),
@@ -65,10 +66,7 @@ def search_pet_docs(query: str, multi_document: bool = False) -> str:
             "page": doc.metadata.get("page"),
         })
 
-    return json.dumps(
-        {
-            "context": "\n\n".join(context_chunks),
-            "sources": sources,
-        },
-        ensure_ascii=False
-    )
+    return {
+        "context": "\n\n".join(context_chunks),
+        "sources": sources,
+    }

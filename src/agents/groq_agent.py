@@ -72,19 +72,6 @@ async def execute_api_calls(parsed_calls, tool_registry, conversation_id=None):
                 "status": "ok",
                 "data": execution["data"],
             })
-
-            # Extract RAG metadata
-            if name == "search_pet_docs":
-                data = execution["data"]
-
-                if isinstance(data, str):
-                    data = json.loads(data)
-
-                result["sources"] = data.get(
-                    "sources",
-                    []
-                )
-
         else:
             result.update({
                 "status": execution["status"],
@@ -205,15 +192,19 @@ async def _run_groq_agent_async(
     history separately. Raw results stay in the trace/DB; compact copies go to Groq.
     """
     trace = {
-        "model": model_id, "status": "running", "answer": None, "sources": [],
+        "model": model_id, "status": "running", "answer": None,
         "turns": [], "tool_call_count": 0, "elapsed_seconds": 0.0,
         "prompt_tokens": 0, "completion_tokens": 0,
         "first_text_ms": None,
+        "sources": [],
     }
+
     started = time.perf_counter()
     phase = "initialization"
     finalizing = False
     seen_requests = set()
+    rag_used = False
+    rag_sources = []
 
     # Deterministic safety check before any LLM or MCP interaction.
     safety_intent = detect_animal_welfare_intent(question)
@@ -292,7 +283,7 @@ async def _run_groq_agent_async(
                 api_start = time.perf_counter()
                 try:
                     content, api_calls, usage, finish_reason, retry_count = _request_turn(
-                        client, request_args, emit if finalizing and on_text else None
+                        client, request_args, emit if finalizing and on_text and not rag_used else None
                     )
                     metrics["retry_count"] = retry_count
                 except Exception as exc:
@@ -307,11 +298,40 @@ async def _run_groq_agent_async(
                     trace[field] += usage.get(field, 0) or 0
 
                 if not api_calls:
-                    trace["answer"] = content.strip()
-                    trace["status"] = "truncated_answer" if finish_reason == "length" else (
-                        "final_answer" if trace["answer"] else "empty_answer")
+                    if rag_used:
+                        try:
+                            parsed_response = json.loads(content.strip())
+
+                            answer = parsed_response.get("answer", "")
+                            selected_ids = parsed_response.get("sources", [])
+
+                            if not isinstance(selected_ids, list):
+                                selected_ids = []
+
+                            trace["sources"] = [
+                                source
+                                for source in rag_sources
+                                if source.get("source_id") in selected_ids
+                            ]
+
+                            trace["answer"] = answer
+
+                        except (json.JSONDecodeError, TypeError, AttributeError):
+                            trace["answer"] = content.strip()
+                            trace["sources"] = []
+
+                    else:
+                        trace["answer"] = content.strip()
+
+                    trace["status"] = (
+                        "truncated_answer" if finish_reason == "length"
+                        else "final_answer" if trace["answer"]
+                        else "empty_answer"
+                    )
+
                     if trace["answer"]:
                         emit(trace["answer"])
+
                     break
 
                 calls = []
@@ -332,9 +352,6 @@ async def _run_groq_agent_async(
                     break
                 seen_requests.add(signature)
                 results = await execute_api_calls(calls, tool_registry=tool_registry, conversation_id=conversation_id)
-                for result in results:
-                    if result.get("sources"):
-                        trace["sources"].extend(result["sources"])
                 metrics["calls"], metrics["results"] = calls, results
                 trace["tool_call_count"] += len(calls)
                 messages.append({
@@ -344,9 +361,31 @@ async def _run_groq_agent_async(
                     }} for call in api_calls],
                 })
                 for call, result in zip(api_calls, results):
+
+                    tool_name = call.function.name
+
+                    if tool_name == "search_pet_docs":
+                        rag_used = True
+
+                        # Preserve the original RAG source metadata
+                        data = result.get("data", {})
+
+                        if isinstance(data, dict):
+                            rag_sources = data.get("sources", [])
+
+                        tool_result = result
+
+                    else:
+                        tool_result = compact_tool_result(result)
+
                     messages.append({
-                        "role": "tool", "tool_call_id": call.id,
-                        "content": json.dumps(compact_tool_result(result), ensure_ascii=False, separators=(",", ":")),
+                        "role": "tool",
+                        "tool_call_id": call.id,
+                        "content": json.dumps(
+                            tool_result,
+                            ensure_ascii=False,
+                            separators=(",", ":")
+                        ),
                     })
             else:
                 trace["status"] = "max_rounds_reached"
