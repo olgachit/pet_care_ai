@@ -4,7 +4,7 @@ from src.providers.embedding_provider import get_embeddings
 
 embeddings = get_embeddings()
 
-PERSIST_DIR = (Path(__file__).parent.parent / "resources" / "chroma_pet_care_db")
+PERSIST_DIR = (Path(__file__).parent.parent.parent / "resources" / "chroma_pet_care_db")
 COLLECTION_NAME = "pet_care_information"
 
 vector_store = Chroma(
