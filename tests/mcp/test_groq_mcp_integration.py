@@ -16,6 +16,7 @@ def test_groq_agent_connects_to_mcp_without_real_api_call():
             "search_pets_mcp",
             "get_breed_info_mcp",
             "search_pet_care_resources_mcp",
+            "search_pet_docs",
         )
     }
 
@@ -74,6 +75,7 @@ def test_groq_agent_connects_to_mcp_without_real_api_call():
             "get_breed_info_mcp",
             "search_pet_care_resources_mcp",
             "create_care_plan_tool",
+            "search_pet_docs",
         }
     finally:
         session_patcher.stop()
