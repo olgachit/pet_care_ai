@@ -1,3 +1,10 @@
+# Deepagents
+deepagents
+langchain-groq
+
+# A2A
+a2a-sdk
+
 # LangChain
 langchain
 langchain-core
@@ -35,3 +42,4 @@ mcp==2.3.0
 tavily-python
 
 pytest
+pytest-asyncio
