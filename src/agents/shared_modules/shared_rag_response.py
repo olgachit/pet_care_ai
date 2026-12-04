@@ -39,7 +39,7 @@ def requires_pet_docs(question):
     )
 
     return any(topic in question for topic in required_topics)
-
+    
 def extract_rag_sources(tool_result):
     """Extract source metadata from a successful RAG tool result."""
     data = tool_result.get("data", {})

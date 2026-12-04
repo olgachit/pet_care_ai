@@ -249,6 +249,7 @@ async def _run_groq_agent_async(
 
             # Retrieve local knowledge-base evidence before Groq when required.
             rag_context = ""
+<<<<<<< HEAD
 
             if requires_pet_docs(question):
                 phase = "rag_retrieval"
@@ -284,7 +285,45 @@ async def _run_groq_agent_async(
                 conversation_summary=conversation_summary,
                 rag_context=rag_context,
             )
+=======
+>>>>>>> 7965a314b32ca3b0caf20ca1b63f6ee7bbe8b23a
 
+            if requires_pet_docs(question):
+                phase = "rag_retrieval"
+
+                rag_result = await execute_shared_tool(
+                    name=RAG_TOOL_NAME,
+                    arguments={"query": question},
+                    tool_registry=tool_registry,
+                    conversation_id=conversation_id,
+                    validate_schema=False,
+                    error_max_length=None,
+                )
+
+                print("DEBUG RAG EXECUTION:", rag_result)
+
+                if rag_result["status"] == "success":
+                    rag_data = rag_result["data"]
+                    rag_context = rag_data.get("context", "")
+                    rag_sources = rag_data.get("sources", [])
+                    rag_used = bool(rag_context)
+
+                # Remove RAG from both registries to prevent a duplicate model call.
+                tool_registry.pop(RAG_TOOL_NAME, None)
+                groq_tool_schemas = [
+                    schema for schema in groq_tool_schemas
+                    if schema["function"]["name"] != RAG_TOOL_NAME
+                ]
+
+            phase = "build_messages"
+            messages = build_messages(
+                SYSTEM_PROMPT,
+                question,
+                history=history,
+                user_context=user_context,
+                conversation_summary=conversation_summary,
+                rag_context=rag_context,
+            )
             if max_rounds < 1 or max_tool_calls < 1:
                 raise ValueError("Agent limits must be positive")
             for turn in range(1, max_rounds + 1):
@@ -339,6 +378,7 @@ async def _run_groq_agent_async(
 
                 if not api_calls:
                     if rag_used:
+                        print("DEBUG GROQ RAW RAG RESPONSE:", content)
                         answer, sources = parse_rag_response(content, rag_sources)
                         trace["answer"] = answer
                         trace["sources"] = sources

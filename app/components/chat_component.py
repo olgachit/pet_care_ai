@@ -166,7 +166,7 @@ def summarize_with_groq(existing_summary, transcript):
         model=MODEL_ID,
         messages=messages,
         temperature=0.2,
-        max_completion_tokens=500,
+        max_completion_tokens=700,
     )
 
     return response.choices[0].message.content or ""
