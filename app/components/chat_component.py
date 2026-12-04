@@ -94,46 +94,44 @@ def display_chat_history():
                 )
 
 def display_sources(sources):
-
     if not sources:
         return
 
+    unique_sources = []
+    seen = set()
+
+    for source in sources:
+        key = source.get("url") or source.get("title") or "Unknown source"
+        if key not in seen:
+            seen.add(key)
+            unique_sources.append(source)
+
     with st.expander("Sources"):
-        for source in sources:
-
+        for source in unique_sources:
             title = source.get("title", "Unknown source")
-
             st.markdown(f"**{title}**")
 
             # Display all metadata fields
             fields = [
                 ("Publisher", "publisher"),
-                ("Type", "type"),
-                ("URL", "url"),
-                ("Language", "language"),
-                ("Original language", "original_language"),
-                ("Translation", "translation"),
                 ("Topic", "topic"),
-                ("Section", "section"),
-                ("Section title", "section_title"),
-                ("Page", "page"),
+                ("Type", "type"),
             ]
+
+            metadata_lines = []
             
             for label, key in fields:
                 value = source.get(key)
+                if value:
+                    metadata_lines.append(f"- **{label}:** {value}")
 
-                # Don't show empty metadata
-                if value is not None:
-                    if key == "url":
-                        st.markdown(
-                            f"**{label}:** "
-                            f"[Open source]({value})"
-                        )
-                    else:
-                        st.write(
-                            f"**{label}:** {value}"
-                        )
+            url = source.get("url")
+            if url:
+                metadata_lines.append(f"- **URL:** [{url}]({url})")
 
+            if metadata_lines:
+                st.markdown("\n".join(metadata_lines))
+                
             st.divider()
 
 def _build_summary_messages(existing_summary, transcript):
