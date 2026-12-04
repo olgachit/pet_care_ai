@@ -1,43 +1,76 @@
 import importlib
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from time import perf_counter
 
 import streamlit as st
 
 
 def _preload_agent_and_breeds():
-    """Warm independent resources without blocking the page or each other."""
-    # Load Groq in the background.
-    try:
-        importlib.import_module("src.agents.groq_setup")
-        importlib.import_module("src.agents.groq_agent")
-        print("PetCare AI agent modules preloaded.")
-    except Exception as exc:
-        print(f"Agent preload failed: {exc}")
+    """Warm independent resources in the background."""
 
-    from src.providers.cached_breed_provider import DEFAULT_CACHED_PROVIDERS
-
-    started = perf_counter()
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        pending = {pool.submit(provider.get_breeds): species
-                   for species, provider in DEFAULT_CACHED_PROVIDERS.items()}
-        for future in as_completed(pending):
-            species = pending[future]
-            try:
-                count = len(future.result())
-                print(f"Breed cache ready: {species}, {count} records ({perf_counter() - started:.2f}s since warmup start)")
-            except Exception as exc:
-                print(f"Breed preload failed ({species}): {exc}")
-
-    # Load Local Qwen in the background.
+    def preload_groq():
         try:
+            importlib.import_module("src.agents.groq_setup")
+            importlib.import_module("src.agents.groq_agent")
+            print("Groq module preloaded.")
+        except Exception as exc:
+            print(f"Groq preload failed: {exc}")
+
+    def preload_qwen():
+        try:
+            import torch
+
+            if not torch.cuda.is_available():
+                print("Local Qwen preload skipped: CUDA GPU unavailable.")
+                return
+
             from src.agents.qwen import load_qwen_model
-    
+
             print("Starting Local Qwen preload...")
             load_qwen_model()
         except Exception as exc:
             print(f"Local Qwen preload failed: {type(exc).__name__}: {exc}")
+
+    def preload_embeddings():
+        try:
+            from src.providers.embedding_provider import get_embeddings
+
+            get_embeddings()
+            print("Embedding model preloaded.")
+        except Exception as exc:
+            print(f"Embedding preload failed: {exc}")
+
+    from src.providers.cached_breed_provider import DEFAULT_CACHED_PROVIDERS
+
+    # Phase 1: Warm breed caches first.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        breed_tasks = {
+            pool.submit(provider.get_breeds): species
+            for species, provider in DEFAULT_CACHED_PROVIDERS.items()
+        }
+
+        for future in as_completed(breed_tasks):
+            species = breed_tasks[future]
+            try:
+                result = future.result()
+                print(f"{species} breed cache ready: {len(result)} records.")
+            except Exception as exc:
+                print(f"{species} breed cache preload failed: {exc}")
+
+    # Phase 2: Warm the agents and embedding model after breed-cache attempts finish.
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        tasks = {
+            pool.submit(preload_groq): "Groq",
+            pool.submit(preload_qwen): "Local Qwen",
+            pool.submit(preload_embeddings): "Embeddings",
+        }
+
+        for future in as_completed(tasks):
+            resource = tasks[future]
+            try:
+                future.result()
+            except Exception as exc:
+                print(f"{resource} preload failed: {exc}")
 
 
 @st.cache_resource
