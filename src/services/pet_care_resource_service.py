@@ -134,9 +134,18 @@ class PetCareResourceService:
             jurisdiction=jurisdiction,
         )
 
-        # Call Tavily once
+        # Add species and jurisdiction context to improve search relevance.
+        if species.lower() != "both":
+            search_query = f"{species} {query}"
+        else:
+            search_query = f"dog cat {query}"
+
+        if jurisdiction.strip().lower() != "finland":
+            search_query = f"{search_query} {jurisdiction}"
+
+        # Call Tavily once.
         response = self.provider.search(
-            query=query,
+            query=search_query,
             approved_domains=approved_domains,
             max_results=max_results,
         )
