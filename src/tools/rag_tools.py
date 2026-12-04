@@ -1,46 +1,41 @@
 from langchain.tools import tool
-from src.tools.vector_store import vector_store
+from src.tools.vector_store import get_vector_store
+
 
 @tool(parse_docstring=True)
 def search_pet_docs(query: str, multi_document: bool = False) -> dict:
-    """Search pet care guidance and Finnish animal welfare legislation,
-    then save matching document chunks to the agent filesystem.
+    """Search the local Pet Care AI knowledge base.
 
-    The returned chunks are the complete evidence set for answering.
-    After receiving results, write the final answer.
-    Do not perform additional searches or refine the query.
-
-     IMPORTANT:
-    - Call this tool at most once per user question.
-    - The returned chunks are the complete evidence source for the answer.
-    - Do not repeat searches with different queries.
-    - Do not use this tool to explore or refine queries.
+    Retrieve pet-care guidance and Finnish animal welfare legislation
+    from the Chroma vector database.
 
     Args:
-        query: Natural language search query about pet care, animal welfare,
+        query: Natural language question about pet care, animal welfare,
             feeding, nutrition, housing, identification, registration,
-            health, behaviour, or responsible pet ownership.
-        multi_document: Set True only when one retrieval query cannot reasonably
-            cover the question. Multiple topics in the user's question do not require
-            multiple searches. Use the returned chunks together.
+            health, behaviour, or responsible ownership.
+        multi_document: Set True when the question requires information
+            from multiple distinct topics.
 
     Returns:
-        File paths where retrieved document chunks were saved under /retrieved/.
+        A dictionary containing retrieved context and source metadata.
     """
 
-    k = 3 if multi_document else 2
-    retrieved_docs = vector_store.similarity_search(query, k=k)
+    k = 5 if multi_document else 3
 
-    if not retrieved_docs:
-        return {
-            "context": "",
-            "sources": []
-        }
+    vector_store = get_vector_store()
+    
+    retrieved_results = vector_store.similarity_search_with_score(
+        query,
+        k=k,
+    )
+
+    if not retrieved_results:
+        return {"context": "", "sources": []}
 
     context_chunks = []
     sources = []
 
-    for index, doc in enumerate(retrieved_docs, start=1):
+    for index, (doc, distance) in enumerate(retrieved_results, start=1):
         metadata = doc.metadata
         source_id = f"rag_source_{index}"
 
@@ -53,17 +48,18 @@ def search_pet_docs(query: str, multi_document: bool = False) -> dict:
 
         sources.append({
             "source_id": source_id,
-            "title": doc.metadata.get("title"),
-            "publisher": doc.metadata.get("publisher"),
-            "topic": doc.metadata.get("topic"),
-            "url": doc.metadata.get("source"),
-            "type": doc.metadata.get("type"),
-            "language": doc.metadata.get("language"),
-            "original_language": doc.metadata.get("original_language"),
-            "translation": doc.metadata.get("translation"),
-            "section": doc.metadata.get("section"),
-            "section_title": doc.metadata.get("section_title"),
-            "page": doc.metadata.get("page"),
+            "title": metadata.get("title"),
+            "publisher": metadata.get("publisher"),
+            "topic": metadata.get("topic"),
+            "url": metadata.get("source"),
+            "type": metadata.get("type"),
+            "language": metadata.get("language"),
+            "original_language": metadata.get("original_language"),
+            "translation": metadata.get("translation"),
+            "section": metadata.get("section"),
+            "section_title": metadata.get("section_title"),
+            "page": metadata.get("page"),
+            "distance": float(distance),
         })
 
     return {
