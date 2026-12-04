@@ -3,7 +3,7 @@ langchain
 langchain-core
 langchain-huggingface
 langchain-chroma
-sentence-transformers
+sentence-transformers==6.3.0
 
 # Qwen
 transformers>=4.57.0

@@ -109,7 +109,7 @@ def display_sources(sources):
     with st.expander("Sources"):
         for source in unique_sources:
             title = source.get("title", "Unknown source")
-            st.markdown(f"**{title}**")
+            st.markdown(f"Title: **{title}**")
 
             # Display all metadata fields
             fields = [
@@ -166,7 +166,7 @@ def summarize_with_groq(existing_summary, transcript):
         model=MODEL_ID,
         messages=messages,
         temperature=0.2,
-        max_completion_tokens=500,
+        max_completion_tokens=700,
     )
 
     return response.choices[0].message.content or ""
@@ -268,7 +268,7 @@ def handle_chat_input(user_input):
 
             try:
                 selected_model = st.session_state.get(
-                    "selected_ai_model", "Groq"
+                    "selected_ai_model", "Groq Hosted Qwen"
                 )
 
                 if selected_model == "Local Qwen":
@@ -299,6 +299,7 @@ def handle_chat_input(user_input):
                         on_text=render_partial,
                         reasoning_effort=REASONING_EFFORT,
                         conversation_summary=conversation_summary,
+                        verbose=True,
                     )
                     sources = result.get("sources", [])
 
@@ -340,7 +341,7 @@ def handle_chat_input(user_input):
     # Update persistent conversation memory when enough exchanges accumulate.
     try:
         selected_model = st.session_state.get(
-            "selected_ai_model", "Groq"
+            "selected_ai_model", "Groq Hosted Qwen"
         )
 
         summarize_fn = (
@@ -431,7 +432,7 @@ def show_chat(placeholder="Ask me something about pets..."):
 
         selected_model = st.radio(
             "Choose AI model:",
-            options=["Groq", "Local Qwen"],
+            options=["Groq Hosted Qwen", "Local Qwen"],
             horizontal=True,
             key="selected_ai_model",
         )
