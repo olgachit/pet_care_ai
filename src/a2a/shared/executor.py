@@ -20,21 +20,12 @@ logger = logging.getLogger(__name__)
 
 class SharedAgentExecutor(AgentExecutor):
 
-    def __init__(
-        self,
-        logic,
-        artifact_name: str,
-        error_message: str,
-    ):
+    def __init__(self, logic, artifact_name: str, error_message: str,):
         self.logic = logic
         self.artifact_name = artifact_name
         self.error_message = error_message
 
-    async def execute(
-        self,
-        context: RequestContext,
-        event_queue: EventQueue,
-    ) -> None:
+    async def execute(self, context: RequestContext, event_queue: EventQueue,) -> None:
 
         message = context.message
 
@@ -56,9 +47,7 @@ class SharedAgentExecutor(AgentExecutor):
             context_id=task.context_id,
         )
 
-        updater.update_status(
-            state=TaskState.TASK_STATE_WORKING
-        )
+        await updater.update_status(state=TaskState.TASK_STATE_WORKING)
 
         try:
             if not query.strip():
@@ -69,7 +58,7 @@ class SharedAgentExecutor(AgentExecutor):
             else:
                 result = await asyncio.to_thread(self.logic, query)
 
-            updater.add_artifact(
+            await updater.add_artifact(
                 parts=[
                     new_text_part(
                         text=str(result),
@@ -79,15 +68,12 @@ class SharedAgentExecutor(AgentExecutor):
                 name=self.artifact_name,
             )
 
-            updater.complete()
+            await updater.complete()
 
-        except Exception as error:
-            logger.warning(
-                "Agent execution failed: %s",
-                type(error).__name__,
-            )
+        except Exception:
+            logger.exception("Agent execution failed")
 
-            updater.add_artifact(
+            await updater.add_artifact(
                 parts=[
                     new_text_part(
                         text=self.error_message,
@@ -97,16 +83,7 @@ class SharedAgentExecutor(AgentExecutor):
                 name="error",
             )
 
-            updater.update_status(
-                state=TaskState.TASK_STATE_FAILED
-            )
+            await updater.update_status(state=TaskState.TASK_STATE_FAILED)
 
-    async def cancel(
-        self,
-        context: RequestContext,
-        event_queue: EventQueue,
-    ) -> None:
-
-        raise NotImplementedError(
-            "Task cancellation is not supported."
-        )
+    async def cancel(self, context: RequestContext, event_queue: EventQueue,) -> None:
+        raise NotImplementedError("Task cancellation is not supported.")
