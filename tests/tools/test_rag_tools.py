@@ -3,7 +3,6 @@ from unittest.mock import Mock
 from src.tools import rag_tools
 
 def test_search_pet_docs_calls_similarity_search(monkeypatch):
-    mock_vector_store = Mock()
 
     docs = [
         SimpleNamespace(
@@ -24,12 +23,13 @@ def test_search_pet_docs_calls_similarity_search(monkeypatch):
         )
     ]
 
-    mock_vector_store.similarity_search.return_value = docs
+    mock_vector_store = Mock()
+    mock_vector_store.similarity_search_with_score.return_value = [(docs[0], 0.1)]
 
     monkeypatch.setattr(
         rag_tools,
-        "vector_store",
-        mock_vector_store,
+        "get_vector_store",
+        lambda: mock_vector_store,
     )
 
     result = rag_tools.search_pet_docs.invoke({
@@ -37,9 +37,9 @@ def test_search_pet_docs_calls_similarity_search(monkeypatch):
         "multi_document": False,
     })
 
-    mock_vector_store.similarity_search.assert_called_once_with(
+    mock_vector_store.similarity_search_with_score.assert_called_once_with(
         "dog registration Finland",
-        k=2,
+        k=3,
     )
 
     assert len(result["sources"]) == 1
@@ -49,12 +49,12 @@ def test_search_pet_docs_calls_similarity_search(monkeypatch):
 
 def test_search_pet_docs_uses_three_documents_when_multi_document(monkeypatch):
     mock_vector_store = Mock()
-    mock_vector_store.similarity_search.return_value = []
+    mock_vector_store.similarity_search_with_score.return_value = []
 
     monkeypatch.setattr(
         rag_tools,
-        "vector_store",
-        mock_vector_store,
+        "get_vector_store",
+        lambda: mock_vector_store,
     )
 
     rag_tools.search_pet_docs.invoke({
@@ -62,19 +62,19 @@ def test_search_pet_docs_uses_three_documents_when_multi_document(monkeypatch):
         "multi_document": True,
     })
 
-    mock_vector_store.similarity_search.assert_called_once_with(
+    mock_vector_store.similarity_search_with_score.assert_called_once_with(
         "dog nutrition and registration",
-        k=3,
+        k=5,
     )
 
 def test_search_pet_docs_returns_empty_when_no_documents(monkeypatch):
     mock_vector_store = Mock()
-    mock_vector_store.similarity_search.return_value = []
+    mock_vector_store.similarity_search_with_score.return_value = []
 
     monkeypatch.setattr(
         rag_tools,
-        "vector_store",
-        mock_vector_store,
+        "get_vector_store",
+        lambda: mock_vector_store,
     )
 
     result = rag_tools.search_pet_docs.invoke({
