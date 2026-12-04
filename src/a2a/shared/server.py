@@ -1,4 +1,5 @@
 """Shared Starlette server factory for PetCare A2A agents."""
+from contextlib import asynccontextmanager
 
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
@@ -45,6 +46,11 @@ def create_agent_app(agent_card, agent_executor):
         agent_card=agent_card,
     )
 
+    @asynccontextmanager
+    async def lifespan(app):
+        yield
+        await request_handler.aclose()
+
     routes = [
         *create_agent_card_routes(agent_card),
         *create_jsonrpc_routes(request_handler, "/"),
@@ -61,5 +67,5 @@ def create_agent_app(agent_card, agent_executor):
     return Starlette(
         routes=routes,
         middleware=middleware,
-        on_shutdown=[request_handler.aclose],
+        lifespan=lifespan,
     )
