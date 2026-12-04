@@ -10,12 +10,20 @@ from src.agents.request_context import build_messages
 from src.agents.debug_logging import print_debug_details, safe_tool_name
 from src.agents.shared_modules.animal_welfare import detect_animal_welfare_intent, get_safety_response
 
-from src.agents.shared_modules.shared_config import SYSTEM_PROMPT, TOOL_DESCRIPTIONS
-from src.agents.shared_modules.shared_tools import build_shared_tool_registry
+from src.agents.shared_modules.shared_config import EVALUATION_SYSTEM_PROMPT, SYSTEM_PROMPT, TOOL_DESCRIPTIONS
+from src.agents.shared_modules.shared_tools import build_shared_tool_registry, remove_tools
 from src.agents.shared_modules.shared_execution import execute_shared_tool
-from src.agents.shared_modules.shared_rag_response import (extract_rag_sources, parse_rag_response, prepare_tool_result, 
-    requires_pet_docs,
+from src.agents.shared_modules.shared_rag_response import (
+    EXTERNAL_RESOURCE_TOOL_NAME,
     RAG_TOOL_NAME,
+    extract_rag_sources,
+    initialize_rag_trace,
+    mark_retrieved_context_supplied,
+    parse_rag_response,
+    prefetch_pet_docs,
+    prepare_tool_result,
+    record_retrieval,
+    should_prefetch,
 )
 
 
@@ -107,7 +115,7 @@ async def execute_local_call(name, arguments, tool_registry, conversation_id=Non
     if execution["status"] == "success":
         result["data"] = execution["data"]
         # Extract RAG metadata
-        if name == "search_pet_docs":
+        if name == RAG_TOOL_NAME:
             result["sources"] = extract_rag_sources(result)
     else:
         result["error"] = execution["error"]
@@ -163,7 +171,7 @@ def generate_local(messages, tool_schemas, max_new_tokens=700):
 async def _run_local_agent_async(
     question, max_rounds=3, max_tool_calls=3,
     verbose=True, conversation_id=None, history=None,
-    user_context="", conversation_summary="",
+    user_context="", conversation_summary="", rag_mode="auto",
 ):
     trace = {
         "model": MODEL_ID,
@@ -173,6 +181,7 @@ async def _run_local_agent_async(
         "sources": [],
         "tool_call_count": 0,
         "turns": [],
+        **initialize_rag_trace(rag_mode),
     }
     previous_requests = set()
     rag_used = False
@@ -205,43 +214,35 @@ async def _run_local_agent_async(
     try:
         async with petcare_mcp_session() as (mcp_client, mcp_tools):
             tool_registry, tool_schemas = build_tool_registry(mcp_tools)
+            if rag_mode != "auto":
+                tool_schemas = remove_tools(
+                    tool_registry, tool_schemas, EXTERNAL_RESOURCE_TOOL_NAME
+                )
+            if rag_mode == "off":
+                tool_schemas = remove_tools(tool_registry, tool_schemas, RAG_TOOL_NAME)
 
             rag_context = ""
 
-            if requires_pet_docs(question):
-                rag_result = await execute_shared_tool(
-                    name=RAG_TOOL_NAME,
-                    arguments={"query": question},
-                    tool_registry=tool_registry,
-                    conversation_id=conversation_id,
-                    validate_schema=False,
-                    error_max_length=None,
+            if should_prefetch(rag_mode, question):
+                rag_context, rag_sources = await prefetch_pet_docs(
+                    trace, question, tool_registry, conversation_id
                 )
+                rag_used = bool(rag_context)
 
-                if rag_result["status"] == "success":
-                    rag_data = rag_result["data"]
-                    rag_context = rag_data.get("context", "")
-                    rag_sources = rag_data.get("sources", [])
-                    rag_used = bool(rag_context)
+                if rag_used or rag_mode == "on":
+                    tool_schemas = remove_tools(tool_registry, tool_schemas, RAG_TOOL_NAME)
 
-                if rag_used:
-                    # Prevent Qwen from performing a duplicate RAG search.
-                    tool_registry.pop(RAG_TOOL_NAME, None)
-                    tool_schemas = [
-                        schema for schema in tool_schemas
-                        if schema["function"]["name"] != RAG_TOOL_NAME
-                    ]
-
-                messages = build_messages(
-                    SYSTEM_PROMPT,
-                    question,
-                    history=history,
-                    user_context=user_context,
-                    conversation_summary=conversation_summary,
-                    rag_context=rag_context,
-                )
+            messages = build_messages(
+                SYSTEM_PROMPT if rag_mode == "auto" else EVALUATION_SYSTEM_PROMPT,
+                question,
+                history=history,
+                user_context=user_context,
+                conversation_summary=conversation_summary,
+                rag_context=rag_context,
+            )
 
             for round_no in range(1, max_rounds + 1):
+                mark_retrieved_context_supplied(trace)
                 raw = generate_local(messages, tool_schemas)
                 calls, parse_error = parse_local_calls(raw)
                 turn = {
@@ -284,9 +285,9 @@ async def _run_local_agent_async(
                         conversation_id=conversation_id)
                     turn["results"].append(result)
                     
-                    if call["name"] == "search_pet_docs":
+                    if call["name"] == RAG_TOOL_NAME and RAG_TOOL_NAME in tool_registry:
                         rag_used = True
-                        rag_sources = extract_rag_sources(result)
+                        _, rag_sources = record_retrieval(trace, "model", call["arguments"], result)
 
                     tool_result = prepare_tool_result(call["name"], result)
 
@@ -342,7 +343,7 @@ async def _run_local_agent_async(
 def run_local_agent(
     question, max_rounds=3, max_tool_calls=3,
     verbose=True, conversation_id=None, history=None,
-    user_context="", conversation_summary="",
+    user_context="", conversation_summary="", rag_mode="auto",
 ):
     """Synchronous entry point for the local Qwen agent."""
 
@@ -356,5 +357,6 @@ def run_local_agent(
             history=history,
             user_context=user_context,
             conversation_summary=conversation_summary,
+            rag_mode=rag_mode,
         )
     )

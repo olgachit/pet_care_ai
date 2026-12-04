@@ -3,8 +3,65 @@
 import json
 
 from src.agents.request_context import compact_tool_result
+from src.agents.shared_modules.shared_execution import execute_shared_tool
 
 RAG_TOOL_NAME = "search_pet_docs"
+EXTERNAL_RESOURCE_TOOL_NAME = "search_pet_care_resources_mcp"
+
+
+def initialize_rag_trace(rag_mode):
+    if rag_mode not in ("auto", "on", "off"):
+        raise ValueError("rag_mode must be 'auto', 'on', or 'off'")
+    return {
+        "rag_mode": rag_mode,
+        "retrieval_attempted": False,
+        "retrieved_context_supplied": False,
+        "retrievals": [],
+    }
+
+
+def should_prefetch(rag_mode, question):
+    return rag_mode == "on" or (rag_mode == "auto" and requires_pet_docs(question))
+
+
+def record_retrieval(trace, trigger, arguments, result):
+    """Keep the original evidence for each retrieval, including unused sources."""
+    status = result["status"]
+    data = result.get("data")
+    context = data.get("context", "") if isinstance(data, dict) else ""
+    sources = extract_rag_sources(result)
+    if status in ("ok", "success"):
+        status = "success" if context else "empty"
+    trace["retrieval_attempted"] = True
+    trace["retrievals"].append({
+        "trigger": trigger,
+        "arguments": arguments,
+        "status": status,
+        "context": context,
+        "sources": sources,
+        "execution_time_ms": result["execution_time_ms"],
+        "error": result.get("error"),
+    })
+    return context, sources
+
+
+async def prefetch_pet_docs(trace, question, tool_registry, conversation_id):
+    arguments = {"query": question}
+    result = await execute_shared_tool(
+        name=RAG_TOOL_NAME,
+        arguments=arguments,
+        tool_registry=tool_registry,
+        conversation_id=conversation_id,
+    )
+    return record_retrieval(trace, "prefetch", arguments, result)
+
+
+def mark_retrieved_context_supplied(trace):
+    """Call when the accumulated messages are submitted for generation."""
+    trace["retrieved_context_supplied"] = any(
+        retrieval["context"] for retrieval in trace["retrievals"]
+    )
+
 
 def requires_pet_docs(question):
     """Check whether a question requires local PetCare knowledge-base evidence."""

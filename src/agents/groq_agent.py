@@ -8,11 +8,20 @@ from src.agents.request_context import build_messages
 from src.agents.debug_logging import print_debug_details, safe_tool_name
 from src.agents.shared_modules.animal_welfare import detect_animal_welfare_intent, get_safety_response
 
-from src.agents.shared_modules.shared_config import SYSTEM_PROMPT, TOOL_DESCRIPTIONS
-from src.agents.shared_modules.shared_tools import build_shared_tool_registry
+from src.agents.shared_modules.shared_config import EVALUATION_SYSTEM_PROMPT, SYSTEM_PROMPT, TOOL_DESCRIPTIONS
+from src.agents.shared_modules.shared_tools import build_shared_tool_registry, remove_tools
 from src.agents.shared_modules.shared_execution import execute_shared_tool
 from src.agents.shared_modules.shared_rag_response import (
-  extract_rag_sources, parse_rag_response, prepare_tool_result, requires_pet_docs, RAG_TOOL_NAME,)
+    EXTERNAL_RESOURCE_TOOL_NAME,
+    RAG_TOOL_NAME,
+    initialize_rag_trace,
+    mark_retrieved_context_supplied,
+    parse_rag_response,
+    prefetch_pet_docs,
+    prepare_tool_result,
+    record_retrieval,
+    should_prefetch,
+)
 
 def to_groq_schema(item):
     """Convert a LangChain tool description into Groq's tool format."""
@@ -187,7 +196,7 @@ def _request_turn(client, request_args, on_text=None):
 async def _run_groq_agent_async(
     client, model_id, question, max_rounds=3, max_tool_calls=3,
     verbose=True, conversation_id=None, history=None, user_context="",
-    on_text=None, reasoning_effort="none", conversation_summary="",
+    on_text=None, reasoning_effort="none", conversation_summary="", rag_mode="auto",
 ):
     """Bounded tool selection followed by concise (optionally streamed) synthesis.
 
@@ -200,6 +209,7 @@ async def _run_groq_agent_async(
         "prompt_tokens": 0, "completion_tokens": 0,
         "first_text_ms": None,
         "sources": [],
+        **initialize_rag_trace(rag_mode),
     }
 
     started = time.perf_counter()
@@ -244,38 +254,30 @@ async def _run_groq_agent_async(
         async with petcare_mcp_session() as (mcp_client, mcp_tools):
             phase = "tool_registry"
             tool_registry, groq_tool_schemas = build_tool_registry(mcp_tools)
+            if rag_mode != "auto":
+                groq_tool_schemas = remove_tools(
+                    tool_registry, groq_tool_schemas, EXTERNAL_RESOURCE_TOOL_NAME
+                )
+            if rag_mode == "off":
+                groq_tool_schemas = remove_tools(tool_registry, groq_tool_schemas, RAG_TOOL_NAME)
 
             # Retrieve local knowledge-base evidence before Groq when required.
             rag_context = ""
 
-            if requires_pet_docs(question):
+            if should_prefetch(rag_mode, question):
                 phase = "rag_retrieval"
 
-                rag_result = await execute_shared_tool(
-                    name=RAG_TOOL_NAME,
-                    arguments={"query": question},
-                    tool_registry=tool_registry,
-                    conversation_id=conversation_id,
-                    validate_schema=False,
-                    error_max_length=None,
+                rag_context, rag_sources = await prefetch_pet_docs(
+                    trace, question, tool_registry, conversation_id
                 )
-
-                if rag_result["status"] == "success":
-                    rag_data = rag_result["data"]
-                    rag_context = rag_data.get("context", "")
-                    rag_sources = rag_data.get("sources", [])
-                    rag_used = bool(rag_context)
+                rag_used = bool(rag_context)
 
                 # Remove RAG from both registries to prevent a duplicate model call.
-                tool_registry.pop(RAG_TOOL_NAME, None)
-                groq_tool_schemas = [
-                    schema for schema in groq_tool_schemas
-                    if schema["function"]["name"] != RAG_TOOL_NAME
-                ]
+                groq_tool_schemas = remove_tools(tool_registry, groq_tool_schemas, RAG_TOOL_NAME)
 
             phase = "build_messages"
             messages = build_messages(
-                SYSTEM_PROMPT,
+                SYSTEM_PROMPT if rag_mode == "auto" else EVALUATION_SYSTEM_PROMPT,
                 question,
                 history=history,
                 user_context=user_context,
@@ -320,6 +322,7 @@ async def _run_groq_agent_async(
                 phase = f"groq_request_turn_{turn}"
                 api_start = time.perf_counter()
                 try:
+                    mark_retrieved_context_supplied(trace)
                     content, api_calls, usage, finish_reason, retry_count = _request_turn(
                         client, request_args, emit if finalizing and on_text and not rag_used else None
                     )
@@ -380,13 +383,15 @@ async def _run_groq_agent_async(
                         "name": call.function.name, "arguments": call.function.arguments,
                     }} for call in api_calls],
                 })
-                for call, result in zip(api_calls, results):
+                for call, parsed_call, result in zip(api_calls, calls, results):
 
                     tool_name = call.function.name
 
-                    if tool_name == "search_pet_docs":
+                    if tool_name == RAG_TOOL_NAME and tool_name in tool_registry:
                         rag_used = True
-                        rag_sources = extract_rag_sources(result)
+                        _, rag_sources = record_retrieval(
+                            trace, "model", parsed_call["arguments"], result
+                        )
 
                     tool_result = prepare_tool_result(tool_name, result)
 
@@ -494,7 +499,7 @@ async def _run_groq_agent_async(
 def run_groq_agent(
         client, model_id, question, max_rounds=3, max_tool_calls=3,
     verbose=True, conversation_id=None, history=None, user_context="",
-    on_text=None, reasoning_effort="none", conversation_summary="",
+    on_text=None, reasoning_effort="none", conversation_summary="", rag_mode="auto",
 ):
     """Synchronous entry point for Streamlit and evaluation scripts."""
     return asyncio.run(
@@ -511,5 +516,6 @@ def run_groq_agent(
             on_text=on_text,
             reasoning_effort=reasoning_effort,
             conversation_summary=conversation_summary,
+            rag_mode=rag_mode,
         )
     )
