@@ -1,5 +1,8 @@
 import streamlit as st
 from langchain_huggingface import HuggingFaceEmbeddings
+from transformers.utils import logging as transformers_logging
+
+transformers_logging.disable_progress_bar()
 
 @st.cache_resource
 def get_embeddings():
