@@ -88,6 +88,51 @@ def display_chat_history():
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
 
+            if message["role"] == "assistant":
+                display_sources(
+                    message.get("sources", [])
+                )
+
+def display_sources(sources):
+    if not sources:
+        return
+
+    unique_sources = []
+    seen = set()
+
+    for source in sources:
+        key = source.get("url") or source.get("title") or "Unknown source"
+        if key not in seen:
+            seen.add(key)
+            unique_sources.append(source)
+
+    with st.expander("Sources"):
+        for source in unique_sources:
+            title = source.get("title", "Unknown source")
+            st.markdown(f"Title: **{title}**")
+
+            # Display all metadata fields
+            fields = [
+                ("Publisher", "publisher"),
+                ("Topic", "topic"),
+                ("Type", "type"),
+            ]
+
+            metadata_lines = []
+            
+            for label, key in fields:
+                value = source.get(key)
+                if value:
+                    metadata_lines.append(f"- **{label}:** {value}")
+
+            url = source.get("url")
+            if url:
+                metadata_lines.append(f"- **URL:** [{url}]({url})")
+
+            if metadata_lines:
+                st.markdown("\n".join(metadata_lines))
+                
+            st.divider()
 
 def _build_summary_messages(existing_summary, transcript):
     return [
@@ -121,7 +166,7 @@ def summarize_with_groq(existing_summary, transcript):
         model=MODEL_ID,
         messages=messages,
         temperature=0.2,
-        max_completion_tokens=500,
+        max_completion_tokens=700,
     )
 
     return response.choices[0].message.content or ""
@@ -137,7 +182,6 @@ def summarize_with_local_qwen(existing_summary, transcript):
         tool_schemas=[],
         max_new_tokens=256,
     )
-
 
 def handle_chat_input(user_input):
     """Process submitted text inside the message container, above the input."""
@@ -207,6 +251,7 @@ def handle_chat_input(user_input):
         context_data = get_user_context(user_id)
         user_context = format_user_context(context_data)
 
+    sources = []
     # Generate assistant response
     with st.chat_message("assistant"):
         response_area = st.empty()
@@ -223,7 +268,7 @@ def handle_chat_input(user_input):
 
             try:
                 selected_model = st.session_state.get(
-                    "selected_ai_model", "Groq"
+                    "selected_ai_model", "Groq Hosted Qwen"
                 )
 
                 if selected_model == "Local Qwen":
@@ -241,6 +286,7 @@ def handle_chat_input(user_input):
                         conversation_summary=conversation_summary,
                         verbose=False,
                     )
+                    sources = result.get("sources", [])
 
                 else:
                     result = run_groq_agent(
@@ -253,7 +299,9 @@ def handle_chat_input(user_input):
                         on_text=render_partial,
                         reasoning_effort=REASONING_EFFORT,
                         conversation_summary=conversation_summary,
+                        verbose=True,
                     )
+                    sources = result.get("sources", [])
 
                 answer = result.get("answer")
 
@@ -263,6 +311,7 @@ def handle_chat_input(user_input):
                 if result.get("status") == "truncated_answer":
                     answer += "\n\n*Response length limit reached. Ask me to expand a specific point.*"
                 response_area.markdown(answer)
+                display_sources(sources)
 
             except Exception as e:
 
@@ -273,11 +322,13 @@ def handle_chat_input(user_input):
 
                 response_area.error(answer)
 
+    st.session_state.last_sources = sources
     # Save assistant response
     st.session_state.chat_history.append(
         {
             "role": "assistant",
-            "content": answer
+            "content": answer,
+            "sources": sources
         }
     )
 
@@ -290,7 +341,7 @@ def handle_chat_input(user_input):
     # Update persistent conversation memory when enough exchanges accumulate.
     try:
         selected_model = st.session_state.get(
-            "selected_ai_model", "Groq"
+            "selected_ai_model", "Groq Hosted Qwen"
         )
 
         summarize_fn = (
@@ -381,7 +432,7 @@ def show_chat(placeholder="Ask me something about pets..."):
 
         selected_model = st.radio(
             "Choose AI model:",
-            options=["Groq", "Local Qwen"],
+            options=["Groq Hosted Qwen", "Local Qwen"],
             horizontal=True,
             key="selected_ai_model",
         )

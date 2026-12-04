@@ -110,7 +110,7 @@ def map_cat_breed(raw: dict) -> Breed:
             good_with_dogs=traits_data.get("good_with_dogs"),
             good_with_cats=traits_data.get("good_with_cats"),
             good_with_strangers=traits_data.get("good_with_strangers"),
-            hypoallergenic=traits_data.get("hypoallergenic")
+            hypoallergenic=bool(traits_data.get("hypoallergenic", 0))
         ),
 
         image=image

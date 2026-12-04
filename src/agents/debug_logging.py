@@ -21,6 +21,7 @@ _ALLOWED_ARGUMENTS = {
     "search_pet_care_resources_mcp": {
         "query", "species", "topic", "jurisdiction"
     },
+    "search_pet_docs": {"query", "multi_document"},
 }
 
 # Detect likely sensitive information, not ordinary personal pronouns.

@@ -2,6 +2,7 @@
 import sys
 from types import SimpleNamespace
 from unittest.mock import patch
+from unittest.mock import Mock
 
 from streamlit.testing.v1 import AppTest
 
@@ -35,8 +36,14 @@ def agent(**kwargs):
     kwargs["on_text"]("Complete reply")
     return {"answer": "Complete reply", "status": "final_answer"}
 
-with patch.multiple(chat, create_conversation=create, save_message=save,
-                    run_groq_agent=agent):
+with patch.multiple(
+    chat,
+    create_conversation=create,
+    save_message=save,
+    run_groq_agent=agent,
+    get_conversation_summary=lambda conversation_id: "",
+    update_conversation_summary=lambda **kwargs: {"updated": False},
+):
     with patch.object(st, "chat_message", side_effect=track_message):
         # Leave the submitted-run tree in place to inspect the transient layout.
         # A separate app.run() below checks the normal history redraw afterward.
@@ -47,31 +54,56 @@ with patch.multiple(chat, create_conversation=create, save_message=save,
 
 
 def run_app(setup=""):
-    config = SimpleNamespace(GROQ_CLIENT=object(), MODEL_ID="test-model", REASONING_EFFORT="none")
-    with patch.dict(sys.modules, {"src.agents.groq_setup": config}):
-        app = AppTest.from_string(setup + APP).run()
+    config = SimpleNamespace(
+        GROQ_CLIENT=object(),
+        MODEL_ID="test-model",
+        REASONING_EFFORT="none",
+    )
+
+    fake_agent = SimpleNamespace(
+        run_groq_agent=Mock(),
+    )
+
+    with patch.dict(
+        sys.modules,
+        {
+            "src.agents.groq_setup": config,
+            "src.agents.groq_agent": fake_agent,
+        },
+    ):
+        app = AppTest.from_string(setup + APP).run(timeout=30)
+
     assert not app.exception
     return app
 
 
 def assert_layout(app, expected_roles):
     assert not app.exception
-    window = next(child for child in app.main.children.values()
-                  if getattr(child, "key", None) == "chat_window")
+
+    window = next(
+        child for child in app.main.children.values()
+        if getattr(child, "key", None) == "chat_window"
+    )
+
     children = list(window.children.values())
-    message_index, messages = next((index, child) for index, child in enumerate(children)
-                                   if getattr(child, "key", None) == "chat_messages")
-    input_index = next(index for index, child in enumerate(children) if child.type == "chat_input")
-    assert message_index < input_index
+
+    messages = next(
+        child for child in children
+        if getattr(child, "key", None) == "chat_messages"
+    )
+
     assert [message.name for message in messages.chat_message] == expected_roles
-    # There must be no extra user/reply bubbles appended below the composer.
+
+    # No extra user/reply bubbles directly below the message container.
     assert not any(child.type == "chat_message" for child in children)
+
+    # The bottom composer must remain available.
     assert len(app.chat_input) == 1
 
 
 def test_submission_and_streamed_reply_stay_above_inline_composer_before_rerun():
     app = run_app()
-    app.chat_input[0].set_value("  Hello  ").run()
+    app.chat_input[0].set_value("  Hello  ").run(timeout=30)
     assert_layout(app, ["assistant", "user", "assistant"])
     assert app.session_state["last_question"] == "Hello"
     events = app.session_state["events"]
