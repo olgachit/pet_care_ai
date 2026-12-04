@@ -3,13 +3,16 @@ import time
 import asyncio
 import traceback
 
-from src.agents.request_context import build_messages, compact_tool_result
-from src.agents.debug_logging import print_debug_details, safe_tool_name
 from src.mcp_client.petcare_mcp_client import petcare_mcp_session
-from src.agents.animal_welfare import detect_animal_welfare_intent, get_safety_response
-from src.agents.shared_config import SYSTEM_PROMPT, TOOL_DESCRIPTIONS
-from src.agents.shared_tools import build_shared_tool_registry
-from src.agents.shared_execution import execute_shared_tool
+from src.agents.request_context import build_messages
+from src.agents.debug_logging import print_debug_details, safe_tool_name
+from src.agents.shared_modules.animal_welfare import detect_animal_welfare_intent, get_safety_response
+
+from src.agents.shared_modules.shared_config import SYSTEM_PROMPT, TOOL_DESCRIPTIONS
+from src.agents.shared_modules.shared_tools import build_shared_tool_registry
+from src.agents.shared_modules.shared_execution import execute_shared_tool
+from src.agents.shared_modules.shared_rag_response import (
+  extract_rag_sources, parse_rag_response, prepare_tool_result, requires_pet_docs, RAG_TOOL_NAME,)
 
 def to_groq_schema(item):
     """Convert a LangChain tool description into Groq's tool format."""
@@ -242,8 +245,43 @@ async def _run_groq_agent_async(
             phase = "tool_registry"
             tool_registry, groq_tool_schemas = build_tool_registry(mcp_tools)
 
+            # Retrieve local knowledge-base evidence before Groq when required.
+            rag_context = ""
+
+            if requires_pet_docs(question):
+                phase = "rag_retrieval"
+
+                rag_result = await execute_shared_tool(
+                    name=RAG_TOOL_NAME,
+                    arguments={"query": question},
+                    tool_registry=tool_registry,
+                    conversation_id=conversation_id,
+                    validate_schema=False,
+                    error_max_length=None,
+                )
+
+                if rag_result["status"] == "success":
+                    rag_data = rag_result["data"]
+                    rag_context = rag_data.get("context", "")
+                    rag_sources = rag_data.get("sources", [])
+                    rag_used = bool(rag_context)
+
+                # Remove RAG from both registries to prevent a duplicate model call.
+                tool_registry.pop(RAG_TOOL_NAME, None)
+                groq_tool_schemas = [
+                    schema for schema in groq_tool_schemas
+                    if schema["function"]["name"] != RAG_TOOL_NAME
+                ]
+
             phase = "build_messages"
-            messages = build_messages(SYSTEM_PROMPT, question, history=history, user_context=user_context, conversation_summary=conversation_summary,)
+            messages = build_messages(
+                SYSTEM_PROMPT,
+                question,
+                history=history,
+                user_context=user_context,
+                conversation_summary=conversation_summary,
+                rag_context=rag_context,
+            )
 
             if max_rounds < 1 or max_tool_calls < 1:
                 raise ValueError("Agent limits must be positive")
@@ -299,27 +337,9 @@ async def _run_groq_agent_async(
 
                 if not api_calls:
                     if rag_used:
-                        try:
-                            parsed_response = json.loads(content.strip())
-
-                            answer = parsed_response.get("answer", "")
-                            selected_ids = parsed_response.get("sources", [])
-
-                            if not isinstance(selected_ids, list):
-                                selected_ids = []
-
-                            trace["sources"] = [
-                                source
-                                for source in rag_sources
-                                if source.get("source_id") in selected_ids
-                            ]
-
-                            trace["answer"] = answer
-
-                        except (json.JSONDecodeError, TypeError, AttributeError):
-                            trace["answer"] = content.strip()
-                            trace["sources"] = []
-
+                        answer, sources = parse_rag_response(content, rag_sources)
+                        trace["answer"] = answer
+                        trace["sources"] = sources
                     else:
                         trace["answer"] = content.strip()
 
@@ -366,17 +386,9 @@ async def _run_groq_agent_async(
 
                     if tool_name == "search_pet_docs":
                         rag_used = True
+                        rag_sources = extract_rag_sources(result)
 
-                        # Preserve the original RAG source metadata
-                        data = result.get("data", {})
-
-                        if isinstance(data, dict):
-                            rag_sources = data.get("sources", [])
-
-                        tool_result = result
-
-                    else:
-                        tool_result = compact_tool_result(result)
+                    tool_result = prepare_tool_result(tool_name, result)
 
                     messages.append({
                         "role": "tool",
