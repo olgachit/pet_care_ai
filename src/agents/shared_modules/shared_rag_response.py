@@ -46,7 +46,6 @@ def extract_rag_sources(tool_result):
 
     if isinstance(data, dict):
         sources = data.get("sources", [])
-        print("DEBUG RAG SOURCES:", json.dumps(sources, indent=2, ensure_ascii=False))
 
         return sources if isinstance(sources, list) else []
 
