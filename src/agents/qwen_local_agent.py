@@ -4,14 +4,17 @@ import time
 import torch
 import asyncio
 
-from src.agents.qwen import MODEL_ID, get_qwen_resources
 from src.mcp_client.petcare_mcp_client import petcare_mcp_session
-from src.agents.request_context import build_messages, compact_tool_result
+from src.agents.qwen import MODEL_ID, get_qwen_resources
+from src.agents.request_context import build_messages
 from src.agents.debug_logging import print_debug_details, safe_tool_name
-from src.agents.animal_welfare import detect_animal_welfare_intent, get_safety_response
-from src.agents.shared_config import SYSTEM_PROMPT, TOOL_DESCRIPTIONS
-from src.agents.shared_tools import build_shared_tool_registry
-from src.agents.shared_execution import execute_shared_tool
+from src.agents.shared_modules.animal_welfare import detect_animal_welfare_intent, get_safety_response
+
+from src.agents.shared_modules.shared_config import SYSTEM_PROMPT, TOOL_DESCRIPTIONS
+from src.agents.shared_modules.shared_tools import build_shared_tool_registry
+from src.agents.shared_modules.shared_execution import execute_shared_tool
+from src.agents.shared_modules.shared_rag_response import extract_rag_sources, parse_rag_response, prepare_tool_result
+
 
 def build_tool_registry(mcp_tools):
     """Build the Qwen tool registry and provider-specific schemas."""
@@ -102,16 +105,7 @@ async def execute_local_call(name, arguments, tool_registry, conversation_id=Non
         result["data"] = execution["data"]
         # Extract RAG metadata
         if name == "search_pet_docs":
-            try:
-                parsed = json.loads(execution["data"])
-        
-                result["sources"] = parsed.get(
-                    "sources",
-                    []
-                )
-        
-            except Exception:
-                result["sources"] = []
+            result["sources"] = extract_rag_sources(result)
     else:
         result["error"] = execution["error"]
 
@@ -186,6 +180,8 @@ async def _run_local_agent_async(
         "turns": [],
     }
     previous_requests = set()
+    rag_used = False
+    rag_sources = []
     started = time.perf_counter()
 
     # Deterministic safety check before local model generation.
@@ -230,7 +226,13 @@ async def _run_local_agent_async(
                     trace["status"] = parse_error
                     break
                 if not calls:
-                    trace["answer"] = raw
+                    if rag_used:
+                        answer, sources = parse_rag_response(raw, rag_sources)
+                        trace["answer"] = answer
+                        trace["sources"] = sources
+                    else:
+                        trace["answer"] = raw
+
                     trace["status"] = "complete"
                     break
                 if trace["tool_call_count"] + len(calls) > max_tool_calls:
@@ -252,11 +254,17 @@ async def _run_local_agent_async(
                         conversation_id=conversation_id)
                     turn["results"].append(result)
                     
+                    if call["name"] == "search_pet_docs":
+                        rag_used = True
+                        rag_sources = extract_rag_sources(result)
+
+                    tool_result = prepare_tool_result(call["name"], result)
+
                     messages.append({
                         "role": "tool",
                         "name": call["name"],
                         "content": json.dumps(
-                            compact_tool_result(result),
+                            tool_result,
                             ensure_ascii=False,
                             separators=(",", ":"),
                         ),
