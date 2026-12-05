@@ -17,3 +17,13 @@ def build_shared_tool_registry(mcp_tools):
     }
 
     return all_tools, tool_registry
+
+
+def remove_tools(tool_registry, tool_schemas, *names):
+    """Remove tools from execution and model discovery together."""
+    for name in names:
+        tool_registry.pop(name, None)
+    return [
+        schema for schema in tool_schemas
+        if schema["function"]["name"] not in names
+    ]
