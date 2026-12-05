@@ -55,4 +55,10 @@ async def travel_regulations_logic(query: str) -> str:
     async with petcare_mcp_session() as (_, mcp_tools):
         result = await mcp_tools["search_pet_care_resources_mcp"].ainvoke(mcp_arguments)
 
-    return json.dumps(result, ensure_ascii=False, default=str,)
+    # Keep the response compact for the Concierge.
+    result["results"] = result.get("results", [])[:3]
+
+    for item in result["results"]:
+        item["summary"] = item.get("summary", "")[:350]
+
+    return json.dumps(result, ensure_ascii=False, default=str)
