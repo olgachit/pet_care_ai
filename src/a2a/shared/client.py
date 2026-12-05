@@ -162,6 +162,18 @@ async def send(
                 "task_id": final.id,
                 "context_id": final.context_id,
                 "state": state,
+                "artifacts": [
+                    {
+                        "artifact_id": artifact.artifact_id,
+                        "name": artifact.name,
+                        "text": "\n".join(
+                            part.text
+                            for part in artifact.parts
+                            if part.text
+                        ),
+                    }
+                    for artifact in final.artifacts
+                ],
                 "text": answer,
             }
 

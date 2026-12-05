@@ -2,6 +2,7 @@
 
 import json
 
+
 def pet_budget_logic(query: str) -> str:
     """Calculate monthly and annual pet costs from supplied amounts."""
 
@@ -21,29 +22,56 @@ def pet_budget_logic(query: str) -> str:
 
         currency = arguments.get("currency", "EUR")
 
-        if not isinstance(currency, str) or len(currency) != 3 or not currency.isalpha():
-            raise ValueError("currency must be a 3-letter currency code, such as EUR, USD, or JPY.")
+        if (
+            not isinstance(currency, str)
+            or len(currency) != 3
+            or not currency.isalpha()
+        ):
+            raise ValueError("currency must be a 3-letter currency code.")
 
         currency = currency.upper()
 
-        allowed_arguments = {
+        fields = (
             "monthly_food",
             "monthly_supplies",
             "monthly_insurance",
             "annual_vet",
             "annual_grooming",
             "annual_other",
-        }
+        )
 
-        unknown = set(arguments) - allowed_arguments - {"currency"}
+        unknown = set(arguments) - set(fields) - {"currency"}
+
         if unknown:
             raise ValueError(f"Unsupported budget fields: {sorted(unknown)}")
 
-        costs = {}
-        for field in allowed_arguments:
-            value = arguments.get(field, 0)
+        missing = [
+            field for field in fields
+            if field not in arguments or arguments[field] is None
+        ]
 
-            if isinstance(value, bool) or not isinstance(value, (int, float)):
+        if missing:
+            return json.dumps(
+                {
+                    "status": "needs_input",
+                    "currency": currency,
+                    "missing_fields": missing,
+                    "message": (
+                        "Actual cost figures are required. "
+                        "Do not treat missing costs as zero."
+                    ),
+                },
+                ensure_ascii=False,
+            )
+
+        costs = {}
+
+        for field in fields:
+            value = arguments[field]
+
+            if isinstance(value, bool) or not isinstance(
+                value, (int, float)
+            ):
                 raise ValueError(f"{field} must be a number.")
 
             if value < 0:
@@ -85,4 +113,7 @@ def pet_budget_logic(query: str) -> str:
         return json.dumps(result, ensure_ascii=False)
 
     except Exception as error:
-        return json.dumps({"error": str(error)}, ensure_ascii=False)
+        return json.dumps(
+            {"error": str(error)},
+            ensure_ascii=False,
+        )

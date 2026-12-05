@@ -9,7 +9,11 @@ def test_calculate_budget_in_usd():
             "arguments": {
                 "currency": "USD",
                 "monthly_food": 60,
+                "monthly_supplies": 0,
+                "monthly_insurance": 0,
                 "annual_vet": 240,
+                "annual_grooming": 0,
+                "annual_other": 0,
             },
         }))
     )
@@ -24,7 +28,14 @@ def test_reject_negative_cost():
     result = json.loads(
         pet_budget_logic(json.dumps({
             "action": "calculate_budget",
-            "arguments": {"monthly_food": -10},
+            "arguments": {
+                "monthly_food": -10,
+                "monthly_supplies": 0,
+                "monthly_insurance": 0,
+                "annual_vet": 0,
+                "annual_grooming": 0,
+                "annual_other": 0,
+            },
         }))
     )
 

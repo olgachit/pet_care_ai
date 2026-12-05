@@ -96,7 +96,11 @@ async def test_pet_budget_a2a_request():
         "arguments": {
             "currency": "USD",
             "monthly_food": 60,
+            "monthly_supplies": 0,
+            "monthly_insurance": 0,
             "annual_vet": 240,
+            "annual_grooming": 0,
+            "annual_other": 0,
         },
     }
 
