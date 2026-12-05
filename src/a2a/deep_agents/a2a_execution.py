@@ -1,0 +1,215 @@
+"""A2A execution bridge for PetCare Deep Agents."""
+
+import json
+
+from src.a2a.shared.client import send
+from src.a2a.shared.config import HOST, AGENT_PORTS
+
+
+def build_a2a_execution_tools():
+    """Create callable bridges to the four A2A specialist agents."""
+
+    async def search_pets(
+        species: str = "both",
+        hypoallergenic: bool = False,
+        apartment_friendly: int | None = None,
+        max_weight_kg: float | None = None,
+        max_shedding: int | None = None,
+        energy_level: int | None = None,
+        temperament: str | None = None,
+    ) -> dict:
+        """Search for suitable dog or cat breeds."""
+
+        arguments = {
+            "species": species,
+            "hypoallergenic": hypoallergenic,
+            "apartment_friendly": apartment_friendly,
+            "max_weight_kg": max_weight_kg,
+            "max_shedding": max_shedding,
+            "energy_level": energy_level,
+            "temperament": temperament,
+        }
+
+        return await _consult_specialist(
+            "breed_adoption",
+            "search_pets",
+            arguments,
+        )
+
+
+    async def get_breed_info(species: str, name: str) -> dict:
+        """Retrieve detailed information about a specific breed."""
+
+        return await _consult_specialist(
+            "breed_adoption",
+            "get_breed_info",
+            {
+                "species": species,
+                "name": name,
+            },
+        )
+
+    async def consult_health_care_agent(
+        query: str,
+        species: str = "both",
+        topic: str = "general",
+        jurisdiction: str = "Finland",
+    ) -> dict:
+        """Search trusted pet health and care resources."""
+
+        arguments = {
+            "query": query,
+            "species": species,
+            "topic": topic,
+            "jurisdiction": jurisdiction,
+        }
+
+        return await _consult_specialist(
+            "health_care",
+            "search_care_resources",
+            arguments,
+        )
+
+    async def consult_pet_budget_agent(
+        monthly_food: float | None = None,
+        monthly_supplies: float | None = None,
+        monthly_insurance: float | None = None,
+        annual_vet: float | None = None,
+        annual_grooming: float | None = None,
+        annual_other: float | None = None,
+        currency: str = "EUR",
+    ) -> dict:
+        """Calculate pet ownership costs.
+
+        All amounts must use the same currency.
+        """
+
+        arguments = {
+            "monthly_food": monthly_food,
+            "monthly_supplies": monthly_supplies,
+            "monthly_insurance": monthly_insurance,
+            "annual_vet": annual_vet,
+            "annual_grooming": annual_grooming,
+            "annual_other": annual_other,
+            "currency": currency,
+        }
+
+        return await _consult_specialist(
+            "pet_budget",
+            "calculate_budget",
+            arguments,
+        )
+
+    async def consult_travel_regulations_agent(
+        query: str,
+        species: str = "both",
+        jurisdiction: str = "Finland",
+    ) -> dict:
+        """Search pet travel requirements and regulations."""
+
+        arguments = {
+            "query": query,
+            "species": species,
+            "jurisdiction": jurisdiction,
+        }
+
+        return await _consult_specialist(
+            "travel_regulations",
+            "search_travel_requirements",
+            arguments,
+        )
+
+    return [
+        search_pets,
+        get_breed_info,
+        consult_health_care_agent,
+        consult_pet_budget_agent,
+        consult_travel_regulations_agent,
+    ]
+
+
+
+async def _consult_specialist(
+    specialist: str,
+    action: str,
+    arguments: dict,
+) -> dict:
+    """Send a structured request to a registered A2A specialist."""
+
+    if not isinstance(action, str) or not action.strip():
+        raise ValueError("Action must be a non-empty string.")
+
+    if not isinstance(arguments, dict):
+        raise ValueError("Arguments must be a dictionary.")
+
+    allowed_actions = {
+        "breed_adoption": {
+            "search_pets",
+            "get_breed_info",
+        },
+        "health_care": {
+            "search_care_resources",
+        },
+        "pet_budget": {
+            "calculate_budget",
+        },
+        "travel_regulations": {
+            "search_travel_requirements",
+        },
+    }
+
+    if specialist not in allowed_actions:
+        raise ValueError("Unknown specialist.")
+
+    if action not in allowed_actions[specialist]:
+        raise ValueError(
+            f"Unsupported action '{action}' for {specialist}."
+        )
+
+    url = f"http://{HOST}:{AGENT_PORTS[specialist]}/"
+
+    request = {
+        "action": action,
+        "arguments": arguments,
+    }
+
+    print("\n" + "=" * 60, flush=True)
+    print(f"[A2A] Calling specialist: {specialist}", flush=True)
+    print(f"[A2A] Action: {action}", flush=True)
+    print(
+        f"[A2A] Arguments: "
+        f"{json.dumps(arguments, ensure_ascii=False)}",
+        flush=True,
+    )
+
+    try:
+        result = await send(
+            url,
+            json.dumps(request, ensure_ascii=False),
+        )
+
+    except Exception as exc:
+        print(
+            f"[A2A] FAILED: {specialist} — "
+            f"{type(exc).__name__}: {exc}",
+            flush=True,
+        )
+        print("=" * 60 + "\n", flush=True)
+        raise
+
+    print(f"[A2A] COMPLETED: {specialist}", flush=True)
+
+    if isinstance(result, dict):
+        print(
+            f"[A2A] Task ID: {result.get('task_id', 'Not provided')}",
+            flush=True,
+        )
+        print(
+            f"[A2A] Specialist response: "
+            f"{result.get('text', json.dumps(result, ensure_ascii=False, default=str))}",
+            flush=True,
+        )
+
+    print("=" * 60 + "\n", flush=True)
+
+    return result

@@ -1,7 +1,9 @@
 import streamlit as st
 import uuid
+import json
 from time import monotonic
 
+from src.a2a.deep_agents.deep_agent_setup import CONCIERGE_MODELS
 from src.agents.groq_agent import run_groq_agent
 from src.agents.groq_setup import GROQ_CLIENT, MODEL_ID, REASONING_EFFORT
 from src.database.database_service import create_conversation, save_message, get_messages, get_user_conversation, get_conversation_summary
@@ -81,6 +83,119 @@ def start_new_chat():
     ]
 
 
+def extract_agent_activity(messages):
+    """Extract actual tool calls and results from a Deep Agents run."""
+
+    activity = []
+
+    for message in messages:
+        # Capture tool calls made by the Concierge.
+        for tool_call in getattr(message, "tool_calls", []) or []:
+            activity.append({
+                "name": tool_call.get("name", "Unknown tool"),
+                "arguments": tool_call.get("args", {}),
+                "result": None,
+            })
+
+        # Capture the corresponding tool results.
+        if message.__class__.__name__ == "ToolMessage":
+            name = getattr(message, "name", "Unknown tool")
+            raw_result = getattr(message, "content", "")
+
+            try:
+                parsed_result = (
+                    json.loads(raw_result)
+                    if isinstance(raw_result, str)
+                    else raw_result
+                )
+            except (json.JSONDecodeError, TypeError):
+                parsed_result = raw_result
+
+            # Match this result to the most recent unanswered call.
+            matching_call = next(
+                (
+                    item for item in reversed(activity)
+                    if item["name"] == name and item["result"] is None
+                ),
+                None,
+            )
+
+            if matching_call:
+                matching_call["result"] = parsed_result
+            else:
+                activity.append({
+                    "name": name,
+                    "arguments": {},
+                    "result": parsed_result,
+                })
+
+    return activity
+
+def display_agent_activity(activity):
+    """Display actual Deep Agents tool calls and results."""
+
+    if not activity:
+        return
+
+    tool_names = {
+        "consult_pet_budget_agent": "Pet Budget Specialist",
+        "consult_health_care_agent": "Health & Care Specialist",
+        "consult_travel_regulations_agent": "Travel & Regulations Specialist",
+        "search_pets": "Breed & Adoption Specialist",
+        "get_breed_info": "Breed Information Specialist",
+        "task": "Reviewer",
+    }
+
+    with st.expander("Agent Activity"):
+        for item in activity:
+            name = item.get("name", "Unknown tool")
+            title = tool_names.get(name, name)
+
+            st.markdown(f"**{title}**")
+
+            arguments = item.get("arguments", {})
+            if arguments:
+                st.caption("Arguments")
+                st.json(arguments)
+
+            result = item.get("result")
+
+            if result is None:
+                st.info("Waiting for result.")
+                continue
+
+            if isinstance(result, dict):
+                task_id = result.get("task_id")
+                state = result.get("state")
+
+                if task_id:
+                    st.caption(f"Task ID: {task_id}")
+
+                if state:
+                    st.caption(f"Task state: {state}")
+
+                specialist_text = result.get("text")
+
+                if specialist_text:
+                    st.markdown("**Specialist result**")
+
+                    try:
+                        parsed_text = json.loads(specialist_text)
+                        st.code(
+                            json.dumps(parsed_text, indent=2, ensure_ascii=False),
+                            language="json",
+                        )
+                    except (json.JSONDecodeError, TypeError):
+                        st.write(specialist_text)
+
+                elif not specialist_text:
+                    st.json(result)
+
+            else:
+                st.write(result)
+
+            st.divider()
+
 def display_chat_history():
 
     for message in st.session_state.chat_history:
@@ -89,9 +204,9 @@ def display_chat_history():
             st.markdown(message["content"])
 
             if message["role"] == "assistant":
-                display_sources(
-                    message.get("sources", [])
-                )
+                display_sources(message.get("sources", []))
+                display_agent_activity(message.get("agent_activity", []))
+
 
 def display_sources(sources):
     if not sources:
@@ -183,6 +298,11 @@ def summarize_with_local_qwen(existing_summary, transcript):
         max_new_tokens=256,
     )
 
+@st.cache_resource
+def get_deep_agents_concierge(model_name):
+    from src.a2a.deep_agents.concierge import create_petcare_concierge
+    return create_petcare_concierge(model_name)
+
 def handle_chat_input(user_input):
     """Process submitted text inside the message container, above the input."""
 
@@ -252,6 +372,8 @@ def handle_chat_input(user_input):
         user_context = format_user_context(context_data)
 
     sources = []
+    agent_activity = []
+    
     # Generate assistant response
     with st.chat_message("assistant"):
         response_area = st.empty()
@@ -268,10 +390,54 @@ def handle_chat_input(user_input):
 
             try:
                 selected_model = st.session_state.get(
-                    "selected_ai_model", "Groq Hosted Qwen"
+                    "active_ai_assistant",
+                    st.session_state.get("selected_ai_model", "Groq-hosted Qwen"),
                 )
 
-                if selected_model == "Local Qwen":
+                if selected_model == "Deep Agents Concierge":
+                    selected_concierge_label = st.session_state.get(
+                        "selected_concierge_model",
+                        next(iter(CONCIERGE_MODELS)),
+                    )
+
+                    concierge_model_name = CONCIERGE_MODELS[selected_concierge_label]
+
+                    agent = get_deep_agents_concierge(concierge_model_name)
+
+                    import asyncio
+
+                    result = asyncio.run(
+                        agent.ainvoke(
+                            {
+                                "messages": [
+                                    {
+                                        "role": "user",
+                                        "content": user_input,
+                                    }
+                                ]
+                            }
+                        )
+                    )
+
+                    agent_activity = extract_agent_activity(result["messages"])
+
+                    answer_message = result["messages"][-1]
+                    print("\n========== DEEP AGENT EXECUTION TRACE ==========")
+
+                    for message in result["messages"]:
+                        print("\nMessage type:", type(message).__name__)
+                        print("Name:", getattr(message, "name", None))
+                        print("Tool calls:", getattr(message, "tool_calls", None))
+                        print("Content:", getattr(message, "content", None))
+
+                    print("================================================\n")
+
+                    result = {
+                        "answer": answer_message.content,
+                        "sources": [],
+                    }
+
+                elif selected_model == "Local Qwen":
                     # Import and load Qwen only when the user selects it.
                     from src.agents.qwen import load_qwen_model
                     from src.agents.qwen_local_agent import run_local_agent
@@ -310,8 +476,10 @@ def handle_chat_input(user_input):
 
                 if result.get("status") == "truncated_answer":
                     answer += "\n\n*Response length limit reached. Ask me to expand a specific point.*"
+
                 response_area.markdown(answer)
                 display_sources(sources)
+                display_agent_activity(agent_activity)
 
             except Exception as e:
 
@@ -328,7 +496,8 @@ def handle_chat_input(user_input):
         {
             "role": "assistant",
             "content": answer,
-            "sources": sources
+            "sources": sources,
+            "agent_activity": agent_activity
         }
     )
 
@@ -341,7 +510,7 @@ def handle_chat_input(user_input):
     # Update persistent conversation memory when enough exchanges accumulate.
     try:
         selected_model = st.session_state.get(
-            "selected_ai_model", "Groq Hosted Qwen"
+            "selected_ai_model", "Groq-hosted Qwen"
         )
 
         summarize_fn = (
@@ -401,6 +570,16 @@ def load_conversation(conversation_id):
 
     return True
 
+def select_direct_assistant():
+    st.session_state["active_ai_assistant"] = (
+        st.session_state["selected_ai_model"]
+    )
+
+
+def select_concierge_model():
+    if st.session_state["selected_concierge_model"] != "Select a Concierge model...":
+        st.session_state["active_ai_assistant"] = "Deep Agents Concierge"
+
 
 def show_chat(placeholder="Ask me something about pets..."):
     apply_chat_styles()
@@ -430,12 +609,85 @@ def show_chat(placeholder="Ask me something about pets..."):
             key="petcare_chat_input",
         )
 
-        selected_model = st.radio(
-            "Choose AI model:",
-            options=["Groq Hosted Qwen", "Local Qwen"],
-            horizontal=True,
-            key="selected_ai_model",
+        # Default assistant selections
+        st.session_state.setdefault(
+            "active_ai_assistant",
+            "Groq-hosted Qwen",
         )
+        st.session_state.setdefault(
+            "selected_ai_model",
+            "Groq-hosted Qwen",
+        )
+        st.session_state.setdefault(
+            "selected_concierge_model",
+            next(iter(CONCIERGE_MODELS)),
+        )
+
+        left_space, direct_col, concierge_col, right_space = st.columns(
+            [1, 1.25, 1.25, 1],
+            gap="medium",
+        )
+
+        # Direct AI panel
+        with direct_col:
+            with st.container(border=True, key="direct_ai_card"):
+                st.markdown("**Direct AI**")
+
+                option_cols = st.columns(2, gap="small")
+
+                for col, model, label in zip(
+                    option_cols,
+                    ["Groq-hosted Qwen", "Local Qwen"],
+                    ["Groq Qwen", "Local Qwen"],
+                ):
+                    with col:
+                        is_selected = (
+                            st.session_state["active_ai_assistant"] == model
+                        )
+
+                        if st.button(
+                            f"{'✓ ' if is_selected else ''}{label}",
+                            key=f"select_{model.lower().replace(' ', '_').replace('-', '_')}",
+                            type="primary" if is_selected else "secondary",
+                            use_container_width=True,
+                        ):
+                            st.session_state["active_ai_assistant"] = model
+                            st.session_state["selected_ai_model"] = model
+                            st.rerun()
+
+        # Deep Agents Concierge panel
+        with concierge_col:
+            with st.container(border=True, key="concierge_ai_card"):
+                st.markdown("**Deep Agents Concierge**")
+
+                option_cols = st.columns(2, gap="small")
+
+                for col, model_label in zip(
+                    option_cols,
+                    CONCIERGE_MODELS,
+                ):
+                    with col:
+                        is_selected = (
+                            st.session_state["active_ai_assistant"]
+                            == "Deep Agents Concierge"
+                            and st.session_state["selected_concierge_model"]
+                            == model_label
+                        )
+
+                        if st.button(
+                            f"{'✓ ' if is_selected else ''}{model_label}",
+                            key=f"select_concierge_{model_label.lower().replace(' ', '_')}",
+                            type="primary" if is_selected else "secondary",
+                            use_container_width=True,
+                        ):
+                            st.session_state["active_ai_assistant"] = (
+                                "Deep Agents Concierge"
+                            )
+                            st.session_state["selected_concierge_model"] = (
+                                model_label
+                            )
+                            st.rerun()
+
     
     pending_prompt = st.session_state.pop(
         "pending_chat_prompt", None

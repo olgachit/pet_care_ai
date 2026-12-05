@@ -40,4 +40,4 @@ REASONING_EFFORT = os.getenv("GROQ_REASONING_EFFORT", "none")
 # a clear retry message; the user can retry explicitly after a rate limit.
 GROQ_CLIENT = Groq(api_key=GROQ_API_KEY, timeout=30.0, max_retries=0)
 
-print(f"Groq client ready. Model: {MODEL_ID}")
+print(f"Groq-hosted Qwen ready. Model: {MODEL_ID}")

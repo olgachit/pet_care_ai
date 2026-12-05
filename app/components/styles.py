@@ -972,6 +972,81 @@ def apply_global_styles():
         .st-key-login-required-message [data-testid="stMarkdownContainer"] p {
             color: #2E1801 !important;
         }
- 
+        
+        /* ==========================================
+        COMPACT GLASS AI SELECTION PANELS
+        ========================================== */
+
+        .st-key-direct_ai_card,
+        .st-key-concierge_ai_card {
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(255, 253, 249, 0.88),
+                    rgba(255, 243, 233, 0.72)
+                ) padding-box,
+                conic-gradient(
+                    from 0deg,
+                    #F3A995,
+                    #D6B4F0,
+                    #A9D9E5,
+                    #F4D49B,
+                    #F3A995
+                ) border-box !important;
+
+            border: 1.5px solid transparent !important;
+            border-radius: 15px !important;
+            padding: 10px 12px 8px;
+
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+
+            box-shadow: 0 5px 16px rgba(73, 61, 50, 0.06);
+        }
+
+        /* Panel headings */
+        .st-key-direct_ai_card strong,
+        .st-key-concierge_ai_card strong {
+            color: #3F3F3F;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        /* Compact model buttons */
+        .st-key-direct_ai_card button,
+        .st-key-concierge_ai_card button {
+            min-height: 36px !important;
+            padding: 5px 7px !important;
+            border-radius: 9px !important;
+            font-size: 0.82rem !important;
+            font-weight: 600 !important;
+            white-space: nowrap !important;
+        }
+
+        /* Selected model */
+        .st-key-direct_ai_card button[kind="primary"],
+        .st-key-concierge_ai_card button[kind="primary"] {
+            background: #E2ECE4 !important;
+            color: #26352C !important;
+            border: 1px solid #97B8A5 !important;
+            box-shadow: 0 2px 6px rgba(73, 61, 50, 0.07);
+        }
+
+        /* Unselected model */
+        .st-key-direct_ai_card button[kind="secondary"],
+        .st-key-concierge_ai_card button[kind="secondary"] {
+            background: rgba(255, 255, 255, 0.55) !important;
+            color: #494949 !important;
+            border: 1px solid rgba(212, 128, 83, 0.22) !important;
+            box-shadow: none !important;
+        }
+
+        /* Hover */
+        .st-key-direct_ai_card button[kind="secondary"]:hover,
+        .st-key-concierge_ai_card button[kind="secondary"]:hover {
+            background: rgba(245, 210, 174, 0.45) !important;
+            border-color: #D48053 !important;
+        }
+
     </style>
     """, unsafe_allow_html=True)
