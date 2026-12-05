@@ -974,78 +974,100 @@ def apply_global_styles():
         }
         
         /* ==========================================
-        COMPACT GLASS AI SELECTION PANELS
+        AI PANELS
         ========================================== */
-
-        .st-key-direct_ai_card,
-        .st-key-concierge_ai_card {
+        .stVerticalBlock.st-key-direct_ai_card,
+        .stVerticalBlock.st-key-concierge_ai_card {
             background:
-                linear-gradient(
-                    135deg,
-                    rgba(255, 253, 249, 0.88),
-                    rgba(255, 243, 233, 0.72)
-                ) padding-box,
+                linear-gradient(rgba(38, 40, 42, 0.62), rgba(38, 40, 42, 0.62)) padding-box,
                 conic-gradient(
-                    from 0deg,
-                    #F3A995,
-                    #D6B4F0,
-                    #A9D9E5,
-                    #F4D49B,
-                    #F3A995
-                ) border-box !important;
+                    from 180deg,
+                    #B8C5CC,
+                    #F0E4D2,
+                    #9EADB6,
+                    #B8C5CC
+                ) border-box;
 
             border: 1.5px solid transparent !important;
-            border-radius: 15px !important;
-            padding: 10px 12px 8px;
-
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-
-            box-shadow: 0 5px 16px rgba(73, 61, 50, 0.06);
+            border-radius: 16px !important;
+            padding: 10px 12px 8px !important;
+            box-shadow:
+                0 8px 24px rgba(35, 29, 25, 0.14),
+                inset 0 1px 1px rgba(255, 255, 255, 0.16);
+            transition: box-shadow 0.2s ease;
+            backdrop-filter: blur(18px) saturate(140%);
+            -webkit-backdrop-filter: blur(18px) saturate(140%);
         }
 
         /* Panel headings */
-        .st-key-direct_ai_card strong,
-        .st-key-concierge_ai_card strong {
-            color: #3F3F3F;
+        .stVerticalBlock.st-key-direct_ai_card strong,
+        .stVerticalBlock.st-key-concierge_ai_card strong {
+            color: #FFFDF9 !important;
             font-size: 0.95rem;
             font-weight: 700;
         }
 
         /* Compact model buttons */
-        .st-key-direct_ai_card button,
-        .st-key-concierge_ai_card button {
+        .stVerticalBlock.st-key-direct_ai_card button,
+        .stVerticalBlock.st-key-concierge_ai_card button {
             min-height: 36px !important;
             padding: 5px 7px !important;
-            border-radius: 9px !important;
+            border-radius: 10px !important;
             font-size: 0.82rem !important;
             font-weight: 600 !important;
-            white-space: nowrap !important;
         }
 
         /* Selected model */
-        .st-key-direct_ai_card button[kind="primary"],
-        .st-key-concierge_ai_card button[kind="primary"] {
-            background: #E2ECE4 !important;
-            color: #26352C !important;
-            border: 1px solid #97B8A5 !important;
-            box-shadow: 0 2px 6px rgba(73, 61, 50, 0.07);
+        .stVerticalBlock.st-key-direct_ai_card button[kind="primary"],
+        .stVerticalBlock.st-key-concierge_ai_card button[kind="primary"] {
+            background: #E1E5E8 !important;
+            color: #25282A !important;
+            border: 1.5px solid #FFFFFF !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+        }
+
+        .stVerticalBlock.st-key-direct_ai_card button[kind="primary"] p,
+        .stVerticalBlock.st-key-concierge_ai_card button[kind="primary"] p {
+            color: #25282A !important;
+            font-weight: 700 !important;
         }
 
         /* Unselected model */
-        .st-key-direct_ai_card button[kind="secondary"],
-        .st-key-concierge_ai_card button[kind="secondary"] {
-            background: rgba(255, 255, 255, 0.55) !important;
-            color: #494949 !important;
-            border: 1px solid rgba(212, 128, 83, 0.22) !important;
-            box-shadow: none !important;
+        .stVerticalBlock.st-key-direct_ai_card button[kind="secondary"],
+        .stVerticalBlock.st-key-concierge_ai_card button[kind="secondary"] {
+            background: rgba(25, 27, 29, 0.55) !important;
+            color: #FFFDF9 !important;
+            border: 1px solid rgba(255, 255, 255, 0.28) !important;
+            box-shadow: none;
         }
 
-        /* Hover */
-        .st-key-direct_ai_card button[kind="secondary"]:hover,
-        .st-key-concierge_ai_card button[kind="secondary"]:hover {
-            background: rgba(245, 210, 174, 0.45) !important;
-            border-color: #D48053 !important;
+        .stVerticalBlock.st-key-direct_ai_card button[kind="secondary"] p,
+        .stVerticalBlock.st-key-concierge_ai_card button[kind="secondary"] p {
+            color: #FFFDF9 !important;
+        }
+
+        /* Smooth button movement */
+        .stVerticalBlock.st-key-direct_ai_card button,
+        .stVerticalBlock.st-key-concierge_ai_card button {
+            transition:
+                transform 0.18s ease,
+                box-shadow 0.18s ease,
+                background-color 0.18s ease,
+                border-color 0.18s ease;
+        }
+
+        /* Lift on hover */
+        .stVerticalBlock.st-key-direct_ai_card button:hover,
+        .stVerticalBlock.st-key-concierge_ai_card button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+        }
+
+        /* Unselected hover */
+        .stVerticalBlock.st-key-direct_ai_card button[kind="secondary"]:hover,
+        .stVerticalBlock.st-key-concierge_ai_card button[kind="secondary"]:hover {
+            background: rgba(255, 255, 255, 0.22) !important;
+            border-color: #ebf21b !important;
         }
 
     </style>
