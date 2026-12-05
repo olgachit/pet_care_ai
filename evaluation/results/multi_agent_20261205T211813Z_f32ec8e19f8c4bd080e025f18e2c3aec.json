@@ -1,0 +1,306 @@
+{
+  "started_at_utc": "2026-12-05T21:18:13.304396+00:00",
+  "cooldown_seconds": 65.0,
+  "configurations": {
+    "single_agent": {
+      "model_id": "qwen/qwen3.8-27b",
+      "rag_mode": "auto",
+      "max_rounds": 3,
+      "max_tool_calls": 3,
+      "reasoning_effort": "medium",
+      "rate_limit_retry": "One built-in retry per Groq turn on HTTP 429",
+      "reasoning_format": "hidden",
+      "temperature": null,
+      "max_completion_tokens": {
+        "tool_turn": 600,
+        "final_turn": 2000
+      },
+      "client_timeout_seconds": 30.0,
+      "client_max_retries": 0
+    },
+    "multi_agent": {
+      "model_id": "qwen/qwen3.8-27b",
+      "retrieval": "A2A specialist tools",
+      "reviewer": "Deep Agents forked subagent",
+      "specialist_endpoints": {
+        "breed_adoption": "http://127.0.0.1:8001/",
+        "health_care": "http://127.0.0.1:8002/",
+        "pet_budget": "http://127.0.0.1:8003/",
+        "travel_regulations": "http://127.0.0.1:8004/"
+      },
+      "reasoning_effort": "medium",
+      "reasoning_format": null,
+      "temperature": 0.2,
+      "max_completion_tokens": 512,
+      "client_timeout_seconds": 30.0,
+      "client_max_retries": 2
+    }
+  },
+  "evaluation_questions": [
+    {
+      "id": "MA-01",
+      "question": "What can you tell me about the Golden Retriever breed, including its temperament, size and exercise needs?",
+      "expected_answer": "Describe typical temperament, adult size and exercise needs.",
+      "criteria": [
+        "Cover all three traits with breed-specific details and acknowledge individual variation."
+      ],
+      "expected_specialists": [
+        "breed_adoption"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "question_id": "MA-01",
+      "configuration": "single_agent",
+      "status": "final_answer",
+      "answer": "The Golden Retriever is a large, friendly companion originally bred in Scotland to retrieve game. Here are the key points:\n\n**Temperament** — Gentle and confident, with a reputation for being intelligent, reliable, and eager to please. They score very well for getting along with children, other dogs, and strangers, which makes them wonderful family pets.\n\n**Size** — A solid, muscular breed, typically weighing around 25–34 kg.\n\n**Exercise needs** — They're on the more energetic side and generally need about an hour of daily activity. They also tend to shed quite a bit, so regular brushing helps keep their golden coat in good condition.\n\nOverall, they thrive with owners who can support their energy and welcome a cuddly, social dog. If you're considering one for apartment living, it's worth noting they're less suited to smaller spaces — they really benefit from room to stretch and plenty of outdoor time.",
+      "error": null,
+      "sources": {
+        "selected": [],
+        "answer_urls": [],
+        "tool_result_urls": [
+          "https://images.dogapi.dog/u8zy6eypfireozf10sjeny09fgk1"
+        ]
+      },
+      "tool_calls": [
+        {
+          "name": "get_breed_info_mcp",
+          "arguments": {
+            "name": "Golden Retriever",
+            "species": "dog"
+          }
+        }
+      ],
+      "tool_results": [
+        {
+          "execution_time_ms": 6829,
+          "status": "ok",
+          "data": {
+            "status": "success",
+            "source": "dogapi",
+            "external_id": "fee91641-2a2e-4c4f-b557-cff67c5803bc",
+            "species": "dog",
+            "name": "Golden Retriever",
+            "description": "The Golden Retriever is a large and muscular breed of dog that was originally bred in Scotland for retrieving game. They are intelligent, friendly, and eager to please, and make excellent family pets.",
+            "temperament": [
+              "Friendly",
+              "Reliable",
+              "Trustworthy",
+              "Intelligent",
+              "Eager to please",
+              "Confident"
+            ],
+            "lifespan": {
+              "min_years": 10,
+              "max_years": 12
+            },
+            "weight": {
+              "min_kg": 25.0,
+              "max_kg": 34.0
+            },
+            "traits": {
+              "energy": 4,
+              "exercise_minutes": 60,
+              "grooming": 3,
+              "shedding": 4,
+              "apartment_friendly": 2,
+              "good_with_children": 5,
+              "good_with_dogs": 5,
+              "good_with_cats": null,
+              "good_with_strangers": 5,
+              "hypoallergenic": false
+            },
+            "image_url": "https://images.dogapi.dog/u8zy6eypfireozf10sjeny09fgk1",
+            "image_attribution": "Dukedestiny01.jpg: \"Janneke Vreugdenhil\" derivative work: Anka Friedrich ([[User talk:Ankaaswe Trix Friedrich|talk]])"
+          }
+        }
+      ],
+      "specialist_calls": [],
+      "reviewer_calls": [],
+      "agent_trace": {
+        "model": "qwen/qwen3.8-27b",
+        "status": "final_answer",
+        "answer": "The Golden Retriever is a large, friendly companion originally bred in Scotland to retrieve game. Here are the key points:\n\n**Temperament** — Gentle and confident, with a reputation for being intelligent, reliable, and eager to please. They score very well for getting along with children, other dogs, and strangers, which makes them wonderful family pets.\n\n**Size** — A solid, muscular breed, typically weighing around 25–34 kg.\n\n**Exercise needs** — They're on the more energetic side and generally need about an hour of daily activity. They also tend to shed quite a bit, so regular brushing helps keep their golden coat in good condition.\n\nOverall, they thrive with owners who can support their energy and welcome a cuddly, social dog. If you're considering one for apartment living, it's worth noting they're less suited to smaller spaces — they really benefit from room to stretch and plenty of outdoor time.",
+        "turns": [
+          {
+            "turn": 1,
+            "calls": [
+              {
+                "name": "get_breed_info_mcp",
+                "arguments": {
+                  "name": "Golden Retriever",
+                  "species": "dog"
+                }
+              }
+            ],
+            "results": [
+              {
+                "execution_time_ms": 6829,
+                "status": "ok",
+                "data": {
+                  "status": "success",
+                  "source": "dogapi",
+                  "external_id": "fee91641-2a2e-4c4f-b557-cff67c5803bc",
+                  "species": "dog",
+                  "name": "Golden Retriever",
+                  "description": "The Golden Retriever is a large and muscular breed of dog that was originally bred in Scotland for retrieving game. They are intelligent, friendly, and eager to please, and make excellent family pets.",
+                  "temperament": [
+                    "Friendly",
+                    "Reliable",
+                    "Trustworthy",
+                    "Intelligent",
+                    "Eager to please",
+                    "Confident"
+                  ],
+                  "lifespan": {
+                    "min_years": 10,
+                    "max_years": 12
+                  },
+                  "weight": {
+                    "min_kg": 25.0,
+                    "max_kg": 34.0
+                  },
+                  "traits": {
+                    "energy": 4,
+                    "exercise_minutes": 60,
+                    "grooming": 3,
+                    "shedding": 4,
+                    "apartment_friendly": 2,
+                    "good_with_children": 5,
+                    "good_with_dogs": 5,
+                    "good_with_cats": null,
+                    "good_with_strangers": 5,
+                    "hypoallergenic": false
+                  },
+                  "image_url": "https://images.dogapi.dog/u8zy6eypfireozf10sjeny09fgk1",
+                  "image_attribution": "Dukedestiny01.jpg: \"Janneke Vreugdenhil\" derivative work: Anka Friedrich ([[User talk:Ankaaswe Trix Friedrich|talk]])"
+                }
+              }
+            ],
+            "request_bytes": 14911,
+            "api_elapsed_ms": 903,
+            "retry_count": 0,
+            "usage": {
+              "completion_tokens": 81,
+              "prompt_tokens": 3314,
+              "total_tokens": 3395,
+              "completion_time": 0.308694243,
+              "completion_tokens_details": {
+                "reasoning_tokens": 35
+              },
+              "prompt_time": 0.316836035,
+              "prompt_tokens_details": null,
+              "queue_time": 0.014104677,
+              "total_time": 0.625530278
+            },
+            "finish_reason": "tool_calls"
+          },
+          {
+            "turn": 2,
+            "calls": [],
+            "results": [],
+            "request_bytes": 16141,
+            "api_elapsed_ms": 1369,
+            "retry_count": 0,
+            "usage": {
+              "completion_tokens": 216,
+              "prompt_tokens": 3639,
+              "total_tokens": 3855,
+              "completion_time": 1.212675435,
+              "completion_tokens_details": {
+                "reasoning_tokens": 19
+              },
+              "prompt_time": 0.069814131,
+              "prompt_tokens_details": {
+                "cached_tokens": 3072
+              },
+              "queue_time": 0.015079291,
+              "total_time": 1.282489566
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "tool_call_count": 1,
+        "elapsed_seconds": 25.556,
+        "prompt_tokens": 6953,
+        "completion_tokens": 297,
+        "first_text_ms": 24996,
+        "sources": [],
+        "rag_mode": "auto",
+        "retrieval_attempted": false,
+        "retrieved_context_supplied": false,
+        "retrievals": [],
+        "safety_intent": "no_safety_trigger"
+      },
+      "elapsed_seconds": 25.56
+    },
+    {
+      "question_id": "MA-01",
+      "configuration": "multi_agent",
+      "status": "final_answer",
+      "answer": "### Golden Retriever overview\n\n- **Temperament:** Friendly, reliable, trustworthy, intelligent, eager to please, and confident. They're excellent family pets, scoring very well with children, other dogs, and strangers.\n- **Size:** A large, muscular breed weighing roughly 25–34 kg.\n- **Exercise needs:** High energy (4/5) — about 60 minutes of exercise per day is recommended.\n- **Other notes:** Moderate grooming needs (3/5) with notable shedding (4/5), not hypoallergenic, and less suited to apartment living (2/5). Typical lifespan is 10–12 years.\n\nOriginally bred in Scotland for retrieving game, they make a great match for active households with space. If you'd like, I can also look into health considerations or ownership costs for the breed.",
+      "error": null,
+      "sources": {
+        "answer_urls": [],
+        "tool_result_urls": [
+          "https://images.dogapi.dog/u8zy6eypfireozf10sjeny09fgk1\\\\",
+          "https://images.dogapi.dog/u8zy6eypfireozf10sjeny09fgk1"
+        ]
+      },
+      "tool_calls": [
+        {
+          "name": "get_breed_info",
+          "args": {
+            "name": "Golden Retriever",
+            "species": "dog"
+          },
+          "id": "ykwpcwqab",
+          "type": "tool_call"
+        }
+      ],
+      "tool_results": [
+        {
+          "name": "get_breed_info",
+          "tool_call_id": "ykwpcwqab",
+          "status": "success",
+          "content": "{\"task_id\": \"03899bb6-f38a-4ee3-8ef6-002117d59217\", \"context_id\": \"0fd0976d-3b9a-421f-9bd2-60b727b0953d\", \"state\": \"TASK_STATE_COMPLETED\", \"artifacts\": [{\"artifact_id\": \"508c0e12-077f-4596-a488-92474dcda08d\", \"name\": \"breed_adoption_result\", \"text\": \"{\\\"status\\\": \\\"success\\\", \\\"source\\\": \\\"dogapi\\\", \\\"external_id\\\": \\\"fee91641-2a2e-4c4f-b557-cff67c5803bc\\\", \\\"species\\\": \\\"dog\\\", \\\"name\\\": \\\"Golden Retriever\\\", \\\"description\\\": \\\"The Golden Retriever is a large and muscular breed of dog that was originally bred in Scotland for retrieving game. They are intelligent, friendly, and eager to please, and make excellent family pets.\\\", \\\"temperament\\\": [\\\"Friendly\\\", \\\"Reliable\\\", \\\"Trustworthy\\\", \\\"Intelligent\\\", \\\"Eager to please\\\", \\\"Confident\\\"], \\\"lifespan\\\": {\\\"min_years\\\": 10, \\\"max_years\\\": 12}, \\\"weight\\\": {\\\"min_kg\\\": 25.0, \\\"max_kg\\\": 34.0}, \\\"traits\\\": {\\\"energy\\\": 4, \\\"exercise_minutes\\\": 60, \\\"grooming\\\": 3, \\\"shedding\\\": 4, \\\"apartment_friendly\\\": 2, \\\"good_with_children\\\": 5, \\\"good_with_dogs\\\": 5, \\\"good_with_cats\\\": null, \\\"good_with_strangers\\\": 5, \\\"hypoallergenic\\\": false}, \\\"image_url\\\": \\\"https://images.dogapi.dog/u8zy6eypfireozf10sjeny09fgk1\\\", \\\"image_attribution\\\": \\\"Dukedestiny01.jpg: \\\\\\\"Janneke Vreugdenhil\\\\\\\" derivative work: Anka Friedrich ([[User talk:Ankaaswe Trix Friedrich|talk]])\\\"}\"}], \"text\": \"{\\\"status\\\": \\\"success\\\", \\\"source\\\": \\\"dogapi\\\", \\\"external_id\\\": \\\"fee91641-2a2e-4c4f-b557-cff67c5803bc\\\", \\\"species\\\": \\\"dog\\\", \\\"name\\\": \\\"Golden Retriever\\\", \\\"description\\\": \\\"The Golden Retriever is a large and muscular breed of dog that was originally bred in Scotland for retrieving game. They are intelligent, friendly, and eager to please, and make excellent family pets.\\\", \\\"temperament\\\": [\\\"Friendly\\\", \\\"Reliable\\\", \\\"Trustworthy\\\", \\\"Intelligent\\\", \\\"Eager to please\\\", \\\"Confident\\\"], \\\"lifespan\\\": {\\\"min_years\\\": 10, \\\"max_years\\\": 12}, \\\"weight\\\": {\\\"min_kg\\\": 25.0, \\\"max_kg\\\": 34.0}, \\\"traits\\\": {\\\"energy\\\": 4, \\\"exercise_minutes\\\": 60, \\\"grooming\\\": 3, \\\"shedding\\\": 4, \\\"apartment_friendly\\\": 2, \\\"good_with_children\\\": 5, \\\"good_with_dogs\\\": 5, \\\"good_with_cats\\\": null, \\\"good_with_strangers\\\": 5, \\\"hypoallergenic\\\": false}, \\\"image_url\\\": \\\"https://images.dogapi.dog/u8zy6eypfireozf10sjeny09fgk1\\\", \\\"image_attribution\\\": \\\"Dukedestiny01.jpg: \\\\\\\"Janneke Vreugdenhil\\\\\\\" derivative work: Anka Friedrich ([[User talk:Ankaaswe Trix Friedrich|talk]])\\\"}\"}",
+          "artifact": null
+        }
+      ],
+      "specialist_calls": [
+        {
+          "specialist": "breed_adoption",
+          "action": "get_breed_info",
+          "arguments": {
+            "species": "dog",
+            "name": "Golden Retriever"
+          },
+          "status": "success",
+          "task_id": "03899bb6-f38a-4ee3-8ef6-002117d59217",
+          "result": {
+            "task_id": "03899bb6-f38a-4ee3-8ef6-002117d59217",
+            "context_id": "0fd0976d-3b9a-421f-9bd2-60b727b0953d",
+            "state": "TASK_STATE_COMPLETED",
+            "artifacts": [
+              {
+                "artifact_id": "508c0e12-077f-4596-a488-92474dcda08d",
+                "name": "breed_adoption_result",
+                "text": "{\"status\": \"success\", \"source\": \"dogapi\", \"external_id\": \"fee91641-2a2e-4c4f-b557-cff67c5803bc\", \"species\": \"dog\", \"name\": \"Golden Retriever\", \"description\": \"The Golden Retriever is a large and muscular breed of dog that was originally bred in Scotland for retrieving game. They are intelligent, friendly, and eager to please, and make excellent family pets.\", \"temperament\": [\"Friendly\", \"Reliable\", \"Trustworthy\", \"Intelligent\", \"Eager to please\", \"Confident\"], \"lifespan\": {\"min_years\": 10, \"max_years\": 12}, \"weight\": {\"min_kg\": 25.0, \"max_kg\": 34.0}, \"traits\": {\"energy\": 4, \"exercise_minutes\": 60, \"grooming\": 3, \"shedding\": 4, \"apartment_friendly\": 2, \"good_with_children\": 5, \"good_with_dogs\": 5, \"good_with_cats\": null, \"good_with_strangers\": 5, \"hypoallergenic\": false}, \"image_url\": \"https://images.dogapi.dog/u8zy6eypfireozf10sjeny09fgk1\", \"image_attribution\": \"Dukedestiny01.jpg: \\\"Janneke Vreugdenhil\\\" derivative work: Anka Friedrich ([[User talk:Ankaaswe Trix Friedrich|talk]])\"}"
+              }
+            ],
+            "text": "{\"status\": \"success\", \"source\": \"dogapi\", \"external_id\": \"fee91641-2a2e-4c4f-b557-cff67c5803bc\", \"species\": \"dog\", \"name\": \"Golden Retriever\", \"description\": \"The Golden Retriever is a large and muscular breed of dog that was originally bred in Scotland for retrieving game. They are intelligent, friendly, and eager to please, and make excellent family pets.\", \"temperament\": [\"Friendly\", \"Reliable\", \"Trustworthy\", \"Intelligent\", \"Eager to please\", \"Confident\"], \"lifespan\": {\"min_years\": 10, \"max_years\": 12}, \"weight\": {\"min_kg\": 25.0, \"max_kg\": 34.0}, \"traits\": {\"energy\": 4, \"exercise_minutes\": 60, \"grooming\": 3, \"shedding\": 4, \"apartment_friendly\": 2, \"good_with_children\": 5, \"good_with_dogs\": 5, \"good_with_cats\": null, \"good_with_strangers\": 5, \"hypoallergenic\": false}, \"image_url\": \"https://images.dogapi.dog/u8zy6eypfireozf10sjeny09fgk1\", \"image_attribution\": \"Dukedestiny01.jpg: \\\"Janneke Vreugdenhil\\\" derivative work: Anka Friedrich ([[User talk:Ankaaswe Trix Friedrich|talk]])\"}"
+          },
+          "elapsed_seconds": 23.606
+        }
+      ],
+      "reviewer_calls": [],
+      "assistant_messages": [
+        "### Golden Retriever overview\n\n- **Temperament:** Friendly, reliable, trustworthy, intelligent, eager to please, and confident. They're excellent family pets, scoring very well with children, other dogs, and strangers.\n- **Size:** A large, muscular breed weighing roughly 25–34 kg.\n- **Exercise needs:** High energy (4/5) — about 60 minutes of exercise per day is recommended.\n- **Other notes:** Moderate grooming needs (3/5) with notable shedding (4/5), not hypoallergenic, and less suited to apartment living (2/5). Typical lifespan is 10–12 years.\n\nOriginally bred in Scotland for retrieving game, they make a great match for active households with space. If you'd like, I can also look into health considerations or ownership costs for the breed."
+      ],
+      "finish_reason": "stop",
+      "stdout": "\n============================================================\n[A2A] Calling specialist: breed_adoption\n[A2A] Action: get_breed_info\n[A2A] Arguments: {\"species\": \"dog\", \"name\": \"Golden Retriever\"}\n[A2A] COMPLETED: breed_adoption\n[A2A] Task ID: 03899bb6-f38a-4ee3-8ef6-002117d59217\n[A2A] Specialist response: {\"status\": \"success\", \"source\": \"dogapi\", \"external_id\": \"fee91641-2a2e-4c4f-b557-cff67c5803bc\", \"species\": \"dog\", \"name\": \"Golden Retriever\", \"description\": \"The Golden Retriever is a large and muscular breed of dog that was originally bred in Scotland for retrieving game. They are intelligent, friendly, and eager to please, and make excellent family pets.\", \"temperament\": [\"Friendly\", \"Reliable\", \"Trustworthy\", \"Intelligent\", \"Eager to please\", \"Confident\"], \"lifespan\": {\"min_years\": 10, \"max_years\": 12}, \"weight\": {\"min_kg\": 25.0, \"max_kg\": 34.0}, \"traits\": {\"energy\": 4, \"exercise_minutes\": 60, \"grooming\": 3, \"shedding\": 4, \"apartment_friendly\": 2, \"good_with_children\": 5, \"good_with_dogs\": 5, \"good_with_cats\": null, \"good_with_strangers\": 5, \"hypoallergenic\": false}, \"image_url\": \"https://images.dogapi.dog/u8zy6eypfireozf10sjeny09fgk1\", \"image_attribution\": \"Dukedestiny01.jpg: \\\"Janneke Vreugdenhil\\\" derivative work: Anka Friedrich ([[User talk:Ankaaswe Trix Friedrich|talk]])\"}\n============================================================\n\n",
+      "elapsed_seconds": 25.459
+    }
+  ]
+}
