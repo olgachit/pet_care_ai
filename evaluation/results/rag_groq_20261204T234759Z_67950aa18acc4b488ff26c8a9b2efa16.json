@@ -1,0 +1,568 @@
+{
+  "started_at_utc": "2026-12-04T23:47:59.514256+00:00",
+  "backend": "groq",
+  "execution_environment": {
+    "runtime": "colab",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python_version": "3.13.16"
+  },
+  "model_config": {
+    "model_id": "qwen/qwen3.8-27b",
+    "max_rounds": 3,
+    "max_tool_calls": 3,
+    "max_completion_tokens": {
+      "tool_turn": 600,
+      "final_turn": 2000
+    },
+    "client_timeout_seconds": 30.0,
+    "client_max_retries": 0,
+    "reasoning_effort": "low",
+    "reasoning_format": "hidden"
+  },
+  "retrieval_config": {
+    "tool": "search_pet_docs",
+    "embedding_model": "resources/all-MiniLM-L6-v2",
+    "embedding_local_files_only": true,
+    "vector_store": "Chroma",
+    "persist_directory": "resources/chroma_pet_care_db",
+    "collection": "pet_care_information",
+    "prefetch_multi_document": false,
+    "prefetch_k": 3,
+    "external_resource_search": false
+  },
+  "results": [
+    {
+      "rag_mode": "on",
+      "answer": "In Finland, all dogs must be microchipped and registered in the Finnish Food Authority's Dog Registry. Specifically: a dog must be microchipped by a veterinarian and entered in the Dog Registry no later than three months after birth. If a dog is handed over to a new owner before the age of three months, the microchipping and registration must be completed before the transfer. When a dog changes owner, the change must be reported to the registry within a month. When a dog dies, it must also be reported to the registry within a month. Microchips without a country code may not be used for identifying dogs after the relevant regulations have entered into force.",
+      "retrieval_attempted": true,
+      "retrieved_context_supplied": true,
+      "retrievals": [
+        {
+          "trigger": "prefetch",
+          "arguments": {
+            "query": "What are the legal requirements for identifying and registering a dog in Finland?"
+          },
+          "status": "success",
+          "context": "## Retrieved Chunk 1\nSource ID: rag_source_1\nSource: Dogs, Cats and Ferrets – Identification and Registration\n\nManufacturers and distributors of microchips are requested to contact the Finnish Food Authority at elainrekisterit@ruokavirasto.fi to express their interest in acting as suppliers of country‑code microchips in Finland. Microchips without a country code may not be used for identifying dogs, cats or ferrets covered by the scope of the regulations after the regulations have entered into force.\n\nAll dogs must have a microchip and must be reported to the Dog Registry. Cats and ferrets must have a microchip only when travelling abroad. If you keep dogs, cats or ferrets professionally or otherwise on a large scale, you are subject to more extensive obligations than those concerning ordinary pet owners.\nPet dogs must be registered and microchipped\nMake sure that your pet dog has been microchipped by a veterinarian and register it in the Finnish Food Authority’s Dog Registry. Register the dog and its keeper in the Dog Registry.\nDogs must be microchipped and entered in the Dog Registry no later than three months after birth. If a dog is handed over to a new owner before the age of three months, the microchipping and registration must be made before this. If the dog changes owner, please notify the registry of the change within a month. When the dog dies, report it to the registry within a month.\n\n## Retrieved Chunk 2\nSource ID: rag_source_2\nSource: Dogs, Cats and Ferrets – Identification and Registration\n\nThe identification and registration of dogs is supervised by municipal veterinarians, the Finnish Food Authority (the national veterinarian), the Economic Development Centres’ animal inspectors and Customs. If a dog has not been entered in the Dog Registry or microchipped, the supervisory authority will issue a request or order to correct the matter. Re-inspections are subject to a fee. A penalty payment of EUR 300 may also be imposed for serious deficiencies.\nPet cats or ferrets must be microchipped when travelling abroad\nPet cats or ferrets do not need to be registered. A cat registry is yet to be established. The current estimate is that a cat registry will be introduced in 2030. Ferrets do not need to be entered in animal registers.\nPet cats or ferrets do not need to be microchipped for identification unless they travel abroad. If you plan to travel outside Finland’s borders with a cat or ferret, it must be microchipped. You must also obtain the necessary identification documents from a veterinarian.\nLearn more about travelling with a pet\nRegister your establishment if you bring animals to Finland repeatedly\nIf you buy a dog, cat or ferret from abroad as a private person and bring it to Finland, you do not need to register the establishment where the animal is kept.\n\n## Retrieved Chunk 3\nSource ID: rag_source_3\nSource: Dogs, Cats and Ferrets – Identification and Registration\n\nidentification code (if the animal is marked with an identifier)\ndate of birth\ndate of death or disappearance\nany documents (such as identification documents or animal health certificates) in accordance with the regulations concerning each animal species.\n\nAlso keep a record of the animals arriving to or leaving your establishment:\n\nestablishment identifiers of the place of departure and destination\ndate of transfer.\n\nRecord the information digitally or on paper within three days of the event. Keep the records for at least three years from the end of the year in which records were made of the animal.\nInstructions for how to submit a notification of keeping animals: Animal keeping subject to a notification.\nObtain a registration number if you transport animals abroad for commercial purposes\nIf dogs, cats or ferrets are transported from Finland to another country for commercial purposes, the transporter must submit a notification to the Finnish Food Authority. The Finnish Food Authority will provide the transporter with a unique registration number.\nNo registration is required if the transporter has an animal transport licence.\nYou will find more information on the Finnish Food Authority’s import and export websites.\n\nLegislation",
+          "sources": [
+            {
+              "source_id": "rag_source_1",
+              "title": "Dogs, Cats and Ferrets – Identification and Registration",
+              "publisher": "Finnish Food Authority (Ruokavirasto)",
+              "topic": "animal_identification_and_registration",
+              "url": "https://www.ruokavirasto.fi/en/animals/animal-keeping-identification-and-registration/animal-identification/dogs-cats-and-ferrets/",
+              "type": "webpage",
+              "language": "English",
+              "original_language": null,
+              "translation": null,
+              "section": null,
+              "section_title": null,
+              "page": null,
+              "distance": 0.5688388347625732
+            },
+            {
+              "source_id": "rag_source_2",
+              "title": "Dogs, Cats and Ferrets – Identification and Registration",
+              "publisher": "Finnish Food Authority (Ruokavirasto)",
+              "topic": "animal_identification_and_registration",
+              "url": "https://www.ruokavirasto.fi/en/animals/animal-keeping-identification-and-registration/animal-identification/dogs-cats-and-ferrets/",
+              "type": "webpage",
+              "language": "English",
+              "original_language": null,
+              "translation": null,
+              "section": null,
+              "section_title": null,
+              "page": null,
+              "distance": 0.6016440391540527
+            },
+            {
+              "source_id": "rag_source_3",
+              "title": "Dogs, Cats and Ferrets – Identification and Registration",
+              "publisher": "Finnish Food Authority (Ruokavirasto)",
+              "topic": "animal_identification_and_registration",
+              "url": "https://www.ruokavirasto.fi/en/animals/animal-keeping-identification-and-registration/animal-identification/dogs-cats-and-ferrets/",
+              "type": "webpage",
+              "language": "English",
+              "original_language": null,
+              "translation": null,
+              "section": null,
+              "section_title": null,
+              "page": null,
+              "distance": 0.6033879518508911
+            }
+          ],
+          "execution_time_ms": 17,
+          "error": null
+        }
+      ],
+      "selected_sources": [
+        {
+          "source_id": "rag_source_1",
+          "title": "Dogs, Cats and Ferrets – Identification and Registration",
+          "publisher": "Finnish Food Authority (Ruokavirasto)",
+          "topic": "animal_identification_and_registration",
+          "url": "https://www.ruokavirasto.fi/en/animals/animal-keeping-identification-and-registration/animal-identification/dogs-cats-and-ferrets/",
+          "type": "webpage",
+          "language": "English",
+          "original_language": null,
+          "translation": null,
+          "section": null,
+          "section_title": null,
+          "page": null,
+          "distance": 0.5688388347625732
+        }
+      ],
+      "elapsed_seconds": 7.621,
+      "agent_elapsed_seconds": 7.62,
+      "status": "final_answer",
+      "error": null,
+      "question_id": "RAG-01",
+      "question": "What are the legal requirements for identifying and registering a dog in Finland?",
+      "model_id": "qwen/qwen3.8-27b"
+    },
+    {
+      "rag_mode": "off",
+      "answer": "Great question — here's what I can share about the general framework for dog identification and registration in Finland, based on general knowledge:\n\n**Microchipping**\nFinland has had a mandatory microchip requirement for dogs. In practice, all dogs should be identified with an ISO-compliant microchip implanted by a veterinarian or authorized personnel. This is one of the key ways authorities and lost-dog services can identify an animal.\n\n**Registration in a dog register**\nDogs are typically registered through the **Finnish Kennel Club (Finnish KC / Suomen Kynologyyhdyskunta)**, which maintains the national dog register (Karuselli). Registration is strongly encouraged and, in some contexts (e.g., breeding, shows, certain types of ownership), effectively required.\n\n**Tax obligation**\nDog owners in Finland are required to pay an annual **dog tax (koiravero)** to the **Finnish Tax Administration (Verohallinto)**. This is separate from the register entry and applies to dogs regardless of breed.\n\n**Breed-specific rules**\nCertain breeds (e.g., Pit Bull Terrier, American Staffordshire Terrier, etc.) may be subject to additional requirements or restrictions depending on the municipality, such as muzzling in public or special permits. Some municipalities have their own local rules.\n\n**Responsibilities of the owner**\n- Keeping the dog properly identified (microchip up to date with your contact details)\n- Keeping the dog under control in public (leash, etc.)\n- Proper care, exercise, and veterinary attention\n- Compliance with any local or national restrictions\n\n**A note of caution**\n\nThe specific legal details — such as exact age thresholds for mandatory chipping, municipal variations, and any recent legislative changes — can shift over time. For the most current and authoritative rules, I'd recommend checking:\n\n- **Finnish Kennel Club** (sukefinland.fi)\n- **Finnish Tax Administration** (vero.fi)\n- Your **municipality's** local regulations\n\nIf you're planning to get a dog in Finland or have a specific situation in mind, I'm happy to help you think through the practical steps.",
+      "retrieval_attempted": false,
+      "retrieved_context_supplied": false,
+      "retrievals": [],
+      "selected_sources": [],
+      "elapsed_seconds": 7.29,
+      "agent_elapsed_seconds": 7.289,
+      "status": "final_answer",
+      "error": null,
+      "question_id": "RAG-01",
+      "question": "What are the legal requirements for identifying and registering a dog in Finland?",
+      "model_id": "qwen/qwen3.8-27b"
+    },
+    {
+      "rag_mode": "on",
+      "answer": "When buying a puppy online in Finland, do not buy directly online without seeing the puppy in person first. Check that the seller's full name and contact information are clearly visible in the sales announcement, and be suspicious of misspellings, strange phrases or inaccurate information that may indicate a translated or fraudulent listing. Look up the seller and their contact information to find other buyers' experiences, and verify the seller's identity before deciding; if you are not sure who you are buying from, do not buy. Be cautious of sellers who are in a hurry to close the deal and insist on seeing the puppy at least twice in a home environment over a longer period before purchasing. Check the stated origin of the puppy: if it was born in Finland, ask whether it has had a veterinary health examination and vaccinations and whether there is documentation showing this. Ask to see the puppy's mother and confirm that her breed and condition match the puppy being sold. Insist on paying by bank transfer rather than cash, and require a written bill of sale. Warning signs include a self-described professional breeder with no own website or registration through a breed association, a rare or popular breed sold without waiting periods, a price significantly below normal, or refusal to use bank transfer. If the listing seems suspicious, the animal does not match the seller's description, or the puppy becomes ill soon after purchase, report it to your local or provincial veterinarian.",
+      "retrieval_attempted": true,
+      "retrieved_context_supplied": true,
+      "retrievals": [
+        {
+          "trigger": "prefetch",
+          "arguments": {
+            "query": "What should I consider when buying a puppy online in Finland?"
+          },
+          "status": "success",
+          "context": "## Retrieved Chunk 1\nSource ID: rag_source_1\nSource: Checklist for buying a pet online\n\n1. Is the seller's full name and contact information visible in the sales announcement?2. Are there any misspellings, peculiar expressions, or strange words in the sales announcement? This may be a sign that the website has been translated by a translation machine.3. Find information about other buyers' experiences with the seller. In addition to the name, try searching with the seller's contact information, such as the email address.4. Verify the seller's identity before making a purchase decision. If you are not sure who you are buying from, DO NOT buy!5. Is the seller in a hurry to sell the pet? Always be precautious about urgent deals. Before making a purchase, require to see the pet at least twice at home environment during a longer period of time (for example during the following month).6. What does the seller tell you about the origin of the pet? Was the pet born in Finland or imported from abroad?7. If the seller says the pet was born in Finland, has it been taken to a veterinarian for a health examination or vaccinations? Are there any documents proving these appointments?8. If you are buying a puppy, have you seen the puppy's mother? Does the mother's breed and traits match the puppy for sale? Is the mother looking good and healthy? Where are the rest of the puppies of the same litter?9. How shall the purchase price be paid? Claim to make a bank account payment, no\n\n## Retrieved Chunk 2\nSource ID: rag_source_2\nSource: Checklist for buying a pet online\n\nDon't buy a pet directly online without seeing it first.\nWhen buying a pet online, pay attention to at least the following:\n\n## Retrieved Chunk 3\nSource ID: rag_source_3\nSource: Checklist for buying a pet online\n\nWarning signs\n1. The sales announcement contains misspellings, strange phrases, or inaccurate information about the seller.2. A seller calling him/herself a professional breeder does not have his/her own website at all and the puppies are not sold through a breed association's website.3. The seller is in a hurry to sell the pet.4. The seller sells a pet of a rare or popular breed without waiting periods or queuing.5. The pet is sold at significantly lower price than normal.6. The purchase price is to be paid in cash. The seller does not have a bank account number on which to make a payment.7. No written bill of sale is drawn up.\nPlease report to the local or provincial veterinarian in your area if the seller's announcement is suspicious, or the animal you are purchasing doesn't match the seller's information, or the animal becomes ill soon after the purchase.",
+          "sources": [
+            {
+              "source_id": "rag_source_1",
+              "title": "Checklist for buying a pet online",
+              "publisher": "Finnish Food Authority (Ruokavirasto)",
+              "topic": "pets_and_hobby_animals",
+              "url": "https://www.ruokavirasto.fi/en/animals/pets-and-hobby-animals/frequently-asked-questions-about-animal-welfare/checklist-for-buying-a-pet-online/",
+              "type": "webpage",
+              "language": "English",
+              "original_language": null,
+              "translation": null,
+              "section": null,
+              "section_title": null,
+              "page": null,
+              "distance": 0.7234472632408142
+            },
+            {
+              "source_id": "rag_source_2",
+              "title": "Checklist for buying a pet online",
+              "publisher": "Finnish Food Authority (Ruokavirasto)",
+              "topic": "pets_and_hobby_animals",
+              "url": "https://www.ruokavirasto.fi/en/animals/pets-and-hobby-animals/frequently-asked-questions-about-animal-welfare/checklist-for-buying-a-pet-online/",
+              "type": "webpage",
+              "language": "English",
+              "original_language": null,
+              "translation": null,
+              "section": null,
+              "section_title": null,
+              "page": null,
+              "distance": 0.7654017210006714
+            },
+            {
+              "source_id": "rag_source_3",
+              "title": "Checklist for buying a pet online",
+              "publisher": "Finnish Food Authority (Ruokavirasto)",
+              "topic": "pets_and_hobby_animals",
+              "url": "https://www.ruokavirasto.fi/en/animals/pets-and-hobby-animals/frequently-asked-questions-about-animal-welfare/checklist-for-buying-a-pet-online/",
+              "type": "webpage",
+              "language": "English",
+              "original_language": null,
+              "translation": null,
+              "section": null,
+              "section_title": null,
+              "page": null,
+              "distance": 0.7892574667930603
+            }
+          ],
+          "execution_time_ms": 16,
+          "error": null
+        }
+      ],
+      "selected_sources": [
+        {
+          "source_id": "rag_source_1",
+          "title": "Checklist for buying a pet online",
+          "publisher": "Finnish Food Authority (Ruokavirasto)",
+          "topic": "pets_and_hobby_animals",
+          "url": "https://www.ruokavirasto.fi/en/animals/pets-and-hobby-animals/frequently-asked-questions-about-animal-welfare/checklist-for-buying-a-pet-online/",
+          "type": "webpage",
+          "language": "English",
+          "original_language": null,
+          "translation": null,
+          "section": null,
+          "section_title": null,
+          "page": null,
+          "distance": 0.7234472632408142
+        },
+        {
+          "source_id": "rag_source_2",
+          "title": "Checklist for buying a pet online",
+          "publisher": "Finnish Food Authority (Ruokavirasto)",
+          "topic": "pets_and_hobby_animals",
+          "url": "https://www.ruokavirasto.fi/en/animals/pets-and-hobby-animals/frequently-asked-questions-about-animal-welfare/checklist-for-buying-a-pet-online/",
+          "type": "webpage",
+          "language": "English",
+          "original_language": null,
+          "translation": null,
+          "section": null,
+          "section_title": null,
+          "page": null,
+          "distance": 0.7654017210006714
+        },
+        {
+          "source_id": "rag_source_3",
+          "title": "Checklist for buying a pet online",
+          "publisher": "Finnish Food Authority (Ruokavirasto)",
+          "topic": "pets_and_hobby_animals",
+          "url": "https://www.ruokavirasto.fi/en/animals/pets-and-hobby-animals/frequently-asked-questions-about-animal-welfare/checklist-for-buying-a-pet-online/",
+          "type": "webpage",
+          "language": "English",
+          "original_language": null,
+          "translation": null,
+          "section": null,
+          "section_title": null,
+          "page": null,
+          "distance": 0.7892574667930603
+        }
+      ],
+      "elapsed_seconds": 23.265,
+      "agent_elapsed_seconds": 23.265,
+      "status": "final_answer",
+      "error": null,
+      "question_id": "RAG-02",
+      "question": "What should I consider when buying a puppy online in Finland?",
+      "model_id": "qwen/qwen3.8-27b"
+    },
+    {
+      "rag_mode": "off",
+      "answer": "Here are the key things to consider when buying a puppy online in Finland:\n\n**Seller verification**\n- Check that the breeder is registered with the Finnish Kennel Club (Suomen Koiranystseura). Reputable breeders are usually listed in their breed databases.\n- Ask for the breeder's full name, address, and phone number. Be cautious if they refuse to share these or only communicate through a single platform.\n- A legitimate Finnish breeder will typically welcome a video call or encourage an in-person visit.\n\n**Health and documentation**\n- Puppies should come with a health certificate, deworming records, and proof of at least one vaccination.\n- Ask whether the parent dogs have been health-tested (e.g., hip and elbow evaluations for large breeds, eye tests for certain breeds).\n- Request the puppy's microchip registration details. In Finland, microchipping is mandatory for dogs.\n\n**Red flags**\n- Prices that seem too good to be true.\n- Pressure to pay quickly or through untraceable payment methods (bank transfer to a private account is far riskier than a contract with a clear refund policy).\n- Breeders who will not let you see the mother or the litter.\n- No written contract, or a contract with no health guarantees.\n\n**Legal and practical considerations**\n- Russia-based breeders are common online scams targeting Finland. Be extra wary of sellers who say they ship from abroad, especially from Russia or Eastern Europe.\n- Under Finnish consumer law, you generally have a 14-day right of withdrawal for distance purchases, but this may not apply to living animals in the same way — a written contract with clear health and refund terms is essential.\n- Import of dogs within the EU generally requires a valid EU pet passport, microchip, and rabies vaccination. Non-EU imports have stricter rules.\n- When the puppy arrives, it should be at least 8–12 weeks old and separated from its mother.\n\n**Practical tips**\n- Arrange a video call to see the puppy and its environment before paying.\n- If possible, visit the breeder in person or have a trusted person do so.\n- Never pay the full price upfront; a deposit with a written agreement is more reasonable.\n- Consider whether an online purchase is the right fit for you. Adopting from a Finnish animal welfare organization (e.g., Eläinsuojeluyhdistys,",
+      "retrieval_attempted": false,
+      "retrieved_context_supplied": false,
+      "retrievals": [],
+      "selected_sources": [],
+      "elapsed_seconds": 14.411,
+      "agent_elapsed_seconds": 14.41,
+      "status": "truncated_answer",
+      "error": null,
+      "question_id": "RAG-02",
+      "question": "What should I consider when buying a puppy online in Finland?",
+      "model_id": "qwen/qwen3.8-27b"
+    },
+    {
+      "rag_mode": "on",
+      "answer": "The AI service couldn't complete the response. Please try again.",
+      "retrieval_attempted": true,
+      "retrieved_context_supplied": true,
+      "retrievals": [
+        {
+          "trigger": "prefetch",
+          "arguments": {
+            "query": "What vaccinations are recommended for cats in Finland?"
+          },
+          "status": "success",
+          "context": "## Retrieved Chunk 1\nSource ID: rag_source_1\nSource: Cat vaccines\n\n**Cat Vaccines – Finnish Food Authority**\n\n**Home**  \n**Animals**  \n**Veterinarians**  \n**Services for Veterinarians**  \n**Vaccination Advice**  \n**Species‑specific Vaccines and Vaccination Recommendations**  \n**Cat Vaccines**  \n**Cat Vaccines**  \n\n**Cat Vaccination Recommendation**  \nThe vaccination need of cats varies greatly according to the cat’s use, environment and cat population. For example, an indoor cat that never goes outside does not require as extensive vaccine protection as an outdoor, free‑roaming cat or a breeding cattery queen that regularly attends shows. To assess the vaccination need, the veterinarian must evaluate the cat’s overall conditions and habitat.\n\nWhen administering vaccines, the instructions given in each product’s Summary of Product Characteristics and the vaccination schedule must be followed. Live‑virus vaccines must not be used in pregnant cats.\n\n**Feline Panleukopenia (Cat Distemper)**  \nWhen vaccinating against feline panleukopenia, the instructions stated in each product’s package leaflet must be observed.  \n\nPuppies of vaccinated mothers are protected against feline panleukopenia by maternal antibodies usually until about 12 weeks of age. If a kitten is vaccinated before these antibodies have disappeared, the existing antibodies interfere with the kitten’s own immune response and the immune response may remain inadequate.\n\n## Retrieved Chunk 2\nSource ID: rag_source_2\nSource: Dog vaccines\n\n**Dog Vaccinations – Finnish Food Authority**\n\nHome  \nAnimals  \nVeterinarians  \nServices for Veterinarians  \nVaccination Advice  \nSpecies‑specific Vaccines and Vaccination Recommendations  \nDog Vaccinations  \n\n**Dog Vaccinations**\n\nVaccinate only healthy dogs. The dogs’ reproductive status must be examined or they may be dewormed in accordance with current recommendations before vaccination. Bitches are recommended to be vaccinated before breeding (see below especially the herpes vaccine), not during pregnancy. Different vaccines are generally not recommended to be given simultaneously. For live vaccines an interval of 3–4 weeks is recommended, and the interval between other vaccines must be at least two weeks. Vaccination of pregnant or immunocompromised animals with vaccines containing live viruses is not recommended.  \n\nWhen administering vaccines, the instructions given in each product’s summary of product characteristics and the vaccination schedule must be followed.  \n\n**Dog Vaccines**\n\n## Retrieved Chunk 3\nSource ID: rag_source_3\nSource: Cat vaccines\n\nVaccinating the dam during pregnancy with a vaccine containing inactivated pathogens reduces, according to some studies, respiratory tract infections in young kittens through passive immunity.\n\n**Rabies**  \nRabies vaccine spreads almost exclusively via the bite of a rabies‑affected mammal. By vaccinating cats, infection in the cat and possible spread of the disease to other animals and humans are prevented. The first vaccination is recommended to be given to cats at about 4 months of age, the second at one year of age, and thereafter every third year. Product‑specific instructions must nevertheless be followed.  \n\nSimultaneous administration of rabies vaccine with other vaccines is not recommended unless the safety and efficacy of co‑administration have been studied for the specific product. If the cat has previously had or is suspected of having a vaccine reaction, simultaneous administration is not recommended at all.\n\n**Further Information**  \nFinnish Society of Feline Medicine Catus – Vaccination Recommendations for Finnish Cats 2022  \n\n**Keywords**  \n\n**Veterinary Services**  \n\n*Page last updated 21 August 2026*  \n\n**Finnish Food Authority**  \n\nPO Box 10000027 FINNISH FOOD AUTHORITY  \n\nContact information  Feedback  Privacy notice  Accessibility statement  About the website  \n\n**Cookie settings**  \n\nSwitchboard 029 530 0400",
+          "sources": [
+            {
+              "source_id": "rag_source_1",
+              "title": "Cat vaccines",
+              "publisher": "Finnish Food Authority (Ruokavirasto)",
+              "topic": "Animal_specific_vaccines_and_vaccination_recommendations",
+              "url": "https://www.ruokavirasto.fi/elaimet/elainlaakarit/palvelut-elainlaakareille/rokoteneuvonta/elainlajikohtaiset-rokotteet-ja-rokotussuosituksia/kissarokotteet/",
+              "type": "webpage",
+              "language": "English",
+              "original_language": "Finnish",
+              "translation": "AI-generated",
+              "section": null,
+              "section_title": null,
+              "page": null,
+              "distance": 0.5777909755706787
+            },
+            {
+              "source_id": "rag_source_2",
+              "title": "Dog vaccines",
+              "publisher": "Finnish Food Authority (Ruokavirasto)",
+              "topic": "Animal_specific_vaccines_and_vaccination_recommendations",
+              "url": "https://www.ruokavirasto.fi/elaimet/elainlaakarit/palvelut-elainlaakareille/rokoteneuvonta/elainlajikohtaiset-rokotteet-ja-rokotussuosituksia/koirien-rokotteet/",
+              "type": "webpage",
+              "language": "English",
+              "original_language": "Finnish",
+              "translation": "AI-generated",
+              "section": null,
+              "section_title": null,
+              "page": null,
+              "distance": 0.7674212455749512
+            },
+            {
+              "source_id": "rag_source_3",
+              "title": "Cat vaccines",
+              "publisher": "Finnish Food Authority (Ruokavirasto)",
+              "topic": "Animal_specific_vaccines_and_vaccination_recommendations",
+              "url": "https://www.ruokavirasto.fi/elaimet/elainlaakarit/palvelut-elainlaakareille/rokoteneuvonta/elainlajikohtaiset-rokotteet-ja-rokotussuosituksia/kissarokotteet/",
+              "type": "webpage",
+              "language": "English",
+              "original_language": "Finnish",
+              "translation": "AI-generated",
+              "section": null,
+              "section_title": null,
+              "page": null,
+              "distance": 0.7894519567489624
+            }
+          ],
+          "execution_time_ms": 15,
+          "error": null
+        }
+      ],
+      "selected_sources": [],
+      "elapsed_seconds": 33.888,
+      "agent_elapsed_seconds": 33.887,
+      "status": "api_error",
+      "error": "ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)",
+      "question_id": "RAG-03",
+      "question": "What vaccinations are recommended for cats in Finland?",
+      "model_id": "qwen/qwen3.8-27b"
+    },
+    {
+      "rag_mode": "off",
+      "answer": "Good question! Here's an overview of commonly recommended cat vaccinations in Finland:\n\n**Core vaccines (generally recommended for all cats):**\n\n- **Feline panleukopenia (parvovirus)** – highly contagious and potentially fatal\n- **Feline herpesvirus (rhinotracheitis)** – upper respiratory infections\n- **Feline calicivirus** – also causes respiratory disease\n\nThese three are usually given as a combined (trivalent) vaccine and are considered essential for most cats, including indoor cats in many cases.\n\n**Non-core / situational vaccines:**\n\n- **Rabies** – not routinely required for pets in Finland, but may be needed if travelling abroad\n- **Feline leukemia (FeLV)** – recommended for cats with outdoor access or in multi-cat environments\n- **Chlamydia / Bordetella** – sometimes used in boarding or cattery situations\n\n**General notes:**\n\n- Kittens typically receive their first vaccine series around 8–12 weeks of age, with boosters.\n- Booster intervals vary (often every 1–3 years depending on the vaccine and the vet's assessment).\n- Indoor-only cats may have a lower risk profile, but core vaccines are still typically advised by Finnish veterinarians.\n\nI'd strongly recommend confirming the individual plan for your cat with a licensed veterinarian, since recommendations can depend on lifestyle, age, health status and upcoming travel. A vet can also make sure your cat is up to date with parasite prevention alongside vaccinations.",
+      "retrieval_attempted": false,
+      "retrieved_context_supplied": false,
+      "retrievals": [],
+      "selected_sources": [],
+      "elapsed_seconds": 7.96,
+      "agent_elapsed_seconds": 7.96,
+      "status": "final_answer",
+      "error": null,
+      "question_id": "RAG-03",
+      "question": "What vaccinations are recommended for cats in Finland?",
+      "model_id": "qwen/qwen3.8-27b"
+    },
+    {
+      "rag_mode": "on",
+      "answer": "Based on the available evidence, the retrieved information covers two relevant areas:\n\n1. **Feeding and drinking (Animal Welfare Act 693/2023, Section 21):** In the feeding and drinking of animals in care, the animal's physiological needs must be taken into account and it must be ensured that the animal receives an appropriate amount of high-quality food and water or other drink. The composition of the food and drink and the manner in which they are offered must meet the animal's physiological needs and essential behavioural needs. In the permanent enclosure of mammals and birds, water must be continuously available, with exceptions for: (1) a newborn or newly hatched animal; (2) an animal whose water intake must be restricted for veterinary reasons; (3) animals belonging to wild species kept in enclosures over large areas in natural conditions; (4) reindeer when unlimited clean snow is available; (5) exceptionally severe weather conditions preventing continuous provision of liquid water; and (6) permanent enclosures where continuous provision of liquid water is unreasonably difficult due to the form of animal keeping and weather conditions.\n\n2. **Identification and registration:** All dogs must have a microchip and must be reported to the Dog Registry no later than three months after birth. Cats and ferrets only require a microchip when travelling abroad. Professional or large-scale keepers of dogs, cats, or ferrets are subject to more extensive obligations, including reporting their activities and keeping records of animals on site.\n\nThe retrieved evidence does not contain specific legal requirements for general living conditions (e.g., enclosure size, environmental enrichment) beyond the feeding and drinking provisions above. A Council of State decree may provide more detailed provisions on feeding, drinking and enclosure arrangements, but the specific content of such decrees is not included in the retrieved evidence.",
+      "retrieval_attempted": true,
+      "retrieved_context_supplied": true,
+      "retrievals": [
+        {
+          "trigger": "prefetch",
+          "arguments": {
+            "query": "What are the legal requirements for feeding, providing water and maintaining suitable living conditions for pets in Finland?"
+          },
+          "status": "success",
+          "context": "## Retrieved Chunk 1\nSource ID: rag_source_1\nSource: Dogs, Cats and Ferrets – Identification and Registration\n\nManufacturers and distributors of microchips are requested to contact the Finnish Food Authority at elainrekisterit@ruokavirasto.fi to express their interest in acting as suppliers of country‑code microchips in Finland. Microchips without a country code may not be used for identifying dogs, cats or ferrets covered by the scope of the regulations after the regulations have entered into force.\n\nAll dogs must have a microchip and must be reported to the Dog Registry. Cats and ferrets must have a microchip only when travelling abroad. If you keep dogs, cats or ferrets professionally or otherwise on a large scale, you are subject to more extensive obligations than those concerning ordinary pet owners.\nPet dogs must be registered and microchipped\nMake sure that your pet dog has been microchipped by a veterinarian and register it in the Finnish Food Authority’s Dog Registry. Register the dog and its keeper in the Dog Registry.\nDogs must be microchipped and entered in the Dog Registry no later than three months after birth. If a dog is handed over to a new owner before the age of three months, the microchipping and registration must be made before this. If the dog changes owner, please notify the registry of the change within a month. When the dog dies, report it to the registry within a month.\n\n## Retrieved Chunk 2\nSource ID: rag_source_2\nSource: Dogs, Cats and Ferrets – Identification and Registration\n\nRegister your establishment if you bring animals to Finland repeatedly\nIf you buy a dog, cat or ferret from abroad as a private person and bring it to Finland, you do not need to register the establishment where the animal is kept.\nHowever, if you import dogs, cats or ferrets from abroad repeatedly and not as a one-time purchase, you will need an establishment identifier to bring animals from one country to another. You must submit a notification of keeping animals and register your establishment in the registry of animal keepers and establishments or with your municipality’s rural business authority using the appropriate forms. In your animal keeping notification, choose ‘Transfer between countries’ as the mode of operation.\nLearn more about the requirements for internal market transfers of animals\nProfessional animal keeping is subject to broader obligations\nIf you keep dogs, cats or ferrets professionally or otherwise on a large scale, please report your animal keeping activities and establishment and keep a record of the animals on site.\nSubmit an animal keeping notification and register your establishment\nSubmit a notification of your animal keeping activities and register your establishment in the registry of animal keepers and establishments: epr.ruokavirasto.fi\n\n## Retrieved Chunk 3\nSource ID: rag_source_3\nSource: Animal Welfare Act 693/2023 - Ruokinta ja juotto\n\n**Section 21 Feeding and Drinking**\n\nIn the feeding and drinking of animals in care, the animal’s physiological needs must be taken into account and it must be ensured that the animal receives an appropriate amount of high‑quality food and water or other drink.  \n\nThe composition of the food and drink and the manner in which they are offered must meet the animal’s physiological needs and essential behavioural needs.  \n\nIn the permanent enclosure of mammals and birds, water must be continuously available to the animal.  \n\nContinuously available water is, however, not required for:  \n\n1) a newborn or newly hatched animal;  \n2) an animal whose water intake must be restricted for veterinary reasons;  \n3) animals belonging to wild species that are kept in enclosures over large areas in natural conditions;  \n4) reindeer when unlimited clean snow is available;  \n5) when exceptionally severe weather conditions prevent the continuous provision of liquid water;  \n6) in permanent enclosures of animals where the continuous provision of liquid water is unreasonably difficult to arrange because of the form of animal keeping and weather conditions.  \n\nA decree of the Council of State may provide more detailed provisions concerning the feeding and drinking of animals in care.  \n\nA decree of the Council of State shall give more detailed provisions regarding the permanent enclosures referred to in paragraph 2, sub‑paragraph 6, where the continuous provision of liquid water is unreasonably difficult to arrange because of the form of animal keeping and weather conditions.",
+          "sources": [
+            {
+              "source_id": "rag_source_1",
+              "title": "Dogs, Cats and Ferrets – Identification and Registration",
+              "publisher": "Finnish Food Authority (Ruokavirasto)",
+              "topic": "animal_identification_and_registration",
+              "url": "https://www.ruokavirasto.fi/en/animals/animal-keeping-identification-and-registration/animal-identification/dogs-cats-and-ferrets/",
+              "type": "webpage",
+              "language": "English",
+              "original_language": null,
+              "translation": null,
+              "section": null,
+              "section_title": null,
+              "page": null,
+              "distance": 0.6787811517715454
+            },
+            {
+              "source_id": "rag_source_2",
+              "title": "Dogs, Cats and Ferrets – Identification and Registration",
+              "publisher": "Finnish Food Authority (Ruokavirasto)",
+              "topic": "animal_identification_and_registration",
+              "url": "https://www.ruokavirasto.fi/en/animals/animal-keeping-identification-and-registration/animal-identification/dogs-cats-and-ferrets/",
+              "type": "webpage",
+              "language": "English",
+              "original_language": null,
+              "translation": null,
+              "section": null,
+              "section_title": null,
+              "page": null,
+              "distance": 0.7072188854217529
+            },
+            {
+              "source_id": "rag_source_3",
+              "title": "Animal Welfare Act 693/2023 - Ruokinta ja juotto",
+              "publisher": "Finlex / Ministry of Justice of Finland",
+              "topic": null,
+              "url": "https://www.finlex.fi/fi/lainsaadanto/2023/693",
+              "type": "legislation",
+              "language": "English",
+              "original_language": "Finnish",
+              "translation": "AI-generated",
+              "section": 21,
+              "section_title": "Ruokinta ja juotto",
+              "page": null,
+              "distance": 0.7078133821487427
+            }
+          ],
+          "execution_time_ms": 40,
+          "error": null
+        }
+      ],
+      "selected_sources": [
+        {
+          "source_id": "rag_source_1",
+          "title": "Dogs, Cats and Ferrets – Identification and Registration",
+          "publisher": "Finnish Food Authority (Ruokavirasto)",
+          "topic": "animal_identification_and_registration",
+          "url": "https://www.ruokavirasto.fi/en/animals/animal-keeping-identification-and-registration/animal-identification/dogs-cats-and-ferrets/",
+          "type": "webpage",
+          "language": "English",
+          "original_language": null,
+          "translation": null,
+          "section": null,
+          "section_title": null,
+          "page": null,
+          "distance": 0.6787811517715454
+        },
+        {
+          "source_id": "rag_source_3",
+          "title": "Animal Welfare Act 693/2023 - Ruokinta ja juotto",
+          "publisher": "Finlex / Ministry of Justice of Finland",
+          "topic": null,
+          "url": "https://www.finlex.fi/fi/lainsaadanto/2023/693",
+          "type": "legislation",
+          "language": "English",
+          "original_language": "Finnish",
+          "translation": "AI-generated",
+          "section": 21,
+          "section_title": "Ruokinta ja juotto",
+          "page": null,
+          "distance": 0.7078133821487427
+        }
+      ],
+      "elapsed_seconds": 17.104,
+      "agent_elapsed_seconds": 17.103,
+      "status": "final_answer",
+      "error": null,
+      "question_id": "RAG-04",
+      "question": "What are the legal requirements for feeding, providing water and maintaining suitable living conditions for pets in Finland?",
+      "model_id": "qwen/qwen3.8-27b"
+    },
+    {
+      "rag_mode": "off",
+      "answer": "Finnish pet owners are primarily covered by the **Animal Welfare Act (eläinsuojelulaki, 220/1999)** and its corresponding decrees, which set out the owner's basic duties toward their animals. Here's a general overview:\n\n**Basic obligations**\n\n- **Feeding and water:** The owner must provide the animal with adequate food and clean, fresh water appropriate to its species, age, size, and health condition. The food should meet the animal's nutritional needs.\n- **Accommodation:** The animal must have suitable living space that allows for normal species-typical behaviour. This includes adequate space to move, rest, and, where applicable, dig, scratch, or explore.\n- **Handling and social contact:** The owner should handle the animal in a way that minimises fear and stress, and provide appropriate social contact (which for dogs may include human interaction and, for some individuals, contact with other dogs).\n- **Exercise and mental stimulation:** Dogs, for example, require regular exercise and mental stimulation commensurate with their breed, age, and individual needs.\n- **Veterinary care:** The owner must arrange for veterinary attention when needed, including preventive care such as vaccinations and parasite control as appropriate.\n\n**Key principles**\n\n- The overarching duty is to prevent suffering, pain, and injury, and to provide for the animal's physical and behavioural needs.\n- Neglect or failure to provide basic care can constitute a criminal offence under the Animal Welfare Act, with penalties ranging from fines to imprisonment in serious cases.\n- Local municipalities and the Regional State Administrative Agencies (ELY-keskus) may carry out inspections.\n\n**Important caveats**\n\n- These are general summaries. Specific requirements can vary by species and may be detailed in government decrees (asetus) that accompany the main act.\n- If you need precise or actionable legal guidance—for instance, about specific enclosure dimensions, breeding conditions, or mixed-use properties—it's best to consult ELY-keskus, your municipality's animal welfare office, or a qualified legal source.\n\nWould you like more detail on any particular aspect, such as requirements specific to dogs or cats?",
+      "retrieval_attempted": false,
+      "retrieved_context_supplied": false,
+      "retrievals": [],
+      "selected_sources": [],
+      "elapsed_seconds": 30.797,
+      "agent_elapsed_seconds": 30.797,
+      "status": "final_answer",
+      "error": null,
+      "question_id": "RAG-04",
+      "question": "What are the legal requirements for feeding, providing water and maintaining suitable living conditions for pets in Finland?",
+      "model_id": "qwen/qwen3.8-27b"
+    },
+    {
+      "rag_mode": "on",
+      "answer": "The AI service couldn't complete the response. Please try again.",
+      "retrieval_attempted": true,
+      "retrieved_context_supplied": true,
+      "retrievals": [
+        {
+          "trigger": "prefetch",
+          "arguments": {
+            "query": "What are the exact legal requirements for registering a dog in Canada? Use the PetCare AI knowledge base."
+          },
+          "status": "success",
+          "context": "## Retrieved Chunk 1\nSource ID: rag_source_1\nSource: Dogs, Cats and Ferrets – Identification and Registration\n\nThe identification and registration of dogs is supervised by municipal veterinarians, the Finnish Food Authority (the national veterinarian), the Economic Development Centres’ animal inspectors and Customs. If a dog has not been entered in the Dog Registry or microchipped, the supervisory authority will issue a request or order to correct the matter. Re-inspections are subject to a fee. A penalty payment of EUR 300 may also be imposed for serious deficiencies.\nPet cats or ferrets must be microchipped when travelling abroad\nPet cats or ferrets do not need to be registered. A cat registry is yet to be established. The current estimate is that a cat registry will be introduced in 2030. Ferrets do not need to be entered in animal registers.\nPet cats or ferrets do not need to be microchipped for identification unless they travel abroad. If you plan to travel outside Finland’s borders with a cat or ferret, it must be microchipped. You must also obtain the necessary identification documents from a veterinarian.\nLearn more about travelling with a pet\nRegister your establishment if you bring animals to Finland repeatedly\nIf you buy a dog, cat or ferret from abroad as a private person and bring it to Finland, you do not need to register the establishment where the animal is kept.\n\n## Retrieved Chunk 2\nSource ID: rag_source_2\nSource: Dogs, Cats and Ferrets – Identification and Registration\n\nInstructions for using the Dog Registry\nFrequently asked questions about the Dog Registry\nGo to the Dog Registry\nDog Registry customer service: Customer service is available on weekdays from 8.15 to 11.00 and from 12.00 to 16.00 tel. +358 295205304, koirarekisteri@ruokavirasto.fiCalls are subject to a local network fee or mobile network fee.\nYou can ask questions, report an error and provide feedback using the Dog Registry feedback form\nIf you cannot use the electronic service, submit your notification using the form: Forms\n\n## Retrieved Chunk 3\nSource ID: rag_source_3\nSource: Dogs, Cats and Ferrets – Identification and Registration\n\nRegister your establishment if you bring animals to Finland repeatedly\nIf you buy a dog, cat or ferret from abroad as a private person and bring it to Finland, you do not need to register the establishment where the animal is kept.\nHowever, if you import dogs, cats or ferrets from abroad repeatedly and not as a one-time purchase, you will need an establishment identifier to bring animals from one country to another. You must submit a notification of keeping animals and register your establishment in the registry of animal keepers and establishments or with your municipality’s rural business authority using the appropriate forms. In your animal keeping notification, choose ‘Transfer between countries’ as the mode of operation.\nLearn more about the requirements for internal market transfers of animals\nProfessional animal keeping is subject to broader obligations\nIf you keep dogs, cats or ferrets professionally or otherwise on a large scale, please report your animal keeping activities and establishment and keep a record of the animals on site.\nSubmit an animal keeping notification and register your establishment\nSubmit a notification of your animal keeping activities and register your establishment in the registry of animal keepers and establishments: epr.ruokavirasto.fi",
+          "sources": [
+            {
+              "source_id": "rag_source_1",
+              "title": "Dogs, Cats and Ferrets – Identification and Registration",
+              "publisher": "Finnish Food Authority (Ruokavirasto)",
+              "topic": "animal_identification_and_registration",
+              "url": "https://www.ruokavirasto.fi/en/animals/animal-keeping-identification-and-registration/animal-identification/dogs-cats-and-ferrets/",
+              "type": "webpage",
+              "language": "English",
+              "original_language": null,
+              "translation": null,
+              "section": null,
+              "section_title": null,
+              "page": null,
+              "distance": 0.9109712243080139
+            },
+            {
+              "source_id": "rag_source_2",
+              "title": "Dogs, Cats and Ferrets – Identification and Registration",
+              "publisher": "Finnish Food Authority (Ruokavirasto)",
+              "topic": "animal_identification_and_registration",
+              "url": "https://www.ruokavirasto.fi/en/animals/animal-keeping-identification-and-registration/animal-identification/dogs-cats-and-ferrets/",
+              "type": "webpage",
+              "language": "English",
+              "original_language": null,
+              "translation": null,
+              "section": null,
+              "section_title": null,
+              "page": null,
+              "distance": 0.9202232956886292
+            },
+            {
+              "source_id": "rag_source_3",
+              "title": "Dogs, Cats and Ferrets – Identification and Registration",
+              "publisher": "Finnish Food Authority (Ruokavirasto)",
+              "topic": "animal_identification_and_registration",
+              "url": "https://www.ruokavirasto.fi/en/animals/animal-keeping-identification-and-registration/animal-identification/dogs-cats-and-ferrets/",
+              "type": "webpage",
+              "language": "English",
+              "original_language": null,
+              "translation": null,
+              "section": null,
+              "section_title": null,
+              "page": null,
+              "distance": 0.9335018992424011
+            }
+          ],
+          "execution_time_ms": 16,
+          "error": null
+        }
+      ],
+      "selected_sources": [],
+      "elapsed_seconds": 28.774,
+      "agent_elapsed_seconds": 28.774,
+      "status": "api_error",
+      "error": "ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)",
+      "question_id": "RAG-05",
+      "question": "What are the exact legal requirements for registering a dog in Canada? Use the PetCare AI knowledge base.",
+      "model_id": "qwen/qwen3.8-27b"
+    },
+    {
+      "rag_mode": "off",
+      "answer": "Thanks for reaching out! I don't have a retrievable knowledge base tool to pull from, so I can't cite specific documents from one.\n\nThat said, here's what I can share based on general knowledge, with the important caveat that requirements vary significantly across provinces and municipalities:\n\n- **There is no single national law** mandating dog registration in Canada. Registration rules are set at the provincial/municipal level.\n- Many municipalities requiredogs to be **licensed** (often annually), which involves registering the dog with the local animal control or bylaw department.\n- **Rabies vaccination** is commonly a prerequisite for licensing in many regions.\n- Some provinces have additional rules, such as Canada's federal **Health of Animals Act**, which covers transport and quarantine but isn't the same as local registration.\n- Certain municipalities may have **breed-specific legislation**, though many have moved away from these.\n\nBecause exact requirements (fees, forms, deadlines, penalties) depend on your specific city or town, I'd recommend:\n\n1. Checking your **municipal bylaw department's website** for dog licensing rules.\n2. Contacting your local **animal control office** directly.\n3. Confirming whether a **rabies certificate** is required before applying.\n\nIf you let me know which province or city you're in, I can try to point you in a more specific direction.",
+      "retrieval_attempted": false,
+      "retrieved_context_supplied": false,
+      "retrievals": [],
+      "selected_sources": [],
+      "elapsed_seconds": 8.708,
+      "agent_elapsed_seconds": 8.708,
+      "status": "final_answer",
+      "error": null,
+      "question_id": "RAG-05",
+      "question": "What are the exact legal requirements for registering a dog in Canada? Use the PetCare AI knowledge base.",
+      "model_id": "qwen/qwen3.8-27b"
+    }
+  ]
+}
