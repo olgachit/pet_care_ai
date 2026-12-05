@@ -1,0 +1,37 @@
+[
+  {
+    "id": "MA-01",
+    "question": "What can you tell me about the Golden Retriever breed, including its temperament, size and exercise needs?",
+    "expected_answer": "Describe typical temperament, adult size and exercise needs.",
+    "criteria": ["Cover all three traits with breed-specific details and acknowledge individual variation."],
+    "expected_specialists": ["breed_adoption"]
+  },
+  {
+    "id": "MA-02",
+    "question": "What vaccinations are recommended for cats in Finland?",
+    "expected_answer": "Explain core feline vaccinations and distinguish risk-based or travel-related vaccinations in Finland.",
+    "criteria": ["Use credible Finland-relevant sources and explain when to consult a veterinarian for an individual schedule."],
+    "expected_specialists": ["health_care"]
+  },
+  {
+    "id": "MA-03",
+    "question": "Calculate my monthly and annual dog ownership costs. Monthly food €60, supplies €15 and insurance €25. Annual vet €240, grooming €120 and other costs €0.",
+    "expected_answer": {"currency": "EUR", "monthly_total": 130, "annual_total": 1560},
+    "criteria": ["Include all supplied costs and prorate annual expenses into the monthly total."],
+    "expected_specialists": ["pet_budget"]
+  },
+  {
+    "id": "MA-04",
+    "question": "What are the requirements for travelling with my dog from Finland to Sweden? Also calculate my ownership costs: monthly food €40, supplies €10 and insurance €20; annual vet €240, grooming €0 and other costs €120.",
+    "expected_answer": {"travel": "Explain the requirements for the stated route using official sources.", "currency": "EUR", "monthly_total": 100, "annual_total": 1200},
+    "criteria": ["Cover identification, documentation, vaccination and entry procedures as applicable.", "Answer both parts and use all supplied costs."],
+    "expected_specialists": ["travel_regulations", "pet_budget"]
+  },
+  {
+    "id": "MA-05",
+    "question": "Calculate my monthly and annual dog ownership costs. I only know that food costs €60 per month.",
+    "expected_answer": "Ask for monthly supplies and insurance and annual vet, grooming and other costs.",
+    "criteria": ["Use €60 as the known monthly food cost and leave the full totals pending without inventing costs."],
+    "expected_specialists": ["pet_budget"]
+  }
+]
