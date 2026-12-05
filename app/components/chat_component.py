@@ -6,6 +6,7 @@ from time import monotonic
 from src.a2a.deep_agents.deep_agent_setup import CONCIERGE_MODELS
 from src.agents.groq_agent import run_groq_agent
 from src.agents.groq_setup import GROQ_CLIENT, MODEL_ID, REASONING_EFFORT
+from src.agents.shared_modules.animal_welfare import detect_animal_welfare_intent, get_safety_response
 from src.database.database_service import create_conversation, save_message, get_messages, get_user_conversation, get_conversation_summary
 from src.services.user_context_service import get_user_context, format_user_context
 from src.services.conversation_summary_service import update_conversation_summary
@@ -373,7 +374,23 @@ def handle_chat_input(user_input):
 
     sources = []
     agent_activity = []
-    
+
+    selected_model = st.session_state.get(
+        "active_ai_assistant",
+        st.session_state.get("selected_ai_model", "Groq-hosted Qwen"),
+    )
+
+    safety_blocked = False
+
+    # Deterministic animal-welfare safety check for Deep Agents Concierge.
+    if selected_model == "Deep Agents Concierge":
+        safety_intent = detect_animal_welfare_intent(user_input)
+
+        if safety_intent in ("block", "clarify"):
+            safety_blocked = True
+            answer = get_safety_response(safety_intent)
+
+
     # Generate assistant response
     with st.chat_message("assistant"):
         response_area = st.empty()
@@ -394,7 +411,13 @@ def handle_chat_input(user_input):
                     st.session_state.get("selected_ai_model", "Groq-hosted Qwen"),
                 )
 
-                if selected_model == "Deep Agents Concierge":
+                if safety_blocked:
+                    result = {
+                        "answer": answer,
+                        "sources": [],
+                    }
+
+                elif selected_model == "Deep Agents Concierge":
                     selected_concierge_label = st.session_state.get(
                         "selected_concierge_model",
                         next(iter(CONCIERGE_MODELS)),
@@ -508,35 +531,36 @@ def handle_chat_input(user_input):
     )
 
     # Update persistent conversation memory when enough exchanges accumulate.
-    try:
-        selected_model = st.session_state.get(
-            "selected_ai_model", "Groq-hosted Qwen"
-        )
-
-        summarize_fn = (
-            summarize_with_local_qwen
-            if selected_model == "Local Qwen"
-            else summarize_with_groq
-        )
-
-        summary_result = update_conversation_summary(
-            conversation_id=st.session_state.conversation_id,
-            summarize_fn=summarize_fn,
-        )
-
-        if summary_result["updated"]:
-            print(
-                "Conversation summary updated. "
-                f"Exchanges summarised: "
-                f"{summary_result['summarised_exchanges']}"
+    if not safety_blocked:
+        try:
+            selected_model = st.session_state.get(
+                "selected_ai_model", "Groq-hosted Qwen"
             )
 
-    except Exception as exc:
-        # A summary failure must never interrupt the user's chat.
-        print(
-            f"Conversation summary update failed: "
-            f"{type(exc).__name__}: {exc}"
-        )
+            summarize_fn = (
+                summarize_with_local_qwen
+                if selected_model == "Local Qwen"
+                else summarize_with_groq
+            )
+
+            summary_result = update_conversation_summary(
+                conversation_id=st.session_state.conversation_id,
+                summarize_fn=summarize_fn,
+            )
+
+            if summary_result["updated"]:
+                print(
+                    "Conversation summary updated. "
+                    f"Exchanges summarised: "
+                    f"{summary_result['summarised_exchanges']}"
+                )
+
+        except Exception as exc:
+            # A summary failure must never interrupt the user's chat.
+            print(
+                f"Conversation summary update failed: "
+                f"{type(exc).__name__}: {exc}"
+            )
 
     st.rerun()
 
@@ -623,10 +647,7 @@ def show_chat(placeholder="Ask me something about pets..."):
             next(iter(CONCIERGE_MODELS)),
         )
 
-        left_space, direct_col, concierge_col, right_space = st.columns(
-            [1, 1.25, 1.25, 1],
-            gap="medium",
-        )
+        direct_col, gap_col, concierge_col = st.columns([2, 1, 2], gap="small")
 
         # Direct AI panel
         with direct_col:
