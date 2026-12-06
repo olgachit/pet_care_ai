@@ -200,6 +200,29 @@ def test_empty_retrieval_allows_an_answer_without_grounding(agent):
     assert trace["answer"] == "Hello."
 
 
+def test_retrieval_error_continues_without_grounding(agent):
+    question = "What does the knowledge base say about puppy care?"
+    fallback = "I can't verify that from the available evidence."
+    agent.rag.side_effect = ConnectionError("Vector database unavailable")
+
+    trace, requests = agent.run(question, fallback, rag_mode="on")
+
+    agent.rag.assert_called_once_with({"query": question})
+    retrieval, = trace["retrievals"]
+    assert retrieval["trigger"] == "prefetch"
+    assert retrieval["status"] == "tool_error"
+    assert "Vector database unavailable" in retrieval["error"]
+    assert trace["retrieval_attempted"] is True
+    assert trace["retrieved_context_supplied"] is False
+    assert retrieval["context"] == ""
+    assert retrieval["sources"] == trace["sources"] == []
+    (messages, schemas), = requests
+    assert messages[-1] == {"role": "user", "content": question}
+    assert RAG_TOOL_NAME not in schemas
+    assert trace["answer"] == fallback
+    assert trace["status"] in {"final_answer", "complete"}
+
+
 def test_rejects_invalid_mode(agent):
     with pytest.raises(ValueError, match="rag_mode"):
         agent.run("Hello", rag_mode="invalid")
