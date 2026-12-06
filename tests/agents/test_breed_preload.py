@@ -20,12 +20,14 @@ class TestBreedPreload(unittest.TestCase):
         cat.get_breeds.side_effect = cat_load
         with patch("src.agents.preloader.importlib", SimpleNamespace(import_module=Mock())), patch(
             "src.providers.cached_breed_provider.DEFAULT_CACHED_PROVIDERS", {"dog": dog, "cat": cat}
+        ), patch("torch.cuda.is_available", return_value=False), patch(
+            "src.providers.embedding_provider.get_embeddings"
         ), patch("builtins.print") as output:
             _preload_agent_and_breeds()
         dog.get_breeds.assert_called_once()
         cat.get_breeds.assert_called_once()
-        self.assertTrue(any("Breed cache ready: dog" in str(call) for call in output.call_args_list))
-        self.assertTrue(any("Breed preload failed (cat)" in str(call) for call in output.call_args_list))
+        output.assert_any_call("dog breed cache ready: 0 records.")
+        output.assert_any_call("cat breed cache preload failed: Cat API unavailable")
 
 
 if __name__ == "__main__":

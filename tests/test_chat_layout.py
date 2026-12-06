@@ -55,6 +55,7 @@ with patch.multiple(
 
 def run_app(setup=""):
     config = SimpleNamespace(
+        GROQ_API_KEY="test-key",
         GROQ_CLIENT=object(),
         MODEL_ID="test-model",
         REASONING_EFFORT="none",
