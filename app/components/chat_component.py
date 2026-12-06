@@ -79,6 +79,58 @@ def apply_chat_styles():
         [class*="st-key-image-bubble-"] [data-testid="stMarkdownContainer"] > :last-child {
             margin-bottom: 0;
         }
+
+        .st-key-petcare_composer {
+            --composer-inset: 8px;
+            --composer-control-size: 36px;
+            --composer-model-width: clamp(130px, 42cqw, 250px);
+            position: relative;
+            container-type: inline-size;
+            background: #FFFFFF;
+            border: 1px solid #E8DED5;
+            border-radius: 16px;
+            padding: var(--composer-inset);
+        }
+
+        .st-key-petcare_composer .stChatInput > div {
+            border: 0 !important;
+            background: transparent;
+            padding: 0;
+        }
+
+        .st-key-petcare_composer .stChatInput button:is(
+            [data-testid="stChatInputSubmitButton"],
+            [data-testid="stChatInputStopButton"],
+            [data-testid="stChatInputFileUploadButton"] button
+        ) {
+            width: var(--composer-control-size);
+            height: var(--composer-control-size);
+        }
+
+        /* Reserve space beside the text only when Streamlit puts it on the send row. */
+        .st-key-petcare_composer .stChatInput
+        div:has(> div > :is([data-testid="stChatInputSubmitButton"], [data-testid="stChatInputStopButton"]))
+        > div:has(> [data-testid="stChatInputTextArea"]) {
+            box-sizing: border-box;
+            padding-inline-end: var(--composer-model-width);
+        }
+
+        /* Streamlit renders the dropdown as a sibling of the native chat input. */
+        .st-key-petcare_composer .st-key-composer_model {
+            position: absolute;
+            z-index: 1;
+            inset-inline-end: calc(var(--composer-inset) + var(--composer-control-size) + 8px);
+            inset-block-end: var(--composer-inset);
+            width: var(--composer-model-width) !important;
+        }
+
+        .st-key-petcare_composer .stSelectbox [role="group"] {
+            background: #F7F5F3;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            min-height: var(--composer-control-size);
+            height: var(--composer-control-size);
+        }
         </style>
         """,
         unsafe_allow_html=True
@@ -864,15 +916,45 @@ def load_conversation(conversation_id):
 
     return True
 
-def select_direct_assistant():
-    st.session_state["active_ai_assistant"] = (
-        st.session_state["selected_ai_model"]
-    )
-
-
-def select_concierge_model():
-    if st.session_state["selected_concierge_model"] != "Select a Concierge model...":
+def select_composer_model():
+    model = st.session_state["composer_model"]
+    if model in CONCIERGE_MODELS:
         st.session_state["active_ai_assistant"] = "Deep Agents Concierge"
+        st.session_state["selected_concierge_model"] = model
+    else:
+        st.session_state["active_ai_assistant"] = model
+        st.session_state["selected_ai_model"] = model
+
+
+def show_composer_model_selector():
+    direct_labels = {
+        "Groq-hosted Qwen": "Groq Qwen · Direct AI",
+        "Local Qwen": "Local Qwen · Direct AI",
+    }
+    labels = {
+        **direct_labels,
+        **{model: f"{model} · Concierge" for model in CONCIERGE_MODELS},
+    }
+    st.session_state.setdefault("selected_ai_model", "Groq-hosted Qwen")
+    st.session_state.setdefault("selected_concierge_model", next(iter(CONCIERGE_MODELS)))
+    active = st.session_state.setdefault("active_ai_assistant", "Groq-hosted Qwen")
+    selected = (
+        st.session_state["selected_concierge_model"]
+        if active == "Deep Agents Concierge"
+        else active
+    )
+    options = list(labels)
+
+    st.selectbox(
+        "Assistant model",
+        options,
+        index=options.index(selected),
+        format_func=labels.__getitem__,
+        key="composer_model",
+        label_visibility="collapsed",
+        on_change=select_composer_model,
+        width=250,
+    )
 
 
 def show_chat(placeholder="Ask me something about pets..."):
@@ -897,7 +979,7 @@ def show_chat(placeholder="Ask me something about pets..."):
     with messages:
         display_chat_history()
 
-    with st.bottom:
+    with st.bottom.container(key="petcare_composer", gap=None):
         submission = st.chat_input(
             placeholder,
             key="petcare_chat_input",
@@ -905,84 +987,8 @@ def show_chat(placeholder="Ask me something about pets..."):
             file_type=["jpg", "jpeg", "png"],
             max_upload_size=MAX_IMAGE_UPLOAD_MB,
         )
+        show_composer_model_selector()
 
-        # Default assistant selections
-        st.session_state.setdefault(
-            "active_ai_assistant",
-            "Groq-hosted Qwen",
-        )
-        st.session_state.setdefault(
-            "selected_ai_model",
-            "Groq-hosted Qwen",
-        )
-        st.session_state.setdefault(
-            "selected_concierge_model",
-            next(iter(CONCIERGE_MODELS)),
-        )
-
-        direct_col, gap_col, concierge_col = st.columns([2, 1, 2], gap="small")
-
-        # Direct AI panel
-        with direct_col:
-            with st.container(border=True, key="direct_ai_card"):
-                st.markdown("**Direct AI**")
-
-                option_cols = st.columns(2, gap="small")
-
-                for col, model, label in zip(
-                    option_cols,
-                    ["Groq-hosted Qwen", "Local Qwen"],
-                    ["Groq Qwen", "Local Qwen"],
-                ):
-                    with col:
-                        is_selected = (
-                            st.session_state["active_ai_assistant"] == model
-                        )
-
-                        if st.button(
-                            f"{'✓ ' if is_selected else ''}{label}",
-                            key=f"select_{model.lower().replace(' ', '_').replace('-', '_')}",
-                            type="primary" if is_selected else "secondary",
-                            use_container_width=True,
-                        ):
-                            st.session_state["active_ai_assistant"] = model
-                            st.session_state["selected_ai_model"] = model
-                            st.rerun()
-
-        # Deep Agents Concierge panel
-        with concierge_col:
-            with st.container(border=True, key="concierge_ai_card"):
-                st.markdown("**Deep Agents Concierge**")
-
-                option_cols = st.columns(2, gap="small")
-
-                for col, model_label in zip(
-                    option_cols,
-                    CONCIERGE_MODELS,
-                ):
-                    with col:
-                        is_selected = (
-                            st.session_state["active_ai_assistant"]
-                            == "Deep Agents Concierge"
-                            and st.session_state["selected_concierge_model"]
-                            == model_label
-                        )
-
-                        if st.button(
-                            f"{'✓ ' if is_selected else ''}{model_label}",
-                            key=f"select_concierge_{model_label.lower().replace(' ', '_')}",
-                            type="primary" if is_selected else "secondary",
-                            use_container_width=True,
-                        ):
-                            st.session_state["active_ai_assistant"] = (
-                                "Deep Agents Concierge"
-                            )
-                            st.session_state["selected_concierge_model"] = (
-                                model_label
-                            )
-                            st.rerun()
-
-    
     pending_prompt = st.session_state.pop(
         "pending_chat_prompt", None
     )
