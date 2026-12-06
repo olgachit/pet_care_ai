@@ -140,11 +140,14 @@ Example metadata:
 
 ```json
 {
-    "title": "Dogs, Cats and Ferrets – Identification and Registration",
-    "publisher": "Finnish Food Authority (Ruokavirasto)",
-    "type": "webpage",
-    "language": "English",
-    "topic": "animal_identification_and_registration"
+        "source_id": "rag_source_1",
+        "title": "Dogs, Cats and Ferrets – Identification and Registration",
+        "publisher": "Finnish Food Authority (Ruokavirasto)",
+        "topic": "animal_identification_and_registration",
+        "url": "https://www.ruokavirasto.fi/en/animals/animal-keeping-identification-and-registration/animal-identification/dogs-cats-and-ferrets/",
+        "type": "webpage",
+        "language": "English",
+        "distance": 0.5688388347625732
 }
 ```
 

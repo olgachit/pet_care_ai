@@ -143,7 +143,9 @@ The independent server structure allows specialists to be started, stopped, and 
 
 ### 3.2 A2A Communication
 
-The Concierge communicates with specialist agents through A2A rather than directly calling their internal Python functions.
+The Concierge communicates with specialist agents through A2A rather than directly calling their internal Python functions. PetCare AI uses **A2A protocol version 1.0 with the JSON-RPC 2.0 binding** for communication between the Concierge and its specialist agents. This allows the agents to exchange structured requests and responses through a standardised communication protocol.
+
+Each specialist publishes an Agent Card describing its identity, capabilities, skills, and communication endpoint. The Concierge's A2A client retrieves and validates this card before establishing communication.
 
 At a high level, the communication process is:
 
@@ -162,6 +164,42 @@ For example, a successfully completed task can return:
 
 This allows the application to distinguish between successful task execution and communication or execution failures.
 
+### 3.3 A2A Security and Communication Controls
+
+**3.3.1 Endpoint and Request Protection**
+
+The shared A2A client applies several controls to restrict outgoing communication:
+
+- **Endpoint allowlisting**: Only exact registered specialist URLs are accepted.
+- **Redirect blocking**: Automatic HTTP redirects are disabled during discovery and communication.
+- **Proxy restrictions**: Environment-based proxy settings are disabled to maintain the intended direct communication path.
+
+These controls help prevent requests from reaching arbitrary or unintended endpoints.
+
+**Implementation:** `src/a2a/shared/client.py (validate_endpoint(), discover(), and send())`.
+
+**3.3.2 Agent and Action Validation**
+
+The A2A client validates each Agent Card before creating a client. It checks that the advertised endpoint matches the registered specialist URL, that the card supports A2A protocol version 1.0 with the JSON-RPC binding, and that it conforms to the A2A SDK schema.
+
+The Concierge's A2A bridge also checks specialist names and requested actions against an allowlist. Unsupported specialists or operations are rejected before a request is sent.
+
+**Implementation:** `src/a2a/shared/client.py` (`discover()`) and `src/a2a/deep_agents/a2a_execution.py` (`_consult_specialist()`).
+
+**3.3.3 Timeouts and Resource Management**
+
+The A2A client applies timeouts to Agent Card discovery, HTTP communication, and the overall asynchronous operation. It also closes the SDK client and HTTP client in `finally` blocks, including when communication fails.
+
+**Implementation:** `src/a2a/shared/client.py` (`discover()` and `send()`).
+
+**3.3.4 Local Server Access Restrictions**
+
+The shared server restricts incoming requests to loopback clients, rejects requests containing an `Origin` header, and validates the HTTP Host against `127.0.0.1` and `localhost`. These controls limit access to the locally hosted specialist services.
+
+**Implementation:** `src/a2a/shared/server.py` (`LocalAgentAccess` and `TrustedHostMiddleware`).
+
+> Security limitations: These controls are intended for the current local deployment. The reviewed implementation uses HTTP and does not include HTTPS/TLS, authentication/authorization, or cryptographic Agent Card signature verification. These measures should be considered before exposing the services beyond the trusted local environment.
+
 ---
 
 ## 4. Model Context Protocol (MCP) Integration
@@ -172,54 +210,23 @@ A2A and MCP have different responsibilities in the architecture.
 
 | Technology | Purpose in PetCare AI |
 |---|---|
-| A2A | Communication between independent AI agents |
-| MCP | Access to shared tools and external pet-related resources |
-| Deep Agents | Orchestration and coordination of agent workflows |
+| **A2A** | Communication between independent AI agents |
+| **MCP** | Access to shared tools and external pet-related resources |
+| **Deep Agents** | Orchestration and coordination of agent workflows |
 
-The shared MCP client is implemented in:
+While A2A handles communication between independent agents, MCP provides a standardised way for agents to access shared tools.
 
-`src/mcp_client/petcare_mcp_client.py`
+The shared MCP infrastructure allows specialists to discover and invoke available pet-related tools, including:
 
-The MCP server is implemented in:
+- `search_pets_mcp`
 
-`src/mcp_server/petcare_mcp_server.py`
+- `get_breed_info_mcp`
 
-The shared MCP client provides functionality for establishing a connection to the MCP server, listing available tools, and wrapping them for use by agents.
+- `search_pet_care_resources_mcp`
 
-The `OfficialMCPTool` wrapper provides an interface for invoking MCP tools. It calls the corresponding MCP tool and raises an error if the MCP result indicates a failure.
+The resource service applies topic- and jurisdiction-specific source-selection rules when retrieving pet care, legal, and animal welfare information.
 
-The shared MCP session also checks that the expected tools are available.
-
-### 4.1 Available MCP Tools
-
-The shared MCP server exposes pet-related tools, including:
-
-| MCP tool | Purpose |
-|---|---|
-| `search_pets_mcp` | Search for pet and breed information |
-| `get_breed_info_mcp` | Retrieve detailed breed information |
-| `search_pet_care_resources_mcp` | Search for pet care and regulatory resources |
-
-The specialists can use these tools when their domain-specific tasks require them.
-
-### 4.2 Resource Service and Trusted Sources
-
-The resource service is implemented in:
-
-`src/services/pet_care_resource_service.py`
-
-It applies PetCare AI's source-selection rules when retrieving pet care resources.
-
-Its responsibilities include:
-
-- Selecting approved domains based on the topic and jurisdiction.
-- Searching for relevant information.
-- Validating returned URLs against approved domains.
-- Keeping resource results relevant to the requested jurisdiction.
-
-For example, legal and welfare searches for Finland use the approved Finnish source, while Swedish legal and welfare searches use the approved Swedish source.
-
-This approach helps prevent unrelated or unapproved websites from being treated as authoritative regulatory sources.
+The detailed MCP architecture, implementation, available tools, and resource retrieval process are documented separately in the [MCP Integration documentation](/docs/MCP_INTEGRATION.md).
 
 ---
 
@@ -327,12 +334,13 @@ sequenceDiagram
     R-->>C: Return APPROVE or REVISE verdict and feedback
 
     alt Reviewer returns REVISE
-        C->>C: Address review feedback
-        Note over C: Further specialist retrieval or clarification may be needed
+        C->>C: Consider and address review feedback
+        Note over C: Further retrieval or clarification may be needed
     else Reviewer returns APPROVE
-        C->>C: Prepare final response
+        C->>C: Continue response generation
     end
 
+    C->>C: Prepare final response
     C-->>UI: Return final response
     UI-->>User: Display answer
 ```
@@ -500,7 +508,7 @@ Additional specialists can be introduced when new PetCare AI capabilities are re
 
 The Reviewer provides an additional evaluation step to identify missing information and unsupported claims.
 
-### Source control
+### Trusted source selection
 
 The resource service applies approved-domain rules to relevant regulatory and welfare searches.
 

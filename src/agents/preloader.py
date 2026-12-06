@@ -33,7 +33,7 @@ def _preload_agent_and_breeds():
 
     def preload_embeddings():
         try:
-            from src.providers.embedding_provider import get_embeddings
+            from src.rag.embeddings.embedding_provider import get_embeddings
 
             get_embeddings()
             print("Embedding model preloaded.")

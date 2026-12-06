@@ -71,8 +71,8 @@ async def execute_api_calls(parsed_calls, tool_registry, conversation_id=None):
             arguments=call["arguments"],
             tool_registry=tool_registry,
             conversation_id=conversation_id,
-            validate_schema=False,
-            error_max_length=None,
+            validate_schema=True,
+            error_max_length=300,
         )
 
         result = {
@@ -252,7 +252,7 @@ async def _run_groq_agent_async(
     try:
         phase = "mcp_session"
 
-        async with petcare_mcp_session() as (mcp_client, mcp_tools):
+        async with petcare_mcp_session() as (_, mcp_tools):
             phase = "tool_registry"
             tool_registry, groq_tool_schemas = build_tool_registry(mcp_tools)
             if rag_mode != "auto":
@@ -370,21 +370,34 @@ async def _run_groq_agent_async(
                     trace["status"] = "max_tool_calls_reached"
                     trace["answer"] = "That request needs too many steps. Please ask for one breed search or checklist at a time."
                     break
-                signature = json.dumps(calls, sort_keys=True)
-                if signature in seen_requests:
+
+                fingerprints = [
+                    json.dumps(call, sort_keys=True)
+                    for call in calls
+                ]
+
+                if any(fingerprint in seen_requests for fingerprint in fingerprints):
                     trace["status"] = "repeated_tool_request"
-                    trace["answer"] = "I couldn't complete that lookup. Please clarify the breed or search criteria."
+                    trace["answer"] = (
+                        "I couldn't complete that lookup. "
+                        "Please clarify the breed or search criteria."
+                    )
                     break
-                seen_requests.add(signature)
+
+                seen_requests.update(fingerprints)
+
                 results = await execute_api_calls(calls, tool_registry=tool_registry, conversation_id=conversation_id)
+
                 metrics["calls"], metrics["results"] = calls, results
                 trace["tool_call_count"] += len(calls)
+                
                 messages.append({
                     "role": "assistant", "content": content or None,
                     "tool_calls": [{"id": call.id, "type": "function", "function": {
                         "name": call.function.name, "arguments": call.function.arguments,
                     }} for call in api_calls],
                 })
+
                 for call, parsed_call, result in zip(api_calls, calls, results):
 
                     tool_name = call.function.name

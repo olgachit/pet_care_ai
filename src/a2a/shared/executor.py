@@ -47,7 +47,7 @@ class SharedAgentExecutor(AgentExecutor):
             context_id=task.context_id,
         )
 
-        await updater.update_status(state=TaskState.TASK_STATE_WORKING)
+        await updater.start_work()
 
         try:
             if not query.strip():
@@ -83,7 +83,7 @@ class SharedAgentExecutor(AgentExecutor):
                 name="error",
             )
 
-            await updater.update_status(state=TaskState.TASK_STATE_FAILED)
+            await updater.failed()
 
     async def cancel(self, context: RequestContext, event_queue: EventQueue,) -> None:
         raise NotImplementedError("Task cancellation is not supported.")
