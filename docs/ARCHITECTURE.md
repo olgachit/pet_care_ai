@@ -77,8 +77,8 @@ The pipeline box represents shared implementation code used in each process. It 
 | Application entry point | `app/Home.py` | Navigation, shared interface, account controls, and startup preloading. |
 | Chat interface | `app/components/chat_component.py` | Displays messages, loads conversations, collects optional profile context, and calls the agent. |
 | Feature pages | `app/pages/` | AI Assistant, Explore Breeds, Find Your Pet, and Food Calculator. |
-| Groq agent | `src/agents/groq_agent.py` | Tool selection, bounded execution loop, answer generation, execution records, and performance metrics. |
-| Agent configuration and context | `src/agents/groq_setup.py`, `request_context.py`, `debug_logging.py` | Model settings, compact model inputs, and configurable redacted debug output. |
+| Groq agent | `src/direct_agents/groq_agent.py` | Tool selection, bounded execution loop, answer generation, execution records, and performance metrics. |
+| Agent configuration and context | `src/direct_agents/groq_setup.py`, `request_context.py`, `debug_logging.py` | Model settings, compact model inputs, and configurable redacted debug output. |
 | MCP client and server | `src/mcp_client/`, `src/mcp_server/` | Tool discovery and invocation across a local stdio connection. |
 | Tool interfaces | `src/tools/` | Structured interfaces to breed, care-plan, and resource functionality. |
 | Business services | `src/services/` | Breed filtering, adoption checklists, resource-search policy, and user context. |
@@ -235,7 +235,7 @@ See [Authentication Documentation](AUTHENTICATION_DOCUMENTATION.md) for session 
 | Background preloading alongside lazy loading | Prepares application data early while allowing cache misses to load normally. | [Preloading](CACHING_DOCUMENTATION.md#7-background-preloading-strategy) |
 | MCP wrappers around existing tools | Makes selected capabilities discoverable while retaining existing service logic. | [MCP Integration](MCP_INTEGRATION.md) |
 | Local care-plan tool alongside MCP tools | Retains the existing checklist execution route in the agent registry. | [Local tool](MCP_INTEGRATION.md#5-local-tool-care-plan-generation) |
-| Bounded model context and compact results | Reduces request size and model processing while keeping fuller persistence records. | `src/agents/request_context.py` |
+| Bounded model context and compact results | Reduces request size and model processing while keeping fuller persistence records. | `src/direct_agents/request_context.py` |
 | SQLite behind dedicated services | Centralizes persistent account, profile, and conversation operations. | [Database architecture](DATABASE_DOCUMENTATION.md#2-database-architecture) |
 
 ## 8. Runtime Boundaries and Limitations

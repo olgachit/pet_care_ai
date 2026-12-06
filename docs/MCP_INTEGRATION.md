@@ -283,7 +283,7 @@ The context must remain open while the agent is using the MCP tools. This ensure
 
 ## 7. Groq Agent Integration
 
-**Location:** `src/agents/groq_agent.py`
+**Location:** `src/direct_agents/groq_agent.py`
 
 The existing custom Groq tool-calling loop was extended to support MCP tools.
 

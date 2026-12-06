@@ -21,7 +21,7 @@ class TestBreedPreload(unittest.TestCase):
         with patch("src.direct_agents.preloader.importlib", SimpleNamespace(import_module=Mock())), patch(
             "src.providers.cached_breed_provider.DEFAULT_CACHED_PROVIDERS", {"dog": dog, "cat": cat}
         ), patch("torch.cuda.is_available", return_value=False), patch(
-            "src.providers.embedding_provider.get_embeddings"
+            "src.rag.embeddings.embedding_provider.get_embeddings"
         ), patch("builtins.print") as output:
             _preload_agent_and_breeds()
         dog.get_breeds.assert_called_once()
