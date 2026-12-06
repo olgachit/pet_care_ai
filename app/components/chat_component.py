@@ -1,16 +1,25 @@
 import streamlit as st
 import uuid
 import json
+from io import BytesIO
+from threading import Lock
 from time import monotonic
 import re
+
+from PIL import Image
 
 from src.a2a.deep_agents.deep_agent_setup import CONCIERGE_MODELS
 from src.agents.groq_agent import run_groq_agent
 from src.agents.groq_setup import GROQ_CLIENT, MODEL_ID, REASONING_EFFORT
+from src.agents.request_context import VISION_INSTRUCTIONS, format_image_observation
 from src.agents.shared_modules.animal_welfare import detect_animal_welfare_intent, get_safety_response
 from src.database.database_service import create_conversation, save_message, get_messages, get_user_conversation, get_conversation_summary
 from src.services.user_context_service import get_user_context, format_user_context
 from src.services.conversation_summary_service import update_conversation_summary
+
+MAX_IMAGE_UPLOAD_MB = 10
+MAX_IMAGE_DIMENSION = 6000
+MAX_IMAGE_PIXELS = 20_000_000
 
 def apply_chat_styles():
     st.markdown(
@@ -43,6 +52,32 @@ def apply_chat_styles():
             max-width: 80%;
             margin: 0;
             border-radius: 16px;
+        }
+
+        [class*="st-key-image-turn-"] [data-testid="stImage"] img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+        }
+
+        [class*="st-key-image-bubble-"] [data-testid="stMarkdown"] {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        [class*="st-key-image-bubble-"] [data-testid="stMarkdownContainer"] {
+            box-sizing: border-box;
+            width: max-content;
+            max-width: 100%;
+            padding: 8px 14px;
+            border-radius: 16px;
+            background: #F7F5F3;
+            overflow-wrap: anywhere;
+        }
+
+        [class*="st-key-image-bubble-"] [data-testid="stMarkdownContainer"] > :last-child {
+            margin-bottom: 0;
         }
         </style>
         """,
@@ -280,7 +315,15 @@ def display_agent_activity(activity):
 
 def display_chat_history():
 
-    for message in st.session_state.chat_history:
+    for index, message in enumerate(st.session_state.chat_history):
+        if "image" in message or "vision_error" in message:
+            with image_turn_container(index):
+                if "image" in message:
+                    st.image(message["image"], width=300)
+                display_image_turn_text(message["content"], index)
+                if "vision_error" in message:
+                    st.warning(message["vision_error"])
+            continue
 
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
@@ -288,6 +331,15 @@ def display_chat_history():
             if message["role"] == "assistant":
                 display_sources(message.get("sources", []))
                 display_agent_activity(message.get("agent_activity", []))
+
+
+def image_turn_container(index):
+    return st.container(key=f"image-turn-{index}", horizontal_alignment="right")
+
+
+def display_image_turn_text(text, index):
+    with st.container(key=f"image-bubble-{index}", width=300):
+        st.markdown(text)
 
 
 def display_sources(sources):
@@ -385,20 +437,64 @@ def get_deep_agents_concierge(model_name):
     from src.a2a.deep_agents.concierge import create_petcare_concierge
     return create_petcare_concierge(model_name)
 
-def handle_chat_input(user_input):
-    """Process submitted text inside the message container, above the input."""
 
+@st.cache_resource
+def get_image_classification_service():
+    from src.vision.service import ImageClassificationService
+
+    return ImageClassificationService(), Lock()
+
+
+def decode_uploaded_image(image):
+    if len(image) > MAX_IMAGE_UPLOAD_MB * 1024 * 1024:
+        raise ValueError("Please upload an image no larger than 10 MB.")
+
+    try:
+        with Image.open(BytesIO(image), formats=("JPEG", "PNG")) as decoded:
+            width, height = decoded.size
+            if max(decoded.size) > MAX_IMAGE_DIMENSION or width * height > MAX_IMAGE_PIXELS:
+                raise ValueError("Use an image within 6,000 pixels per side and 20 megapixels.")
+            decoded.load()
+            return decoded.copy()
+    except (OSError, SyntaxError, Image.DecompressionBombError) as exc:
+        raise ValueError("Please upload a readable JPEG or PNG image.") from exc
+
+
+def handle_chat_input(user_input, image=None):
+    """Process submitted text and an optional session-only image."""
+
+    user_input = (user_input or "").strip()
     if not user_input:
+        if image is not None:
+            st.info("Add a message to send with your image.")
         return
 
-    user_input = user_input.strip()
-
-    if not user_input:
-        return
-
-    # Render before persistence/model work so submission is visible immediately.
-    with st.chat_message("user"):
-        st.markdown(user_input)
+    user_message = {"role": "user", "content": user_input}
+    # Render the submitted text before processing the attachment.
+    if image is None:
+        with st.chat_message("user"):
+            st.markdown(user_input)
+    else:
+        index = len(st.session_state.chat_history)
+        with image_turn_container(index):
+            image_slot = st.empty()
+            display_image_turn_text(user_input, index)
+            try:
+                decoded = decode_uploaded_image(image)
+            except ValueError as exc:
+                user_message["vision_error"] = str(exc)
+            else:
+                user_message["image"] = image
+                image_slot.image(image, width=300)
+                try:
+                    with st.spinner("Analyzing image..."):
+                        service, lock = get_image_classification_service()
+                        with lock:
+                            user_message["vision_result"] = service.predict(decoded)
+                except Exception:
+                    user_message["vision_error"] = "The image could not be analyzed."
+            if "vision_error" in user_message:
+                st.warning(user_message["vision_error"])
 
     # Create a conversation when the first user message arrives
     if "conversation_id" not in st.session_state:
@@ -421,12 +517,7 @@ def handle_chat_input(user_input):
             )
 
     # Save user message in session state
-    st.session_state.chat_history.append(
-        {
-            "role": "user",
-            "content": user_input
-        }
-    )
+    st.session_state.chat_history.append(user_message)
 
     # Save user message in database
     save_message(
@@ -437,7 +528,10 @@ def handle_chat_input(user_input):
 
     # Full history remains in session/SQLite; the agent selects a bounded
     # window of structured messages rather than flattening everything into text.
-    history = st.session_state.chat_history[:-1]
+    history = [
+        {"role": message["role"], "content": message["content"]}
+        for message in st.session_state.chat_history[:-1]
+    ]
 
     conversation_summary = get_conversation_summary(
         st.session_state.conversation_id
@@ -462,6 +556,10 @@ def handle_chat_input(user_input):
     )
 
     safety_blocked = False
+    image_observation = format_image_observation(
+        user_message.get("vision_result"),
+        analysis_failed="vision_error" in user_message,
+    )
 
     # Deterministic animal-welfare safety check for Deep Agents Concierge.
     if selected_model == "Deep Agents Concierge":
@@ -508,20 +606,27 @@ def handle_chat_input(user_input):
 
                     agent = get_deep_agents_concierge(concierge_model_name)
 
+                    messages = []
+                    concierge_prompt = user_input
+                    if image_observation:
+                        messages.append({"role": "system", "content": VISION_INSTRUCTIONS})
+                        vision_result = user_message.get("vision_result")
+                        concierge_prompt += "\n\nImage observation for the current attachment:\n"
+                        if vision_result is not None:
+                            concierge_prompt += "The uploaded image was received and analyzed. "
+                        else:
+                            concierge_prompt += "The uploaded image was received. "
+                        concierge_prompt += image_observation
+                        if vision_result is not None and vision_result["status"] == "uncertain":
+                            concierge_prompt += (
+                                " Breed recognition covers 37 selected breeds."
+                                " This result does not establish why identification was uncertain."
+                            )
+                    messages.append({"role": "user", "content": concierge_prompt})
+
                     import asyncio
 
-                    result = asyncio.run(
-                        agent.ainvoke(
-                            {
-                                "messages": [
-                                    {
-                                        "role": "user",
-                                        "content": user_input,
-                                    }
-                                ]
-                            }
-                        )
-                    )
+                    result = asyncio.run(agent.ainvoke({"messages": messages}))
 
                     agent_activity = extract_agent_activity(result["messages"])
 
@@ -635,6 +740,7 @@ def handle_chat_input(user_input):
                         conversation_id=st.session_state.conversation_id,
                         history=history,
                         user_context=user_context,
+                        image_observation=image_observation,
                         conversation_summary=conversation_summary,
                         verbose=False,
                     )
@@ -648,6 +754,7 @@ def handle_chat_input(user_input):
                         conversation_id=st.session_state.conversation_id,
                         history=history,
                         user_context=user_context,
+                        image_observation=image_observation,
                         on_text=render_partial,
                         reasoning_effort=REASONING_EFFORT,
                         conversation_summary=conversation_summary,
@@ -791,9 +898,12 @@ def show_chat(placeholder="Ask me something about pets..."):
         display_chat_history()
 
     with st.bottom:
-        submitted_prompt = st.chat_input(
+        submission = st.chat_input(
             placeholder,
             key="petcare_chat_input",
+            accept_file=True,
+            file_type=["jpg", "jpeg", "png"],
+            max_upload_size=MAX_IMAGE_UPLOAD_MB,
         )
 
         # Default assistant selections
@@ -879,4 +989,9 @@ def show_chat(placeholder="Ask me something about pets..."):
 
     # Always create the composer, including when another page supplies a prompt.
     with messages:
-        handle_chat_input(pending_prompt or submitted_prompt)
+        if pending_prompt:
+            handle_chat_input(pending_prompt)
+        elif submission is not None:
+            attachment = submission.files[0] if submission.files else None
+            image = attachment.getvalue() if attachment is not None else None
+            handle_chat_input(submission.text, image)

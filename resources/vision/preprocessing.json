@@ -1,0 +1,19 @@
+{
+    "architecture": "resnet18",
+    "num_classes": 37,
+    "resize": 256,
+    "center_crop": 224,
+    "channels": 3,
+    "color_mode": "RGB",
+    "mean": [
+        0.485,
+        0.456,
+        0.406
+    ],
+    "std": [
+        0.229,
+        0.224,
+        0.225
+    ],
+    "interpolation": "bilinear"
+}

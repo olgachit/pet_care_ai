@@ -7,8 +7,36 @@ HISTORY_CHARS = 3000
 PROFILE_CHARS = 1500
 QUESTION_CHARS = 6000
 
+VISION_INSTRUCTIONS = """Image-assisted requests:
+- Answer the user's actual question directly and naturally. Use the image observation as supporting information.
+- Phrase likely breeds naturally, for example, "This looks like a Pug." Do not present predictions as confirmed breeds or invent visual details.
+- Mention classifier confidence, technical scores, or implementation details only when requested and available. Avoid unnecessary disclaimers, apologies, and routine DNA-testing recommendations.
+- Image recognition supports only cats and dogs. Breed recognition covers 37 selected breeds and supports one pet per image.
+- If the breed is uncertain, say so and mention limited breed coverage when relevant. If no pet was detected, explain the supported image recognition scope. If multiple pets were detected, ask for separate photographs.
+- Prefer one or two sentences for simple breed identification. For detailed care questions, use the existing tools and retrieval when appropriate.
+""".strip()
 
-def build_messages(system_prompt, question, history=None, user_context="", conversation_summary="", rag_context="",):
+
+def format_image_observation(result, *, analysis_failed=False):
+    if analysis_failed:
+        return "Image analysis was unsuccessful."
+    if result is None:
+        return ""
+
+    status = result["status"]
+    if status == "success":
+        candidate = result["predictions"][0]
+        return f"Detected species: {result['species']}. Likely breed: {candidate['breed']}."
+    if status == "uncertain":
+        return f"A {result['species']} was detected, but its breed could not be reliably identified."
+    if status == "no_pet":
+        return "No cat or dog was confidently detected in the photo."
+    if status == "multiple_pets":
+        return "Multiple pets were detected. Only one pet per image is supported."
+    return "Image analysis did not provide a usable observation."
+
+
+def build_messages(system_prompt, question, history=None, user_context="", conversation_summary="", rag_context="", image_observation=""):
     """Build bounded model messages while preserving complete chat exchanges.
 
     Character limits are size controls, not exact tokenizer counts.
@@ -30,6 +58,8 @@ def build_messages(system_prompt, question, history=None, user_context="", conve
             "Please shorten your question to 6,000 characters or fewer."
         )
 
+    if image_observation:
+        system_prompt += "\n\n" + VISION_INSTRUCTIONS
     messages = [{"role": "system", "content": system_prompt}]
 
     if conversation_summary and conversation_summary.strip():
@@ -151,6 +181,15 @@ def build_messages(system_prompt, question, history=None, user_context="", conve
             + rag_context
           ),
         })
+    if image_observation:
+        messages.append({
+            "role": "user",
+            "content": (
+                "Image observation from local analysis of the current attachment:\n"
+                + image_observation
+            ),
+        })
+
     # Always append the current question last.
     messages.append({
         "role": "user",

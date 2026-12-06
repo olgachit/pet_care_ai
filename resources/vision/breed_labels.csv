@@ -1,0 +1,38 @@
+class_id,breed,species
+0,Abyssinian,cat
+1,American Bulldog,dog
+2,American Pit Bull Terrier,dog
+3,Basset Hound,dog
+4,Beagle,dog
+5,Bengal,cat
+6,Birman,cat
+7,Bombay,cat
+8,Boxer,dog
+9,British Shorthair,cat
+10,Chihuahua,dog
+11,Egyptian Mau,cat
+12,English Cocker Spaniel,dog
+13,English Setter,dog
+14,German Shorthaired,dog
+15,Great Pyrenees,dog
+16,Havanese,dog
+17,Japanese Chin,dog
+18,Keeshond,dog
+19,Leonberger,dog
+20,Maine Coon,cat
+21,Miniature Pinscher,dog
+22,Newfoundland,dog
+23,Persian,cat
+24,Pomeranian,dog
+25,Pug,dog
+26,Ragdoll,cat
+27,Russian Blue,cat
+28,Saint Bernard,dog
+29,Samoyed,dog
+30,Scottish Terrier,dog
+31,Shiba Inu,dog
+32,Siamese,cat
+33,Sphynx,cat
+34,Staffordshire Bull Terrier,dog
+35,Wheaten Terrier,dog
+36,Yorkshire Terrier,dog
