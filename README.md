@@ -109,38 +109,57 @@ The new capabilities were evaluated through implementation tests and comparative
 
 ```mermaid
 flowchart TD
-    USER[User] --> APP[Streamlit Application]
+    USER[User] <--> APP[Streamlit Application]
+    APP -->|uploaded images| VISION[Computer Vision:<br/>YOLO11n and Fine-tuned ResNet18]
 
-    APP --> DIRECT[Direct AI Assistants:<br/>Groq Qwen and Local Qwen]
-    APP --> MULTI[Deep Agents Concierge:<br/>A2A Multi-Agent System]
-    APP --> VISION[Computer Vision:<br/>YOLO11n and Fine-tuned ResNet18]
+    subgraph AGENTS["Agents and Concierge"]
+        DIRECT[Direct AI Assistants:<br/>Groq Qwen and Local Qwen]
+        MULTI[Deep Agents Concierge:<br/>A2A Multi-Agent System]
+        SPECIALISTS[A2A Specialist Agents]
+        REVIEWER[Internal Reviewer Subagent]
+        MULTI <--> SPECIALISTS
+        MULTI <--> REVIEWER
+    end
 
-    DIRECT --> RAG[Shared RAG Pipeline]
+    APP <-->|user messages| DIRECT
+    APP <-->|user messages| MULTI
+    VISION -->|textual vision results| DIRECT
+    VISION -->|textual vision results| MULTI
+
+    DIRECT <--> RAG[Shared RAG Pipeline]
+    DIRECT -->|tool results| LOCAL[Local Tool:<br/>create_care_plan_tool]
+    LOCAL --> DIRECT
+
     DIRECT --> MCPCLIENT[MCP Client]
-    MCPCLIENT --> MCPSERVER[MCP Server]
-    MULTI --> A2A[Specialist Agents and Reviewer]
-    MULTI --> MCPCLIENT
+    SPECIALISTS --> MCPCLIENT
+    MCPCLIENT -->|MCP requests| MCPSERVER[MCP Server]
+    MCPSERVER -->|MCP tool results| MCPCLIENT
+    MCPCLIENT -->|tool results| DIRECT
+    MCPCLIENT -->|tool results| MULTI
 
-    RAG <-->|embeddings| KNOWLEDGE[Curated Pet-Care Knowledge Base]
-    MCP --> TOOLS[Pet-Care Tools and External APIs]
+    RAG <-->|embeddings and retrieval| KNOWLEDGE[(Curated Pet-Care Knowledge Base<br/>ChromaDB)]
 
-    APP --> DB[(SQLite Database)]
-    DIRECT --> DB
-    MULTI --> DB
-    VISION --> APP
+    APP <--> DB[(SQLite Database)]
+    DIRECT <--> DB
+    MULTI <--> DB
 
     classDef app fill:#EAF3FF,stroke:#8BB8E8,color:#24476B
     classDef ai fill:#F0EAFE,stroke:#B29AE8,color:#49366F
     classDef data fill:#E5F5ED,stroke:#83C5A1,color:#24583B
     classDef vision fill:#FFF5D9,stroke:#E6C36F,color:#69521C
     classDef storage fill:#FCEAF1,stroke:#D99AB5,color:#713B53
+    classDef agents fill:#d0f0f5,stroke:#0a47c2,color:#080e1a
+    classDef tool fill:#e3e8d5,stroke:#0a47c2,color:#080e1a
+
+    style AGENTS fill:#f5f0e4,stroke:#83C5A1,stroke-width:2px,color:#24583B
 
     class USER,APP app
-    class DIRECT,MULTI,MCPCLIENT,MCPSERVER,A2A ai
-    class RAG,KNOWLEDGE,TOOLS data
+    class MCPCLIENT,MCPSERVER ai
+    class RAG,KNOWLEDGE data
     class VISION vision
+    class DIRECT,MULTI,SPECIALISTS,REVIEWER agents
     class DB storage
-
+    class TOOL,LOCAL tool
 ```
 
 ---
@@ -293,7 +312,7 @@ The application also retains its local `create_care_plan_tool` for the adoption 
 flowchart TD
     A[User] <--> B[Streamlit Application]
     B --> C[Groq AI Agent]
-    B --> Q[(SQLite Database)]
+    B <--> Q[(SQLite Database)]
 
     C --> D{Tool Needed?}
 
@@ -320,16 +339,16 @@ flowchart TD
     J --> M
     K --> N[Approved Sources via Tavily]
 
-    M --> G
-    N --> G
-    H -->|Tool Results| G
+    M --> Z[Tool Results]
+    N --> Z
+
+    Z --> G
     G -->|Results Returned| F
     L --> F
 
-    F -->|Tool Results| C
+    F --> C
 
     E --> P[Final Response]
-    C --> P
     P --> B
     P --> Q
 
