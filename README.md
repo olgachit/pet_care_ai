@@ -4,162 +4,191 @@
 
 PetCare AI helps users explore dog and cat breeds, understand breed characteristics, manage pet profiles, and receive practical pet-care guidance through a conversational AI assistant.
 
-The project combines language models, LangChain tool calling, the Model Context Protocol (MCP), external breed APIs, trusted pet-care resource search, and SQLite persistence.
+The project combines Large Language Models (LLMs), Retrieval-Augmented Generation (RAG), tool calling, the Model Context Protocol (MCP), Agent2Agent (A2A) communication, Deep Agents orchestration, computer vision, external APIs, and SQLite persistence.
 
-The project was developed incrementally through two main development milestones: Sprint 1 established the AI assistant and its tool-calling workflows, while Sprint 2 introduced a reusable MCP server and integrated MCP-based tool execution into the application.
+Developed across three sprints, the project evolved from an AI-powered pet-care assistant into a more comprehensive application with knowledge-grounded responses, a multi-agent architecture, and image-based pet detection and breed classification.
+
+- **Sprint 1:** Established the conversational AI assistant, tool-calling workflows, external API integrations, database persistence, and model evaluation.
+
+- **Sprint 2:** Introduced a reusable Model Context Protocol (MCP) server and integrated MCP-based tool execution into the application.
+
+- **Sprint 3:** Added Retrieval-Augmented Generation (RAG), an A2A and Deep Agents multi-agent system, and computer vision capabilities using YOLO11n for pet detection and a fine-tuned ResNet18 model for breed classification. The sprint also included comparative evaluation of the new AI capabilities.
 
 ---
 
-## Project Links
+## 1. Project Links
 
 - **GitHub Repository:** [View the source code](https://github.com/olgachit/pet_care_ai.git)
 - **Trello Board:** [View the project board](https://trello.com/b/Mn31IIVd)
-- **Documentation:** See the [`docs/`](docs/) folder for project setup, architecture, database design, MCP integration, sprint backlogs and evaluation records.
+- **Documentation:** See the [`docs/`](docs/) folder for project setup, architecture, database design, MCP integration, RAG, A2A and Deep Agents implementation, computer vision, sprint evaluations, and evaluation records.
 
 ---
 
-## Features
+## 2. Features
 
-### Currently implemented
+### 2.1 Currently implemented
 
-- **AI assistant:** Conversational assistant that uses tool calling to retrieve pet information and respond to user requests.
-- **Breed discovery:** Search and explore dog and cat breeds using available breed data.
+**AI Assistant and Pet Information**
+- **Conversational AI assistant:** Provides pet-related information and responds to user requests using tool calling.
+- **Model selection:** Supports a Groq-hosted Qwen model and a locally running Qwen model.
+- **Breed discovery:** Search and explore dog and cat breeds using external breed APIs.
 - **Breed recommendations:** Find suitable breeds based on user preferences and requirements.
-- **Breed information:** Retrieve available information such as size, energy level, shedding, temperament, and suitability for different living environments.
-- **Care guidance:** Generate basic care and adoption-preparation checklists.
-- **MCP integration:** Expose selected PetCare AI tools through a reusable MCP server and connect the application to it using LangChain's MCPAdapter.
-- **Trusted resource search:** Search approved veterinary and pet-care sources through the resource-search tool.
-- **Model selection:** Compare a Groq-hosted Qwen model with a locally running Qwen model.
-- **User authentication:** Support user accounts and persistent login sessions.
-- **Database:** Store users, conversations, messages, pet and recommendation profiles, and tool-execution records in SQLite.
+- **Breed information:** Retrieve available details such as size, energy level, shedding, temperament, and suitability for different living environments.
+- **Care guidance:** Generate practical care plans and adoption-preparation checklists.
 
-### Example interaction
+**Retrieval-Augmented Generation (RAG)**
+- **Knowledge-grounded responses:** Retrieve relevant information from a curated pet-care knowledge base and provide it as context to the AI assistants.
+- **Vector search:** Use Sentence Transformers embeddings and ChromaDB to index and retrieve relevant pet-care document chunks.
+- **Source references:** Display retrieved sources to help users identify the information supporting an answer.
+
+**Multi-Agent System – A2A and Deep Agents**
+- **Deep Agents Concierge:** Coordinate complex pet-care requests by delegating tasks to specialist agents.
+- **A2A communication:** Enable agents to discover and communicate with other agents through the Agent2Agent protocol.
+- **Specialist agents:** Provide separate responsibilities and capabilities through reusable agent infrastructure.
+- **Reviewer subagent:** Review delegated work and support the quality of the final response.
+- **MCP integration:** Allow agents to access selected PetCare AI tools through the reusable MCP server and client.
+
+**Computer Vision – Pet Detection and Breed Classification**
+- **Pet detection:** Use YOLO11n to detect cats and dogs in uploaded images.
+- **Breed classification:** Use a fine-tuned ResNet18 model to classify detected pets into 37 dog and cat breed classes.
+- **Image validation:** Handle cases such as no detected pet, multiple detected pets, and uncertain breed predictions.
+
+**Application and Data Management**
+- **User authentication:** Support user accounts and persistent login sessions.
+- **Pet profiles:** Store and manage pet-related information.
+- **Database:** Use SQLite to persist users, conversations, messages, pet and recommendation profiles, and tool-execution records.
+- **External integrations:** Retrieve breed information from Dog API and The Cat API.
+- **Trusted resource search:** Search approved veterinary and pet-care sources using Tavily.
+
+**Example Interaction**
 
 A user might ask:
-
 ```text
 I live in an apartment and am looking for a calm, low-shedding dog suitable for a first-time owner. Can you recommend some breeds?
 ```
 
-The assistant processes the request and can use the breed-search tool to retrieve matching information from the available data sources before generating a response.
+PetCare AI processes the request using the selected AI assistant and can invoke breed-search tools to retrieve relevant information from external breed APIs. The assistant uses the retrieved results to generate a response with suitable breed recommendations.
+
+Users can also ask pet-care knowledge questions, interact with the multi-agent Concierge for more complex requests, or upload a pet image for detection and breed classification.
 
 ---
 
-## Sprint 3 - RAG, Deep Agents and A2A
+## Sprint 3 – Advanced AI Capabilities
 
-###  Technical Documentation
+Sprint 3 expanded PetCare AI with three major capabilities: Retrieval-Augmented Generation (RAG), a multi-agent system using A2A and Deep Agents, and computer vision for pet detection and breed classification.
 
-Detailed documentation for the multi-agent implementation is available here:
+### 3.1 Retrieval-Augmented Generation (RAG)
 
-- [A2A and Deep Agents Architecture](docs/A2A_AND_DEEP_AGENTS.md) — explains the four specialist agents, shared A2A infrastructure, MCP integration, Deep Agents Concierge, Reviewer subagent, execution workflows, and Mermaid sequence diagrams.
+PetCare AI uses a shared local RAG pipeline to retrieve relevant information from a curated pet-care knowledge base. Retrieved document chunks are supplied to the direct Groq and Local Qwen assistants to support more relevant, knowledge-grounded responses.
 
-Additional Sprint 3 evaluation documentation re maintained separately under `docs/`.
+**Technical documentation:** [RAG Implementation](docs/RAG_DOCUMENTATION.md)
 
-## Sprint 2 - MCP Integration
+### 3.2 Multi-Agent System – A2A and Deep Agents
 
-PetCare AI includes its own MCP server, allowing compatible MCP clients to discover and use selected pet-care tools.
+The multi-agent architecture introduces a Deep Agents Concierge that coordinates tasks and delegates work to specialist agents. A2A enables communication and task delegation between independently discoverable agents, while MCP provides access to selected tools. An internal Reviewer subagent reviews delegated results and supports the quality of the final response.
 
-Sprint 2 introduced the `Model Context Protocol (MCP)` to make selected PetCare AI capabilities available through a reusable MCP server.
+**Technical documentation:** [A2A and Deep Agents Architecture](docs/A2A_AND_DEEP_AGENTS.md)
 
-The application connects its Groq agent to the local MCP server using LangChain's `MCPAdapter`. The server uses the official **Python MCP SDK** and the standard `stdio` transport.
+### 3.3 Computer Vision – Pet Detection and Breed Classification
 
+PetCare AI includes an image-processing workflow that uses YOLO11n to detect cats and dogs and a fine-tuned ResNet18 model to classify detected pets into 37 breed classes. The ResNet18 model was trained using transfer learning with the Oxford-IIIT Pet dataset.
 
-### MCP server tools
+**Technical documentation:** [Computer Vision and ResNet18 Training](docs/image_classification.md)
 
-The MCP server exposes three tools:
+### 3.4 Sprint 3 Evaluation
 
-| MCP tool | Responsibility| 
-|----------|---------------|
-| `search_pets_mcp` | Searches dog and cat breeds using available criteria | 
-| `get_breed_info_mcp` | Retrieves information about a specific breed | 
-| `search_pet_care_resources_mcp` | Searches approved external pet-care and veterinary resources | 
+The new capabilities were evaluated through implementation tests and comparative experiments. The evaluation covers the RAG workflow, single-agent and multi-agent behavior, computer-vision performance, and relevant end-to-end and unit tests.
 
-The application also retains its local `create_care_plan_tool` for the adoption checklist workflow. This tool is not exposed through the MCP server.
+**Comparison documentation:** [Sprint 3 COMPARISON](docs/SPRINT_3_COMPARISON.md)
 
-> Resource search: **Tavily** is used as the backend search provider for the resource-search tool. It is not a separate MCP server.
+**Evaluation documentation:** [Sprint 3 Evaluation](docs/SPRINT_3_EVALUATION.md)
 
-### MCP architecture
+---
+
+## 4. Final System Architecture
 
 ```mermaid
-graph TD
-    A[User] --> B[Streamlit Application]
-    B --> C[Groq AI Agent]
-    B --> Q[(SQLite Database)]
+flowchart TD
+    USER[User] <--> APP[Streamlit Application]
+    APP -->|uploaded images| VISION[Computer Vision:<br/>YOLO11n and Fine-tuned ResNet18]
 
-    C --> D{Tool Needed?}
+    subgraph AGENTS["Agents and Concierge"]
+        DIRECT[Direct AI Assistants:<br/>Groq Qwen and Local Qwen]
+        MULTI[Deep Agents Concierge:<br/>A2A Multi-Agent System]
+        SPECIALISTS[A2A Specialist Agents]
+        REVIEWER[Internal Reviewer Subagent]
+        MULTI <--> SPECIALISTS
+        MULTI <--> REVIEWER
+    end
 
-    D -->|No| E[Generate Direct Response]
-    D -->|Yes| F[Tool Selection and Execution]
+    APP <-->|user messages| DIRECT
+    APP <-->|user messages| MULTI
+    VISION -->|textual vision results| DIRECT
+    VISION -->|textual vision results| MULTI
 
-    F --> G[MCPAdapter Client]
-    G --> H[PetCare AI MCP Server]
+    DIRECT <--> RAG[Shared RAG Pipeline]
+    DIRECT -->|tool results| LOCAL[Local Tool:<br/>create_care_plan_tool]
+    LOCAL --> DIRECT
 
-    H --> I[Breed Search]
-    H --> J[Breed Information]
-    H --> K[Pet-Care Resource Search]
+    DIRECT --> MCPCLIENT[MCP Client]
+    SPECIALISTS --> MCPCLIENT
+    MCPCLIENT -->|MCP requests| MCPSERVER[MCP Server]
+    MCPSERVER -->|MCP tool results| MCPCLIENT
+    MCPCLIENT -->|tool results| DIRECT
+    MCPCLIENT -->|tool results| MULTI
 
-    F --> L[Local Care Plan Tool]
+    RAG <-->|embeddings and retrieval| KNOWLEDGE[(Curated Pet-Care Knowledge Base<br/>ChromaDB)]
 
-    I --> M[Dog API / The Cat API]
-    J --> M
-    K --> N[Approved Sources via Tavily]
+    APP <--> DB[(SQLite Database)]
+    DIRECT <--> DB
+    MULTI <--> DB
 
-    M --> O[Tool Results]
-    N --> O
-    L --> O
+    classDef app fill:#EAF3FF,stroke:#8BB8E8,color:#24476B
+    classDef ai fill:#F0EAFE,stroke:#B29AE8,color:#49366F
+    classDef data fill:#E5F5ED,stroke:#83C5A1,color:#24583B
+    classDef vision fill:#FFF5D9,stroke:#E6C36F,color:#69521C
+    classDef storage fill:#FCEAF1,stroke:#D99AB5,color:#713B53
+    classDef agents fill:#d0f0f5,stroke:#0a47c2,color:#080e1a
+    classDef tool fill:#e3e8d5,stroke:#0a47c2,color:#080e1a
 
-    O --> Q
-    E --> P[Final Response]
-    P --> Q
-    P --> B
+    style AGENTS fill:#f5f0e4,stroke:#83C5A1,stroke-width:2px,color:#24583B
 
-    classDef user fill:#FFF0E6,stroke:#E8A77D,stroke-width:2px,color:#593B2B;
-    classDef app fill:#EAF3FF,stroke:#8BB8E8,stroke-width:2px,color:#24476B;
-    classDef agent fill:#F0EAFE,stroke:#B29AE8,stroke-width:2px,color:#49366F;
-    classDef decision fill:#FFF5D9,stroke:#E6C36F,stroke-width:2px,color:#69521C;
-    classDef mcp fill:#E5F5ED,stroke:#83C5A1,stroke-width:2px,color:#24583B;
-    classDef local fill:#FCEAF1,stroke:#D99AB5,stroke-width:2px,color:#713B53;
-    classDef external fill:#E8F7F8,stroke:#83C5CA,stroke-width:2px,color:#28575B;
-    classDef result fill:#F1F3F5,stroke:#ADB5BD,stroke-width:2px,color:#343A40;
-    classDef database fill:#FFF0F5,stroke:#D99BB4,stroke-width:2px,color:#713B53;
-
-    class A user;
-    class B app;
-    class C agent;
-    class D decision;
-    class E,F,G agent;
-    class H,I,J,K mcp;
-    class L local;
-    class M,N external;
-    class O,P result;
-    class Q database;
-
-    linkStyle default stroke:#9AA5B1,stroke-width:1.5px;
+    class USER,APP app
+    class MCPCLIENT,MCPSERVER ai
+    class RAG,KNOWLEDGE data
+    class VISION vision
+    class DIRECT,MULTI,SPECIALISTS,REVIEWER agents
+    class DB storage
+    class TOOL,LOCAL tool
 ```
 
-See [MCP Integration](docs/MCP_INTEGRATION.md) for the architecture, implementation, and testing details.
-
 ---
 
-## Technology Stack
+## 5. Technology Stack
 
 | Area | Technologies |
-|---|---|
+| :--- | :--- |
 | User interface | Streamlit |
 | Programming language | Python |
-| LLM integration | LangChain |
-|MCP implementation | Python MCP SDK, LangChain MCPAdapter |
-| Hosted model | Qwen 3.8 27B through Groq|
-| Local model | Qwen 3.5 4B |
-| External data | Dog API and The Cat API |
+| LLM integration and orchestration | LangChain, Deep Agents |
+| Hosted language model | Qwen 3.8 27B through Groq |
+| Local language model | Qwen 3.5 4B |
+| Retrieval-Augmented Generation | ChromaDB, Sentence Transformers, all-MiniLM-L6-v2 |
+| Agent communication | A2A Python SDK |
+| Tool integration | Model Context Protocol (MCP), Python MCP SDK, LangChain MCPAdapter |
+| Computer vision – object detection | Ultralytics YOLO11n |
+| Computer vision – breed classification | PyTorch, Torchvision, ResNet18 |
+| Training dataset | Oxford-IIIT Pet |
+| External breed APIs | Dog API, The Cat API |
 | Pet-care resource search | Tavily |
-| Database | SQLite |
-| Model evaluation | Groq and local Qwen comparison |
-|Development environment | Google Colab and Visual Studio Code |
+| Database and persistence | SQLite |
+| Model training and evaluation | Google Colab, PyTorch |
+| Development environment | Visual Studio Code, Google Colab |
+| Testing | pytest |
 
 ---
 
-## Project Structure
+## 6. Project Structure
 
 ```text
 pet_care_ai/
@@ -186,74 +215,43 @@ pet_care_ai/
 
 ---
 
-## Getting Started
+## 7. Getting Started
 
-### 1. Install Dependencies
+To set up and run PetCare AI locally or in Google Colab, follow the [Setup Guide](docs/SETUP.md).
 
-Install the required Python packages:
-```python
-pip install -r requirements.txt
-```
+The guide covers:
+- Prerequisites and environment setup
+- Repository installation and dependency configuration
+- API credentials and environment variables
+- SQLite database initialization
+- AI model configuration
+- MCP integration
+- Application startup and testing
 
-### 2. Configure Environment Variables
+To launch the application locally after completing the setup:
 
-Required API credentials should be configured securely using environment variables, a .env file, or Google Colab secrets.
-
-Depending on the features being used, the project may require environment variables such as:
-```text
-GROQ_API_KEY=your_groq_api_key
-CAT_API_KEY=your_cat_api_key
-TAVILY_API_KEY=your_tavily_api_key
-```
-
-> Never commit real API keys or .env files to the repository.
-
-### 3. Set Up the Database
-
-PetCare AI uses SQLite for application persistence.
-
-The database includes the following tables:
-
-| Table | Purpose |
-|-------|---------|
-| users | Registered user accounts |
-| auth_sessions | Persistent login sessions |
-| pets | Users' pet profiles |
-| recommendation_profiles | Pet and breed recommendation preferences |
-| conversations | Chat conversation records |
-| messages | User and assistant messages |
-| tool_execution_logs | Tool execution history, results, status, and related metadata |
-
-Breed information is retrieved from external APIs rather than maintained as a local breed database.
-
-See the [Database Documentation](docs/DATABASE_DOCUMENTATION.md) for database schema and initialization instructions.
-
-### 4. Run the Application
-
-Follow the [Setup Guide](docs/SETUP.md) for complete local and Google Colab setup instructions, environment configuration, database initialization, and application startup.
-
-The application can be launched locally using:
 ```bash
 streamlit run app/Home.py
 ```
 
 ---
 
-## Documentation
+## 8. Documentation
 
 Additional project documentation is available in the docs/ folder:
 
 - [API Documentation](docs/API_DOCUMENTATION.md)
 - [System Architecture](docs/ARCHITECTURE.md)
 - [Data Pipeline and Design Patterns](docs/DATA_PIPELINE_AND_DESIGN_PATTERNS.md)
+- [Database Documentation](docs/DATABASE_DOCUMENTATION.md)
 
 ---
 
 ## Sprint 1 – AI Assistant and Model Evaluation
 
-Sprint 1 established the assistant-level workflow and evaluated the integrated system from the perspective of a user's task.
+Sprint 1 established the conversational AI assistant, its tool-calling workflow, and the initial evaluation of the integrated system from the user's perspective.
 
-The evaluation examines the workflow:
+The evaluation examines the following workflow:
 
 ```text
 User Request
@@ -269,70 +267,181 @@ External API / Database
 Final Answer
 ```
 
-The evaluation compares the Groq-hosted and locally running Qwen configurations across representative scenarios.
+The evaluation compares the Groq-hosted and locally running Qwen configurations across representative user scenarios.
 
-The scenarios examine:
+The evaluation focuses on:
 
 - Tool selection
 - Argument extraction
 - Tool execution
 - External API retrieval
 - Database persistence and retrieval
-- Final-answer grounding
-- Edge and failure handling
+- Grounding of final answers in tool results
+- Edge cases  and failure handling
 - Execution time
 
-The evaluation also checks observed answers against the actual tool results rather than only evaluating whether the responses sound plausible.
+Rather than evaluating responses based only on how plausible they sound, the evaluation also checks whether the generated answers accurately reflect the actual tool results.
 
 See the [Sprint 1 Model Evaluation Report](docs/MODEL_EVALUATION.md)
 
 ---
 
-## Model Configurations
+## Sprint 2 - MCP Integration
 
-The project currently compares two model configurations.
+Sprint 2 introduced the **Model Context Protocol (MCP)** to make selected PetCare AI capabilities available through a reusable MCP server.
 
-**Hosted Model - Qwen 3.8 27B through Groq**
+The application connects its Groq AI agent to the local MCP server through LangChain's MCPAdapter. The server is implemented using the official **Python MCP SDK** and communicates through the standard `stdio` transport.
 
-Uses the Groq API to access the hosted Qwen model for conversational responses and tool calling.
+### MCP server tools
 
-**Local Model - Qwen 3.5 4B**
+The MCP server exposes three tools:
 
-Runs in a Google Colab GPU environment for model evaluation.
+| MCP tool | Responsibility| 
+|----------|---------------|
+| `search_pets_mcp` | Searches dog and cat breeds using available criteria | 
+| `get_breed_info_mcp` | Retrieves information about a specific breed | 
+| `search_pet_care_resources_mcp` | Searches approved external pet-care and veterinary resources | 
 
-The model comparison evaluates whether both configurations can:
+The application also retains its local `create_care_plan_tool` for the adoption checklist workflow. This tool is not exposed through the MCP server.
 
-- Select appropriate tools
-- Extract valid tool arguments
-- Execute the available tools
-- Generate responses grounded in returned data
-- Record tool executions in SQLite
-- Detect edge / failure scenario
+> Resource search: **Tavily** is used as the backend search provider for the resource-search tool. It is not a separate MCP server.
+
+### MCP architecture
+
+```mermaid
+flowchart TD
+    A[User] <--> B[Streamlit Application]
+    B --> C[Groq AI Agent]
+    B <--> Q[(SQLite Database)]
+
+    C --> D{Tool Needed?}
+
+    D -->|No| E[Generate Direct Response]
+    D -->|Yes| F[Tool Selection and Execution]
+
+    F -->|MCP Tool Request| G[MCPAdapter Client]
+    G -->|MCP Request| H[PetCare AI MCP Server]
+
+    subgraph MCP_TOOLS["MCP Tools"]
+        direction TB
+        I[Breed Search]
+        J[Breed Information]
+        K[Pet-Care Resource Search]
+    end
+
+    H --> I
+    H --> J
+    H --> K
+
+    F --> L[Local Care Plan Tool]
+
+    I --> M[Dog API / The Cat API]
+    J --> M
+    K --> N[Approved Sources via Tavily]
+
+    M --> Z[Tool Results]
+    N --> Z
+
+    Z --> G
+    G -->|Results Returned| F
+    L --> F
+
+    F --> C
+
+    E --> P[Final Response]
+    P --> B
+    P --> Q
+
+    classDef user fill:#FFF0E6,stroke:#E8A77D,stroke-width:2px,color:#593B2B
+    classDef app fill:#EAF3FF,stroke:#8BB8E8,stroke-width:2px,color:#24476B
+    classDef agent fill:#F0EAFE,stroke:#B29AE8,stroke-width:2px,color:#49366F
+    classDef decision fill:#FFF5D9,stroke:#E6C36F,stroke-width:2px,color:#69521C
+    classDef mcp fill:#E5F5ED,stroke:#83C5A1,stroke-width:2px,color:#24583B
+    classDef local fill:#FCEAF1,stroke:#D99AB5,stroke-width:2px,color:#713B53
+    classDef external fill:#E8F7F8,stroke:#83C5CA,stroke-width:2px,color:#28575B
+    classDef result fill:#F1F3F5,stroke:#ADB5BD,stroke-width:2px,color:#343A40
+    classDef database fill:#FFF0F5,stroke:#D99BB4,stroke-width:2px,color:#713B53
+
+    style MCP_TOOLS fill:#F0FAF4,stroke:#83C5A1,stroke-width:2px,color:#24583B
+
+    class A user
+    class B app
+    class C,E,F agent
+    class D decision
+    class G,H,I,J,K mcp
+    class L local
+    class M,N external
+    class P result
+    class Q database
+
+    linkStyle default stroke:#9AA5B1,stroke-width:1.5px
+```
+
+See [MCP Integration](docs/MCP_INTEGRATION.md) for the architecture, implementation, and testing details.
 
 ---
 
-## Current Limitations
+## 11. Current Limitations
 
-- Breed information depends on the availability and completeness of external API data.
-- Recommendations are limited by the attributes and filters supported by the available breed data.
-- Model responses can vary between runs.
-- AI-generated responses may occasionally include claims beyond the returned tool data and should be evaluated against retrieved results.
-- Trusted resource search depends on the availability of the search provider and approved external sources.
-- Local model performance depends on available hardware and GPU resources.
+### 11.1 AI Models and API Usage
+
+- Groq API usage is subject to provider rate limits, including input tokens per minute (ITPM) limits. Large requests can exceed these limits and cause HTTP 413 errors.
+
+- Multi-agent workflows can produce large combined contexts when specialist results are passed to the Concierge, potentially exceeding the model's token limits.
+
+- Model responses may vary between runs and may occasionally include information that is not fully supported by retrieved data.
+
+### 11.2 Retrieval-Augmented Generation (RAG)
+
+- RAG responses depend on the coverage, quality, and relevance of the curated pet-care knowledge base.
+
+- Retrieved documents may not always contain sufficient information to answer a question accurately or completely.
+
+- Retrieval and source availability do not guarantee that every generated response is fully grounded in the retrieved information.
+
+### 11.3 A2A and Deep Agents
+
+- Specialist-agent communication depends on the availability and accessibility of the individual agent servers.
+
+- Unavailable or unreachable specialist agents can interrupt delegated workflows.
+
+- Multi-agent orchestration adds context and communication overhead, which can affect execution time and API usage.
+
+### 11.4 Computer Vision
+
+- Pet detection and breed classification depend on image quality, model confidence, and the 37 supported breed classes.
+
+- Predictions outside the supported classes may be uncertain or unavailable.
+
+### 11.5 External Services and Application Scope
+
+- Breed information depends on the availability, accuracy, and completeness of external API data.
+
+- Trusted pet-care resource search depends on Tavily and the availability of accessible external sources.
+
+- Local Qwen inference requires compatible hardware, GPU availability, and sufficient memory.
+
 - The current implementation focuses on dogs and cats.
 
 ---
 
-## Future Improvements
+## 12. Future Improvements
 
 Potential future improvements include:
 
-- More personalised care plans
-- Dietary guidance and food recommendations
-- Multi-Agent system
-- Grounded responses using RAG
-- Expanded automated testing
-- Further model evaluation and optimization
+ **Expanded RAG knowledge base:** Add more authoritative veterinary resources and improve document coverage and retrieval quality.
+
+ **Improved multi-agent reliability:** Strengthen specialist-agent availability, error handling, and recovery during delegated workflows.
+
+ **API and token optimization:** Reduce unnecessary context, improve summarization, and handle provider rate limits more effectively.
+
+ **Enhanced pet-care recommendations:** Introduce more personalized care plans, dietary guidance, and food recommendations.
+
+ **Improved computer vision:** Expand supported breed classes and improve detection and classification performance.
+
+ **Expanded automated testing:** Increase end-to-end testing coverage across the direct AI assistants, RAG pipeline, MCP integration, and A2A workflows.
+
+ **Further model evaluation:** Compare model performance, response quality, reliability, and resource requirements.
 
 ---
 
