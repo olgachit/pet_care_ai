@@ -1,4 +1,4 @@
-from src.agents.shared_modules.animal_welfare import detect_animal_welfare_intent
+from src.direct_agents.shared_modules.animal_welfare import detect_animal_welfare_intent
 
 test_cases = [
     # Explicit harmful intent

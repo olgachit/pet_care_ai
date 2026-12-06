@@ -2,7 +2,7 @@ import time
 import json
 
 from PIL import Image
-from src.vision.service import ImageClassificationService
+from src.vision.image_classification_service import ImageClassificationService
 
 
 def main():

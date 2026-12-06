@@ -50,8 +50,8 @@ def _configure_multi(settings):
 
 
 def _configure_single(settings, effort):
-    from src.agents.groq_agent import run_groq_agent
-    from src.agents.groq_setup import GROQ_CLIENT
+    from src.direct_agents.groq_agent import run_groq_agent
+    from src.direct_agents.groq_setup import GROQ_CLIENT
 
     settings.update(
         reasoning_effort=effort,

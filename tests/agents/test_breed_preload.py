@@ -3,7 +3,7 @@ from threading import Barrier
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from src.agents.preloader import _preload_agent_and_breeds
+from src.direct_agents.preloader import _preload_agent_and_breeds
 
 
 class TestBreedPreload(unittest.TestCase):
@@ -18,7 +18,7 @@ class TestBreedPreload(unittest.TestCase):
         dog, cat = Mock(), Mock()
         dog.get_breeds.side_effect = dog_load
         cat.get_breeds.side_effect = cat_load
-        with patch("src.agents.preloader.importlib", SimpleNamespace(import_module=Mock())), patch(
+        with patch("src.direct_agents.preloader.importlib", SimpleNamespace(import_module=Mock())), patch(
             "src.providers.cached_breed_provider.DEFAULT_CACHED_PROVIDERS", {"dog": dog, "cat": cat}
         ), patch("builtins.print") as output:
             _preload_agent_and_breeds()

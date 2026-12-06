@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from src.agents.groq_agent import run_groq_agent
+from src.direct_agents.groq_agent import run_groq_agent
 
 
 def test_groq_agent_executes_mcp_tool_and_returns_final_answer():
@@ -100,7 +100,7 @@ def test_groq_agent_executes_mcp_tool_and_returns_final_answer():
         yield None, fake_tools
 
     with patch(
-        "src.agents.groq_agent.petcare_mcp_session",
+        "src.direct_agents.groq_agent.petcare_mcp_session",
         fake_session,
     ):
 
