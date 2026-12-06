@@ -17,7 +17,7 @@ def test_groq_agent_reports_mcp_startup_failure_without_generating(monkeypatch, 
         raise failure
         yield
 
-    monkeypatch.setattr("src.agents.groq_agent.petcare_mcp_session", unavailable_session)
+    monkeypatch.setattr("src.direct_agents.groq_agent.petcare_mcp_session", unavailable_session)
     client = Mock()
     result = run_groq_agent(
         client=client,

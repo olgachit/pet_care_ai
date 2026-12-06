@@ -11,8 +11,8 @@ from src.vision.image_classification_service import ImageClassificationService
 def vision_service(monkeypatch):
     detector = Mock()
     classifier = Mock(labels={0: "Pug", 1: "Boxer", 2: "Siamese"})
-    monkeypatch.setattr("src.vision.service.PetDetector", lambda: detector)
-    monkeypatch.setattr("src.vision.service.BreedClassifier", lambda: classifier)
+    monkeypatch.setattr("src.vision.image_classification_service.PetDetector", lambda: detector)
+    monkeypatch.setattr("src.vision.image_classification_service.BreedClassifier", lambda: classifier)
     return ImageClassificationService()
 
 
