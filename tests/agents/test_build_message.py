@@ -1,6 +1,6 @@
 import unittest
 
-from src.agents.request_context import build_messages
+from src.direct_agents.request_context import build_messages
 
 
 class TestBuildMessages(unittest.TestCase):

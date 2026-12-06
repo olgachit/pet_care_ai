@@ -7,8 +7,8 @@ from contextlib import asynccontextmanager
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from src.agents.debug_logging import debug_logs_enabled, print_debug_details, redact_text
-from src.agents.groq_agent import run_groq_agent
+from src.direct_agents.debug_logging import debug_logs_enabled, print_debug_details, redact_text
+from src.direct_agents.groq_agent import run_groq_agent
 from tests.agents.test_groq_performance import response, MODEL
 
 
@@ -36,7 +36,7 @@ class TestAgentDebugLogging(unittest.TestCase):
             yield Mock(), fake_tools
 
         self.session_patcher = patch(
-            "src.agents.groq_agent.petcare_mcp_session",
+            "src.direct_agents.groq_agent.petcare_mcp_session",
             fake_session,
         )
         self.session_patcher.start()

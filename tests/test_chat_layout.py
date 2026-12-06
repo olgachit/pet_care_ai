@@ -68,8 +68,8 @@ def run_app(setup=""):
     with patch.dict(
         sys.modules,
         {
-            "src.agents.groq_setup": config,
-            "src.agents.groq_agent": fake_agent,
+            "src.direct_agents.groq_setup": config,
+            "src.direct_agents.groq_agent": fake_agent,
         },
     ):
         app = AppTest.from_string(setup + APP).run(timeout=30)

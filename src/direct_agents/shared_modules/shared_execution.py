@@ -1,7 +1,7 @@
 import time
 
 from src.database.database_service import save_tool_execution
-from src.agents.debug_logging import safe_tool_name
+from src.direct_agents.debug_logging import safe_tool_name
 
 
 async def execute_shared_tool(

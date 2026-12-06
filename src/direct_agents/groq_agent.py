@@ -4,14 +4,14 @@ import asyncio
 import traceback
 
 from src.mcp_client.petcare_mcp_client import petcare_mcp_session
-from src.agents.request_context import build_messages
-from src.agents.debug_logging import print_debug_details, safe_tool_name
-from src.agents.shared_modules.animal_welfare import detect_animal_welfare_intent, get_safety_response
+from src.direct_agents.request_context import build_messages
+from src.direct_agents.debug_logging import print_debug_details, safe_tool_name
+from src.direct_agents.shared_modules.animal_welfare import detect_animal_welfare_intent, get_safety_response
 
-from src.agents.shared_modules.shared_config import EVALUATION_SYSTEM_PROMPT, SYSTEM_PROMPT, TOOL_DESCRIPTIONS
-from src.agents.shared_modules.shared_tools import build_shared_tool_registry, remove_tools
-from src.agents.shared_modules.shared_execution import execute_shared_tool
-from src.agents.shared_modules.shared_rag_response import (
+from src.direct_agents.shared_modules.shared_config import EVALUATION_SYSTEM_PROMPT, SYSTEM_PROMPT, TOOL_DESCRIPTIONS
+from src.direct_agents.shared_modules.shared_tools import build_shared_tool_registry, remove_tools
+from src.direct_agents.shared_modules.shared_execution import execute_shared_tool
+from src.direct_agents.shared_modules.shared_rag_response import (
     EXTERNAL_RESOURCE_TOOL_NAME,
     RAG_TOOL_NAME,
     initialize_rag_trace,
@@ -71,8 +71,8 @@ async def execute_api_calls(parsed_calls, tool_registry, conversation_id=None):
             arguments=call["arguments"],
             tool_registry=tool_registry,
             conversation_id=conversation_id,
-            validate_schema=False,
-            error_max_length=None,
+            validate_schema=True,
+            error_max_length=300,
         )
 
         result = {
@@ -252,7 +252,7 @@ async def _run_groq_agent_async(
     try:
         phase = "mcp_session"
 
-        async with petcare_mcp_session() as (mcp_client, mcp_tools):
+        async with petcare_mcp_session() as (_, mcp_tools):
             phase = "tool_registry"
             tool_registry, groq_tool_schemas = build_tool_registry(mcp_tools)
             if rag_mode != "auto":
@@ -370,21 +370,34 @@ async def _run_groq_agent_async(
                     trace["status"] = "max_tool_calls_reached"
                     trace["answer"] = "That request needs too many steps. Please ask for one breed search or checklist at a time."
                     break
-                signature = json.dumps(calls, sort_keys=True)
-                if signature in seen_requests:
+
+                fingerprints = [
+                    json.dumps(call, sort_keys=True)
+                    for call in calls
+                ]
+
+                if any(fingerprint in seen_requests for fingerprint in fingerprints):
                     trace["status"] = "repeated_tool_request"
-                    trace["answer"] = "I couldn't complete that lookup. Please clarify the breed or search criteria."
+                    trace["answer"] = (
+                        "I couldn't complete that lookup. "
+                        "Please clarify the breed or search criteria."
+                    )
                     break
-                seen_requests.add(signature)
+
+                seen_requests.update(fingerprints)
+
                 results = await execute_api_calls(calls, tool_registry=tool_registry, conversation_id=conversation_id)
+
                 metrics["calls"], metrics["results"] = calls, results
                 trace["tool_call_count"] += len(calls)
+                
                 messages.append({
                     "role": "assistant", "content": content or None,
                     "tool_calls": [{"id": call.id, "type": "function", "function": {
                         "name": call.function.name, "arguments": call.function.arguments,
                     }} for call in api_calls],
                 })
+
                 for call, parsed_call, result in zip(api_calls, calls, results):
 
                     tool_name = call.function.name

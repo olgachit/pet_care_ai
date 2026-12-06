@@ -89,7 +89,7 @@ The trained model and supporting configuration files are stored in `resources/vi
 The computer vision module operates independently of the AI Assistant's language models and agent orchestration. Image processing and breed recognition are performed locally before the resulting observation is passed to the selected assistant.
 
 ```mermaid
-flowchart LR
+flowchart TB
     A["User<br/>Photo + Question"] --> B["AI Assistant"]
 
     subgraph CV["Local Computer Vision"]
@@ -396,8 +396,8 @@ src/
 │   ├── __init__.py
 │   ├── detector.py
 │   ├── classifier.py
-│   └── service.py
-└── agents/
+│   └── image_cassification_service.py
+└── direct_agents/
     └── request_context.py
 
 app/

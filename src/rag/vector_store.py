@@ -1,6 +1,6 @@
 from pathlib import Path
 from langchain_chroma import Chroma
-from src.providers.embedding_provider import get_embeddings
+from src.rag.embeddings.embedding_provider import get_embeddings
 
 PERSIST_DIR = (Path(__file__).parent.parent.parent / "resources" / "chroma_pet_care_db")
 COLLECTION_NAME = "pet_care_information"

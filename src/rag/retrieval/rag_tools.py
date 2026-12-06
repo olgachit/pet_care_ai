@@ -1,5 +1,5 @@
 from langchain.tools import tool
-from src.tools.vector_store import get_vector_store
+from src.rag.vector_store import get_vector_store
 
 
 @tool(parse_docstring=True)

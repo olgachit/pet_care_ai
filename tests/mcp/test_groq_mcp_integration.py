@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, Mock, patch
 
 import pytest
 
-from src.agents.groq_agent import run_groq_agent
+from src.direct_agents.groq_agent import run_groq_agent
 
 
 @pytest.mark.parametrize("failure", [
@@ -54,7 +54,7 @@ def test_groq_agent_connects_to_mcp_without_real_api_call():
         yield Mock(), fake_tools
 
     session_patcher = patch(
-        "src.agents.groq_agent.petcare_mcp_session",
+        "src.direct_agents.groq_agent.petcare_mcp_session",
         fake_session,
     )
     session_patcher.start()

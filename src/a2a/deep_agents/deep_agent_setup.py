@@ -1,5 +1,5 @@
 from langchain_groq import ChatGroq
-from src.agents.groq_setup import GROQ_API_KEY
+from src.direct_agents.groq_setup import GROQ_API_KEY
 from deepagents import HarnessProfile, register_harness_profile
 
 TASK_TOOL_DESCRIPTION = """
@@ -33,10 +33,16 @@ def register_concierge_profiles():
 def create_deep_agent_model(model_name="qwen/qwen3.8-27b"):
     """Create the selected Groq-hosted model for Deep Agents."""
 
+    reasoning_effort = (
+        "low"
+        if model_name == "openai/gpt-oss-120b"
+        else "medium"
+    )
+
     return ChatGroq(
         model=model_name,
         api_key=GROQ_API_KEY,
-        reasoning_effort="medium",
+        reasoning_effort=reasoning_effort,
         timeout=30.0,
         max_retries=2,
         model_kwargs={"max_completion_tokens": 512},

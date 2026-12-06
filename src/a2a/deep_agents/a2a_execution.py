@@ -21,6 +21,11 @@ def build_a2a_execution_tools():
         temperament: str | None = None,
     ) -> dict:
         """Search for suitable dog or cat breeds."""
+        if hypoallergenic is None:
+            hypoallergenic = False
+
+        if not isinstance(hypoallergenic, bool):
+            raise ValueError("hypoallergenic must be true or false.")
 
         arguments = {
             "species": species,
@@ -133,6 +138,25 @@ def build_a2a_execution_tools():
     ]
 
 
+SPECIALIST_DETAILS = {
+    "breed_adoption": {
+        "name": "Breed & Adoption Specialist",
+        "purpose": "Find suitable dog and cat breeds and retrieve breed information.",
+    },
+    "health_care": {
+        "name": "Health & Care Specialist",
+        "purpose": "Retrieve trusted information about pet health, welfare and care.",
+    },
+    "pet_budget": {
+        "name": "Pet Budget Specialist",
+        "purpose": "Calculate monthly and annual pet ownership costs.",
+    },
+    "travel_regulations": {
+        "name": "Travel & Regulations Specialist",
+        "purpose": "Retrieve pet travel requirements and applicable regulations.",
+    },
+}
+
 
 async def _consult_specialist(
     specialist: str,
@@ -178,12 +202,17 @@ async def _consult_specialist(
         "arguments": arguments,
     }
 
-    print("\n" + "=" * 60, flush=True)
-    print(f"[A2A] Calling specialist: {specialist}", flush=True)
-    print(f"[A2A] Action: {action}", flush=True)
+    
+    details = SPECIALIST_DETAILS[specialist]
+
+    print("\n" + "=" * 72, flush=True)
+    print("PETCARE AI | A2A SPECIALIST DELEGATION", flush=True)
+    print("=" * 72, flush=True)
+    print(f"Specialist : {details['name']}", flush=True)
+    print(f"Tool       : {action}", flush=True)
+    print(f"Purpose    : {details['purpose']}", flush=True)
     print(
-        f"[A2A] Arguments: "
-        f"{json.dumps(arguments, ensure_ascii=False)}",
+        f"Arguments  : {json.dumps(arguments, ensure_ascii=False)}",
         flush=True,
     )
 
@@ -202,19 +231,42 @@ async def _consult_specialist(
         print("=" * 60 + "\n", flush=True)
         raise ToolException(f"{specialist} specialist request failed: {exc}") from exc
 
-    print(f"[A2A] COMPLETED: {specialist}", flush=True)
-
     if isinstance(result, dict):
-        print(
-            f"[A2A] Task ID: {result.get('task_id', 'Not provided')}",
-            flush=True,
-        )
-        print(
-            f"[A2A] Specialist response: "
-            f"{result.get('text', json.dumps(result, ensure_ascii=False, default=str))}",
-            flush=True,
-        )
+        print("\n[A2A EXECUTION COMPLETED]", flush=True)
+        print(f"Specialist : {details['name']}", flush=True)
+        print(f"Task ID    : {result.get('task_id', 'Not provided')}", flush=True)
+        print(f"Context ID : {result.get('context_id', 'Not provided')}", flush=True)
+        print(f"Task State : {result.get('state', 'Not provided')}", flush=True)
 
-    print("=" * 60 + "\n", flush=True)
+        artifacts = result.get("artifacts", [])
+
+        print(f"\nArtifacts  : {len(artifacts)}", flush=True)
+
+        for index, artifact in enumerate(artifacts, start=1):
+            print(f"\n  Artifact {index}", flush=True)
+            print(
+                f"    ID   : {artifact.get('artifact_id', 'Not provided')}",
+                flush=True,
+            )
+            print(
+                f"    Name : {artifact.get('name') or 'Unnamed'}",
+                flush=True,
+            )
+
+            artifact_text = artifact.get("text", "")
+
+            if artifact_text:
+                preview = artifact_text[:300].replace("\n", " ")
+                print(f"    Text : {preview}", flush=True)
+
+                if len(artifact_text) > 300:
+                    print("    ... (preview truncated)", flush=True)
+
+    else:
+        print("\n[A2A EXECUTION COMPLETED]", flush=True)
+        print(f"Specialist : {details['name']}", flush=True)
+        print(f"Result     : {str(result)[:300]}", flush=True)
+
+    print("\n" + "=" * 72 + "\n", flush=True)
 
     return result

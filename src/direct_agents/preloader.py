@@ -10,8 +10,8 @@ def _preload_agent_and_breeds():
 
     def preload_groq():
         try:
-            importlib.import_module("src.agents.groq_setup")
-            importlib.import_module("src.agents.groq_agent")
+            importlib.import_module("src.direct_agents.groq_setup")
+            importlib.import_module("src.direct_agents.groq_agent")
             print("Groq module preloaded.")
         except Exception as exc:
             print(f"Groq preload failed: {exc}")
@@ -24,7 +24,7 @@ def _preload_agent_and_breeds():
                 print("Local Qwen preload skipped: CUDA GPU unavailable.")
                 return
 
-            from src.agents.qwen import load_qwen_model
+            from src.direct_agents.qwen import load_qwen_model
 
             print("Starting Local Qwen preload...")
             load_qwen_model()
@@ -33,7 +33,7 @@ def _preload_agent_and_breeds():
 
     def preload_embeddings():
         try:
-            from src.providers.embedding_provider import get_embeddings
+            from src.rag.embeddings.embedding_provider import get_embeddings
 
             get_embeddings()
             print("Embedding model preloaded.")

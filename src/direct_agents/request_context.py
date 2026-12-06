@@ -1,4 +1,3 @@
-
 """Small, structured model inputs; full chat and tool logs remain in SQLite."""
 
 from copy import deepcopy
@@ -162,25 +161,26 @@ def build_messages(system_prompt, question, history=None, user_context="", conve
     messages.extend(selected)
 
     if rag_context:
-      messages.append({
-        "role": "user",
-        "content": (
-            "Retrieved knowledge base evidence follows. "
-            "Use it as factual evidence for the current question. "
-            "Do not invent unsupported claims or add facts from general knowledge. "
-            "Do not claim a vaccination or other legal requirement unless "
-            "the retrieved evidence explicitly confirms it. "
-            "Preserve the source IDs when selecting sources.\n\n"
-            "IMPORTANT OUTPUT FORMAT: Because this question uses the knowledge base, "
-            "you MUST return ONLY a valid JSON object. Do not use Markdown fences "
-            "or text outside the JSON object. Use exactly this structure:\n"
-            '{"answer": "Your complete answer", '
-            '"sources": ["rag_source_1"]}\n'
-            "The sources array must contain only IDs of retrieved documents "
-            "whose content you actually used. Use an empty array if none were used.\n\n"
-            + rag_context
-          ),
-        })
+        messages.append({
+            "role": "user",
+            "content": (
+                "Retrieved knowledge base evidence follows. "
+                "Use it as factual evidence for the current question. "
+                "Do not invent unsupported claims or add facts from general knowledge. "
+                "Do not claim a vaccination or other legal requirement unless "
+                "the retrieved evidence explicitly confirms it. "
+                "Preserve the source IDs when selecting sources.\n\n"
+                "IMPORTANT OUTPUT FORMAT: Because this question uses the knowledge base, "
+                "you MUST return ONLY a valid JSON object. Do not use Markdown fences "
+                "or text outside the JSON object. Use exactly this structure:\n"
+                '{"answer": "Your complete answer", '
+                '"sources": ["rag_source_1"]}\n'
+                "The sources array must contain only IDs of retrieved documents "
+                "whose content you actually used. Use an empty array if none were used.\n\n"
+                + rag_context
+                ),
+            })
+        
     if image_observation:
         messages.append({
             "role": "user",

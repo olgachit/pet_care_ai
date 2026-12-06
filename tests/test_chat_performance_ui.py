@@ -18,8 +18,8 @@ class TestChatUI(unittest.TestCase):
         # Avoid reading credentials or constructing a real client in this test.
         fake_agent_module = SimpleNamespace(run_groq_agent=None)
         with patch.dict(sys.modules, {
-            "src.agents.groq_setup": config,
-            "src.agents.groq_agent": fake_agent_module,
+            "src.direct_agents.groq_setup": config,
+            "src.direct_agents.groq_agent": fake_agent_module,
         }):
             app = AppTest.from_string('''
 from unittest.mock import patch

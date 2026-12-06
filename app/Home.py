@@ -14,7 +14,7 @@ from app.components.styles import apply_global_styles
 from app.components.registration_dialog import show_registration_dialog
 from app.components.login_dialog import show_login_dialog
 from src.database.database_service import get_user_conversations, rename_conversation, delete_conversation
-from src.agents.preloader import start_agent_preload
+from src.direct_agents.preloader import start_agent_preload
 from src.auth.session_service import (
     AUTH_COOKIE_NAME,
     get_auth_session_user,

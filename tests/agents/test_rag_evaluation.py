@@ -6,10 +6,10 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from src.agents import groq_agent
-from src.agents.shared_modules import shared_tools
-from src.agents.shared_modules.shared_config import EVALUATION_SYSTEM_PROMPT, SYSTEM_PROMPT
-from src.agents.shared_modules.shared_rag_response import (
+from src.direct_agents import groq_agent
+from src.direct_agents.shared_modules import shared_tools
+from src.direct_agents.shared_modules.shared_config import EVALUATION_SYSTEM_PROMPT, SYSTEM_PROMPT
+from src.direct_agents.shared_modules.shared_rag_response import (
     EXTERNAL_RESOURCE_TOOL_NAME,
     RAG_TOOL_NAME,
 )

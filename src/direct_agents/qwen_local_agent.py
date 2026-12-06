@@ -5,15 +5,15 @@ import torch
 import asyncio
 
 from src.mcp_client.petcare_mcp_client import petcare_mcp_session
-from src.agents.qwen import MODEL_ID, get_qwen_resources
-from src.agents.request_context import build_messages
-from src.agents.debug_logging import print_debug_details, safe_tool_name
-from src.agents.shared_modules.animal_welfare import detect_animal_welfare_intent, get_safety_response
+from src.direct_agents.qwen import MODEL_ID, get_qwen_resources
+from src.direct_agents.request_context import build_messages
+from src.direct_agents.debug_logging import print_debug_details, safe_tool_name
+from src.direct_agents.shared_modules.animal_welfare import detect_animal_welfare_intent, get_safety_response
 
-from src.agents.shared_modules.shared_config import EVALUATION_SYSTEM_PROMPT, SYSTEM_PROMPT, TOOL_DESCRIPTIONS
-from src.agents.shared_modules.shared_tools import build_shared_tool_registry, remove_tools
-from src.agents.shared_modules.shared_execution import execute_shared_tool
-from src.agents.shared_modules.shared_rag_response import (
+from src.direct_agents.shared_modules.shared_config import EVALUATION_SYSTEM_PROMPT, SYSTEM_PROMPT, TOOL_DESCRIPTIONS
+from src.direct_agents.shared_modules.shared_tools import build_shared_tool_registry, remove_tools
+from src.direct_agents.shared_modules.shared_execution import execute_shared_tool
+from src.direct_agents.shared_modules.shared_rag_response import (
     EXTERNAL_RESOURCE_TOOL_NAME,
     RAG_TOOL_NAME,
     extract_rag_sources,
@@ -213,7 +213,7 @@ async def _run_local_agent_async(
         return trace
     
     try:
-        async with petcare_mcp_session() as (mcp_client, mcp_tools):
+        async with petcare_mcp_session() as (_, mcp_tools):
             tool_registry, tool_schemas = build_tool_registry(mcp_tools)
             if rag_mode != "auto":
                 tool_schemas = remove_tools(
@@ -245,19 +245,28 @@ async def _run_local_agent_async(
 
             for round_no in range(1, max_rounds + 1):
                 mark_retrieved_context_supplied(trace)
-                raw = generate_local(messages, tool_schemas)
+
+                is_final_round = round_no == max_rounds
+                available_tools = [] if is_final_round else tool_schemas
+
+                raw = generate_local(messages, available_tools)
+
                 calls, parse_error = parse_local_calls(raw)
                 turn = {
                     "round": round_no,
                     "model_output": raw,
                     "calls": calls,
                     "results": [],
-                }
+                    }
                 trace["turns"].append(turn)
-
+                
                 if parse_error:
                     trace["status"] = parse_error
                     break
+                if round_no == max_rounds and calls:
+                    trace["status"] = "unexpected_final_tool_call"
+                    break
+            
                 if not calls:
                     if rag_used:
                         answer, sources = parse_rag_response(raw, rag_sources)
@@ -273,18 +282,22 @@ async def _run_local_agent_async(
                     break
 
                 messages.append({"role": "assistant", "content": raw})
+
                 for call in calls:
                     fingerprint = json.dumps(call, sort_keys=True)
                     if fingerprint in previous_requests:
                         trace["status"] = "repeated_call"
                         break
+
                     previous_requests.add(fingerprint)
                     trace["tool_call_count"] += 1
+
                     result = await execute_local_call(
                         call["name"],
                         call["arguments"],
                         tool_registry,
                         conversation_id=conversation_id)
+                    
                     turn["results"].append(result)
                     
                     if call["name"] == RAG_TOOL_NAME and RAG_TOOL_NAME in tool_registry:
