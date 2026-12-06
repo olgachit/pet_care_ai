@@ -197,6 +197,7 @@ async def _run_groq_agent_async(
     client, model_id, question, max_rounds=3, max_tool_calls=3,
     verbose=True, conversation_id=None, history=None, user_context="",
     on_text=None, reasoning_effort="none", conversation_summary="", rag_mode="auto",
+    image_observation="",
 ):
     """Bounded tool selection followed by concise (optionally streamed) synthesis.
 
@@ -283,6 +284,7 @@ async def _run_groq_agent_async(
                 user_context=user_context,
                 conversation_summary=conversation_summary,
                 rag_context=rag_context,
+                image_observation=image_observation,
             )
 
             if max_rounds < 1 or max_tool_calls < 1:
@@ -500,6 +502,7 @@ def run_groq_agent(
         client, model_id, question, max_rounds=3, max_tool_calls=3,
     verbose=True, conversation_id=None, history=None, user_context="",
     on_text=None, reasoning_effort="none", conversation_summary="", rag_mode="auto",
+    image_observation="",
 ):
     """Synchronous entry point for Streamlit and evaluation scripts."""
     return asyncio.run(
@@ -517,5 +520,6 @@ def run_groq_agent(
             reasoning_effort=reasoning_effort,
             conversation_summary=conversation_summary,
             rag_mode=rag_mode,
+            image_observation=image_observation,
         )
     )

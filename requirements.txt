@@ -20,6 +20,10 @@ pillow
 
 # Deep learning
 torch
+torchvision
+
+# Computer vision
+ultralytics
 
 # API requests
 requests
