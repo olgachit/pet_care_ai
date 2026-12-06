@@ -2,6 +2,8 @@
 
 import json
 
+from langchain_core.tools import StructuredTool, ToolException
+
 from src.a2a.shared.client import send
 from src.a2a.shared.config import HOST, AGENT_PORTS
 
@@ -120,11 +122,14 @@ def build_a2a_execution_tools():
         )
 
     return [
-        search_pets,
-        get_breed_info,
-        consult_health_care_agent,
-        consult_pet_budget_agent,
-        consult_travel_regulations_agent,
+        StructuredTool.from_function(coroutine=tool, handle_tool_error=True)
+        for tool in (
+            search_pets,
+            get_breed_info,
+            consult_health_care_agent,
+            consult_pet_budget_agent,
+            consult_travel_regulations_agent,
+        )
     ]
 
 
@@ -195,7 +200,7 @@ async def _consult_specialist(
             flush=True,
         )
         print("=" * 60 + "\n", flush=True)
-        raise
+        raise ToolException(f"{specialist} specialist request failed: {exc}") from exc
 
     print(f"[A2A] COMPLETED: {specialist}", flush=True)
 
