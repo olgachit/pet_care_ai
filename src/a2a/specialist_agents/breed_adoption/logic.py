@@ -4,6 +4,35 @@ import json
 
 from src.mcp_client.petcare_mcp_client import petcare_mcp_session
 
+
+def prepare_breed_search_result(result: dict) -> dict:
+    """Reduce breed search results before returning them through A2A."""
+
+    if not isinstance(result, dict):
+        return result
+
+    breeds = result.get("breeds", [])
+
+    if not isinstance(breeds, list):
+        return result
+
+    # Keep up to five candidates for each species.
+    selected = []
+    species_counts = {}
+
+    for breed in breeds:
+        species = breed.get("species", "unknown")
+        species_counts[species] = species_counts.get(species, 0) + 1
+
+        if species_counts[species] <= 5:
+            selected.append(breed)
+
+    result["breeds"] = selected
+    result["candidate_limit_per_species"] = 5
+    result["candidate_list_limited"] = len(selected) < len(breeds)
+
+    return result
+
 async def breed_adoption_logic(query: str) -> str:
     """Execute a Breed & Adoption request using existing MCP tools."""
 
@@ -54,9 +83,9 @@ async def breed_adoption_logic(query: str) -> str:
                 if not arguments.get("species") or not arguments.get("name"):
                     raise ValueError("Both species and name are required." )
 
-                result = await mcp_tools["get_breed_info_mcp"].ainvoke(
-                    arguments
-                )
+                result = await mcp_tools["get_breed_info_mcp"].ainvoke(arguments)
+
+                result = prepare_breed_search_result(result)
 
             else:
                 raise ValueError(

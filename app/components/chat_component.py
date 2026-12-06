@@ -2,6 +2,7 @@ import streamlit as st
 import uuid
 import json
 from time import monotonic
+import re
 
 from src.a2a.deep_agents.deep_agent_setup import CONCIERGE_MODELS
 from src.agents.groq_agent import run_groq_agent
@@ -85,22 +86,25 @@ def start_new_chat():
 
 
 def extract_agent_activity(messages):
-    """Extract actual tool calls and results from a Deep Agents run."""
+    """Extract tool calls and match results using their call IDs."""
 
     activity = []
 
     for message in messages:
-        # Capture tool calls made by the Concierge.
+
+        # Capture tool calls.
         for tool_call in getattr(message, "tool_calls", []) or []:
             activity.append({
                 "name": tool_call.get("name", "Unknown tool"),
                 "arguments": tool_call.get("args", {}),
+                "tool_call_id": tool_call.get("id"),
                 "result": None,
             })
 
-        # Capture the corresponding tool results.
+        # Capture tool results.
         if message.__class__.__name__ == "ToolMessage":
             name = getattr(message, "name", "Unknown tool")
+            tool_call_id = getattr(message, "tool_call_id", None)
             raw_result = getattr(message, "content", "")
 
             try:
@@ -112,14 +116,29 @@ def extract_agent_activity(messages):
             except (json.JSONDecodeError, TypeError):
                 parsed_result = raw_result
 
-            # Match this result to the most recent unanswered call.
-            matching_call = next(
-                (
-                    item for item in reversed(activity)
-                    if item["name"] == name and item["result"] is None
-                ),
-                None,
-            )
+            # Prefer exact tool_call_id matching.
+            matching_call = None
+
+            if tool_call_id:
+                matching_call = next(
+                    (
+                        item for item in activity
+                        if item["tool_call_id"] == tool_call_id
+                        and item["result"] is None
+                    ),
+                    None,
+                )
+
+            # Fallback: match the earliest unresolved call with this name.
+            if matching_call is None:
+                matching_call = next(
+                    (
+                        item for item in activity
+                        if item["name"] == name
+                        and item["result"] is None
+                    ),
+                    None,
+                )
 
             if matching_call:
                 matching_call["result"] = parsed_result
@@ -127,10 +146,49 @@ def extract_agent_activity(messages):
                 activity.append({
                     "name": name,
                     "arguments": {},
+                    "tool_call_id": tool_call_id,
                     "result": parsed_result,
                 })
 
     return activity
+
+
+def parse_reviewer_result(result):
+    """Extract the verdict, issues, and recommendations from Reviewer output."""
+
+    if isinstance(result, dict):
+        result = json.dumps(result, ensure_ascii=False)
+
+    if not isinstance(result, str):
+        result = str(result)
+
+    verdict_match = re.search(
+        r"VERDICT:\s*(APPROVE|REVISE)",
+        result,
+        re.IGNORECASE,
+    )
+
+    issues_match = re.search(
+        r"ISSUES:\s*(.*?)(?=RECOMMENDATIONS:|$)",
+        result,
+        re.IGNORECASE | re.DOTALL,
+    )
+
+    recommendations_match = re.search(
+        r"RECOMMENDATIONS:\s*(.*)",
+        result,
+        re.IGNORECASE | re.DOTALL,
+    )
+
+    return {
+        "verdict": verdict_match.group(1).upper() if verdict_match else "UNKNOWN",
+        "issues": issues_match.group(1).strip() if issues_match else "",
+        "recommendations": (
+            recommendations_match.group(1).strip()
+            if recommendations_match else ""
+        ),
+        "raw": result,
+    }
 
 def display_agent_activity(activity):
     """Display actual Deep Agents tool calls and results."""
@@ -148,7 +206,7 @@ def display_agent_activity(activity):
     }
 
     with st.expander("Agent Activity"):
-        for item in activity:
+        for index, item in enumerate(activity):
             name = item.get("name", "Unknown tool")
             title = tool_names.get(name, name)
 
@@ -156,8 +214,8 @@ def display_agent_activity(activity):
 
             arguments = item.get("arguments", {})
             if arguments:
-                st.caption("Arguments")
-                st.json(arguments)
+                with st.expander("View task arguments"):
+                    st.json(arguments)
 
             result = item.get("result")
 
@@ -165,7 +223,31 @@ def display_agent_activity(activity):
                 st.info("Waiting for result.")
                 continue
 
-            if isinstance(result, dict):
+            # Reviewer output
+            if name == "task":
+                review = parse_reviewer_result(result)
+                verdict = review["verdict"]
+
+                if verdict == "APPROVE":
+                    st.success("Reviewer verdict: APPROVE")
+                elif verdict == "REVISE":
+                    st.warning("Reviewer verdict: REVISE")
+                else:
+                    st.info("Reviewer verdict: Could not determine")
+
+                if review["issues"]:
+                    st.markdown("**Issues identified**")
+                    st.markdown(review["issues"])
+
+                if review["recommendations"]:
+                    st.markdown("**Recommendations**")
+                    st.markdown(review["recommendations"])
+
+                with st.expander("Original Reviewer output"):
+                    st.code(review["raw"])
+
+            # A2A specialist output
+            elif isinstance(result, dict):
                 task_id = result.get("task_id")
                 state = result.get("state")
 
@@ -182,15 +264,14 @@ def display_agent_activity(activity):
 
                     try:
                         parsed_text = json.loads(specialist_text)
-                        st.code(
-                            json.dumps(parsed_text, indent=2, ensure_ascii=False),
-                            language="json",
-                        )
+                        with st.expander("View specialist result"):
+                            st.json(parsed_text)
                     except (json.JSONDecodeError, TypeError):
                         st.write(specialist_text)
 
-                elif not specialist_text:
-                    st.json(result)
+                else:
+                    with st.expander("View task result"):
+                        st.json(result)
 
             else:
                 st.write(result)
@@ -445,15 +526,97 @@ def handle_chat_input(user_input):
                     agent_activity = extract_agent_activity(result["messages"])
 
                     answer_message = result["messages"][-1]
-                    print("\n========== DEEP AGENT EXECUTION TRACE ==========")
+
+                    specialist_names = {
+                        "consult_health_care_agent": "Health & Care Specialist",
+                        "consult_pet_budget_agent": "Pet Budget Specialist",
+                        "consult_travel_regulations_agent": "Travel & Regulations Specialist",
+                        "search_pets": "Breed & Adoption Specialist",
+                        "get_breed_info": "Breed & Adoption Specialist",
+                    }
+
+                    print("\n" + "=" * 72, flush=True)
+                    print("PETCARE AI | DEEP AGENT EXECUTION TRACE", flush=True)
+                    print("=" * 72, flush=True)
+
+                    reviewer_count = 0
 
                     for message in result["messages"]:
-                        print("\nMessage type:", type(message).__name__)
-                        print("Name:", getattr(message, "name", None))
-                        print("Tool calls:", getattr(message, "tool_calls", None))
-                        print("Content:", getattr(message, "content", None))
 
-                    print("================================================\n")
+                        for tool_call in getattr(message, "tool_calls", []) or []:
+
+                            tool_name = tool_call.get("name", "Unknown tool")
+                            arguments = tool_call.get("args", {})
+
+                            if tool_name == "task":
+                                reviewer_count += 1
+
+                                print("\n[CONCIERGE DELEGATION]", flush=True)
+                                print("Target : Reviewer subagent", flush=True)
+                                print(f"Call   : {reviewer_count}", flush=True)
+                                print(
+                                    f"Purpose: {arguments.get('description', 'Not provided')[:300]}",
+                                    flush=True,
+                                )
+
+                            elif tool_name in specialist_names:
+
+                                print("\n[CONCIERGE DELEGATION]", flush=True)
+                                print(
+                                    f"Target : {specialist_names[tool_name]}",
+                                    flush=True,
+                                )
+                                print(f"Tool   : {tool_name}", flush=True)
+                                print(
+                                    f"Args   : {json.dumps(arguments, ensure_ascii=False)}",
+                                    flush=True,
+                                )
+
+                            else:
+                                print("\n[OTHER TOOL CALL]", flush=True)
+                                print(f"Tool   : {tool_name}", flush=True)
+                                print(
+                                    f"Args   : {json.dumps(arguments, ensure_ascii=False)}",
+                                    flush=True,
+                                )
+
+                    print("\n[EXECUTION SUMMARY]", flush=True)
+                    print(f"Reviewer invocations: {reviewer_count}", flush=True)
+                    print(f"Tool calls extracted: {len(agent_activity)}", flush=True)
+
+                    for index, item in enumerate(agent_activity, start=1):
+
+                        if item["name"] == "task":
+                            print(f"\n[REVIEWER RESULT {index}]", flush=True)
+
+                            reviewer_result = item.get("result")
+
+                            if isinstance(reviewer_result, (dict, list)):
+                                print(
+                                    json.dumps(
+                                        reviewer_result,
+                                        indent=2,
+                                        ensure_ascii=False,
+                                    ),
+                                    flush=True,
+                                )
+                            elif reviewer_result:
+                                print(str(reviewer_result), flush=True)
+                            else:
+                                print("No Reviewer result captured.", flush=True)
+
+
+                    print("\n[CONCIERGE FINAL RESPONSE]", flush=True)
+
+                    final_answer = answer_message.content
+
+                    if isinstance(final_answer, str):
+                        print(final_answer, flush=True)
+                    else:
+                        print(str(final_answer), flush=True)
+
+                    print("\n" + "=" * 72 + "\n", flush=True)
+
 
                     result = {
                         "answer": answer_message.content,
