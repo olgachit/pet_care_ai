@@ -1,0 +1,36 @@
+{
+  "timestamp": "2026-12-06T13:36:11.800071+00:00",
+  "configuration": {
+    "architecture": "ResNet-18",
+    "dataset": "Oxford-IIIT Pet",
+    "split": "test",
+    "num_classes": 37,
+    "test_images": 3669,
+    "batch_size": 32,
+    "device": "cuda",
+    "gpu": "Tesla T4",
+    "pytorch_version": "2.14.1+cu130",
+    "torchvision_version": "0.29.1+cu130",
+    "baseline_checkpoint": "best_resnet18.pth",
+    "finetuned_checkpoint": "petcare_resnet18.pth",
+    "runs_per_model": 1
+  },
+  "results": {
+    "baseline": {
+      "test_images": 3669,
+      "top1_accuracy": 88.77078222949032,
+      "top3_accuracy": 98.01035704551649,
+      "test_loss": 0.39855693498386224,
+      "total_inference_time_s": 4.393156917999704,
+      "average_inference_time_ms": 1.1973717410737814
+    },
+    "fine_tuned": {
+      "test_images": 3669,
+      "top1_accuracy": 89.67020986644863,
+      "top3_accuracy": 97.95584627964023,
+      "test_loss": 0.39103035233624467,
+      "total_inference_time_s": 4.372074405999115,
+      "average_inference_time_ms": 1.1916256216950436
+    }
+  }
+}

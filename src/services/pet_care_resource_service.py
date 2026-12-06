@@ -1,3 +1,4 @@
+import re
 from urllib.parse import urlparse, urlunparse
 
 from src.providers.tavily_resource_provider import TavilyResourceProvider
@@ -139,10 +140,14 @@ class PetCareResourceService:
         )
 
         # Add species and jurisdiction context to improve search relevance.
-        if species.lower() != "both":
-            search_query = f"{species} {query}"
-        else:
-            search_query = f"dog cat {query}"
+        species = species.lower()
+        species_terms = ("dog", "cat") if species == "both" else (species,)
+        query_words = set(re.findall(r"\w+", query.casefold()))
+        missing_terms = [
+            term for term in species_terms
+            if term not in query_words and f"{term}s" not in query_words
+        ]
+        search_query = " ".join([*missing_terms, query])
 
         if jurisdiction.strip().lower() != "finland":
             search_query = f"{search_query} {jurisdiction}"

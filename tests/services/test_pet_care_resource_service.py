@@ -210,20 +210,29 @@ def test_search_resources_rejects_invalid_url_scheme():
     assert result["result_count"] == 0
 
 
-def test_search_resources_passes_selected_domains_to_provider():
+@pytest.mark.parametrize(
+    ("query", "species", "expected_query"),
+    [
+        ("dog registration", "dog", "dog registration"),
+        ("Registration for Dogs", "dog", "Registration for Dogs"),
+        ("registration", "dog", "dog registration"),
+        ("dog registration", "both", "cat dog registration"),
+    ],
+)
+def test_search_resources_passes_selected_domains_to_provider(query, species, expected_query):
     provider = create_mock_provider([])
     service = PetCareResourceService(provider=provider)
 
     service.search_resources(
-        query="dog registration",
-        species="dog",
+        query=query,
+        species=species,
         topic="legal",
         jurisdiction="Finland",
         max_results=3,
     )
 
     provider.search.assert_called_once_with(
-        query="dog registration",
+        query=expected_query,
         approved_domains=["ruokavirasto.fi"],
         max_results=3,
     )
