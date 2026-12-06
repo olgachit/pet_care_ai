@@ -301,13 +301,6 @@ Detected species: dog. Likely breed: Pug.
 
 The structured result retains bounding boxes, prediction scores, and class identifiers for internal use and potential future integrations.
 
-#### Sample Inference Results
-
-- [Successful classification](../sample_data/vision/success.json)
-- [Uncertain classification](../sample_data/vision/uncertain.json)
-- [No supported pet detected](../sample_data/vision/no_pet.json)
-- [Multiple pets detected](../sample_data/vision/multiple_pets.json)
-
 ## 4. AI Assistant Integration
 
 The vision feature is integrated directly into the existing Streamlit chat interface. Users can attach a photograph alongside a text question without navigating to a separate classification page.
