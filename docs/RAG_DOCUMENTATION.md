@@ -134,59 +134,132 @@ The processing pipeline consists of:
 
 Documents are divided into smaller chunks because retrieving smaller relevant sections produces more accurate answers than searching complete documents.
 
-Each chunk is stored together with metadata describing its origin.
-
-Example metadata:
-
-```json
-{
-        "source_id": "rag_source_1",
-        "title": "Dogs, Cats and Ferrets – Identification and Registration",
-        "publisher": "Finnish Food Authority (Ruokavirasto)",
-        "topic": "animal_identification_and_registration",
-        "url": "https://www.ruokavirasto.fi/en/animals/animal-keeping-identification-and-registration/animal-identification/dogs-cats-and-ferrets/",
-        "type": "webpage",
-        "language": "English",
-        "distance": 0.5688388347625732
-}
-```
+Each chunk is stored together with metadata describing its origin, allowing the assistant to cite the original source in its responses.
 
 ---
+
+## Document Ingestion
+
+Source documents are collected from official Finnish authorities, primarily the Finnish Food Authority (Ruokavirasto) and Finlex.
+
+The ingestion process consists of:
+- Downloading or collecting the source webpages or legislation.
+- Translating Finnish documents to English where required while preserving the original meaning.
+- Cleaning extracted text by removing unnecessary formatting and preserving headings where appropriate.
+- Splitting documents into semantically meaningful chunks.
+- Generating embeddings for each chunk.
+- Storing the chunks, metadata and embeddings in ChromaDB.
+The original language is preserved as metadata so responses can distinguish between original Finnish documents and AI-translated versions.
+
+---
+
+## Document Chunking
+
+The system uses LangChain's `RecursiveCharacterTextSplitter` to divide documents into overlapping chunks before embedding.
+
+Different document types use different chunk sizes to preserve context:
+
+| Document type | Chunk size | Chunk overlap |
+|---------------|------------|---------------|
+|Finnish legislation (Finlex)| 1800 characters | 300 characters|
+Ruokavirasto guidance | 1400 characters | 250 characters |
+Other documents | 900 characters | 150 characters|
+
+Using overlapping chunks helps preserve context across chunk boundaries and reduces the chance of important information being split between two retrieved documents.
+
+Each chunk receives a unique chunk identifier before being stored in the vector database.
 
 # 4. Vector Database
 
-The processed documents are stored in a vector database using ChromaDB.
+The system converts every document chunk into a numerical vector representation using the Hugging Face sentence embedding model:
 
-The purpose of the vector database is to store numerical representations of document chunks and allow semantic similarity search.
+`all-MiniLM-L6-v2`
 
-Each text chunk is converted into an embedding vector using an embedding model.
+The model is loaded locally using Sentence Transformers through the Hugging Face integration.
 
-Instead of searching only for exact keywords, the system searches for similar meanings.
+Purpose:
+- Convert document chunks into semantic vector representations.
+- Convert user questions into the same embedding space.
+- Enable semantic similarity search instead of exact keyword matching.
 
-Example:
+Embedding dimension: `384`
 
-User question:
-
-"Who is responsible for taking care of my dog?"
-
-The system can retrieve documents related to:
-
-- owner responsibilities
-- animal care requirements
-- welfare obligations
-
-even if the exact words "responsible" or "taking care" are not present.
-
-The vector database stores:
-
-- Document embeddings
-- Original text chunks
-- Source information
-- Metadata
+Using semantic embeddings allows the system to retrieve relevant information even when the user's wording differs from the original documents.
 
 ---
 
-# 5. Retrieval Workflow
+# 5. Frameworks and Libraries
+
+The RAG system is implemented using the following libraries.
+
+| Library | Purpose |
+|---------|---------|
+| LangChain | Tool integration and retrieval pipeline |
+| langchain-text-splitters |	RecursiveCharacterTextSplitter for document chunking |
+| Sentence Transformers (Hugging Face) | Loading the all-MiniLM-L6-v2 embedding model |
+| ChromaDB / langchain-chroma | Persistent vector database and similarity search |
+
+These libraries work together to create, store and retrieve document embeddings used by the assistant.
+
+---
+
+# 6. Vector Database
+The processed document embeddings are stored in a persistent ChromaDB vector database.
+
+Database configuration:
+```
+Collection name:
+pet_care_information
+```
+
+Persistence directory:
+```
+resources/chroma_pet_care_db
+```
+
+The database is initialised using the LangChain Chroma vector store wrapper together with the embedding model.
+
+Each stored record contains:
+- document text
+- embedding vector
+- metadata
+- unique chunk identifier
+Persisting the database allows embeddings to be reused across application restarts without rebuilding the entire knowledge base.
+
+---
+
+# 7. Metadata
+
+Each stored document chunk contains metadata describing its source.
+
+Typical metadata fields include:
+```json
+{
+    "title": "...",
+    "publisher": "...",
+    "topic": "...",
+    "source": "...",
+    "type": "...",
+    "language": "...",
+    "original_language": "...",
+    "translation": "...",
+    "section": "...",
+    "section_title": "...",
+    "page": ...
+}
+```
+
+During retrieval the system also assigns a runtime source identifier such as:
+```
+rag_source_1
+rag_source_2
+```
+
+These identifiers are used to link retrieved chunks with the sources shown to the user.
+
+---
+
+# 8. Retrieval Workflow
 
 The RAG workflow follows these steps:
 
@@ -218,23 +291,27 @@ Language model generates answer
 Response provided to user
 ```
 
-Example:
+The number of retrieved chunks is configurable:
+- k = 3 for standard questions.
+- k = 5 for questions expected to require information from multiple documents (`multi_document=True`).
 
-User question:
+The retrieval method returns pairs consisting of:
+`(document, distance_score)`
 
-"Do I need to register my cat in Finland?"
+The distance score represents the semantic distance between the user's question and the retrieved document chunk. Lower scores indicate greater semantic similarity.
 
-Retrieval process:
-
-1. The question is converted into a vector representation.
-2. The vector database searches for similar content.
-3. Relevant chunks from Ruokavirasto identification guidance are retrieved.
-4. The retrieved information is provided to the language model.
-5. The assistant generates an answer based on the official source.
+Retrieved chunks are concatenated into a context block that is supplied to the language model together with their associated metadata.
 
 ---
 
-# 6. Answer Generation Strategy
+9. Reranking
+The current implementation does not use a cross-encoder reranker.
+
+Retrieved documents are returned directly from ChromaDB based on vector similarity scores. No additional reranking stage is performed before the retrieved context is provided to the language model.
+
+---
+
+# 10. Answer Generation Strategy
 
 The language model is instructed to:
 
@@ -246,7 +323,7 @@ The language model is instructed to:
 
 ---
 
-# 7. Limitations
+# 11. Limitations
 
 The current knowledge base focuses mainly on Finnish pet ownership and welfare requirements.
 
