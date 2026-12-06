@@ -45,6 +45,16 @@ The assistant processes the request and can use the breed-search tool to retriev
 
 ---
 
+## Sprint 3 - RAG, Deep Agents and A2A
+
+###  Technical Documentation
+
+Detailed documentation for the multi-agent implementation is available here:
+
+- [A2A and Deep Agents Architecture](docs/A2A_AND_DEEP_AGENTS.md) — explains the four specialist agents, shared A2A infrastructure, MCP integration, Deep Agents Concierge, Reviewer subagent, execution workflows, and Mermaid sequence diagrams.
+
+Additional Sprint 3 evaluation documentation re maintained separately under `docs/`.
+
 ## Sprint 2 - MCP Integration
 
 PetCare AI includes its own MCP server, allowing compatible MCP clients to discover and use selected pet-care tools.

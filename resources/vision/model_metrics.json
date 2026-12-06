@@ -1,0 +1,11 @@
+{
+    "architecture": "ResNet-18",
+    "dataset": "Oxford-IIIT Pet",
+    "num_classes": 37,
+    "head_epochs": 5,
+    "finetune_epochs": 3,
+    "best_validation_accuracy": 0.9198369565217391,
+    "test_top1_accuracy": 0.8967020986644862,
+    "test_top3_accuracy": 0.9795584627964022,
+    "test_loss": 0.39103034426630534
+}

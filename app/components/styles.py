@@ -972,6 +972,103 @@ def apply_global_styles():
         .st-key-login-required-message [data-testid="stMarkdownContainer"] p {
             color: #2E1801 !important;
         }
- 
+        
+        /* ==========================================
+        AI PANELS
+        ========================================== */
+        .stVerticalBlock.st-key-direct_ai_card,
+        .stVerticalBlock.st-key-concierge_ai_card {
+            background:
+                linear-gradient(rgba(38, 40, 42, 0.62), rgba(38, 40, 42, 0.62)) padding-box,
+                conic-gradient(
+                    from 180deg,
+                    #B8C5CC,
+                    #F0E4D2,
+                    #9EADB6,
+                    #B8C5CC
+                ) border-box;
+
+            border: 1.5px solid transparent !important;
+            border-radius: 16px !important;
+            padding: 10px 12px 8px !important;
+            box-shadow:
+                0 8px 24px rgba(35, 29, 25, 0.14),
+                inset 0 1px 1px rgba(255, 255, 255, 0.16);
+            transition: box-shadow 0.2s ease;
+            backdrop-filter: blur(18px) saturate(140%);
+            -webkit-backdrop-filter: blur(18px) saturate(140%);
+        }
+
+        /* Panel headings */
+        .stVerticalBlock.st-key-direct_ai_card strong,
+        .stVerticalBlock.st-key-concierge_ai_card strong {
+            color: #FFFDF9 !important;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        /* Compact model buttons */
+        .stVerticalBlock.st-key-direct_ai_card button,
+        .stVerticalBlock.st-key-concierge_ai_card button {
+            min-height: 36px !important;
+            padding: 5px 7px !important;
+            border-radius: 10px !important;
+            font-size: 0.82rem !important;
+            font-weight: 600 !important;
+        }
+
+        /* Selected model */
+        .stVerticalBlock.st-key-direct_ai_card button[kind="primary"],
+        .stVerticalBlock.st-key-concierge_ai_card button[kind="primary"] {
+            background: #E1E5E8 !important;
+            color: #25282A !important;
+            border: 1.5px solid #FFFFFF !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+        }
+
+        .stVerticalBlock.st-key-direct_ai_card button[kind="primary"] p,
+        .stVerticalBlock.st-key-concierge_ai_card button[kind="primary"] p {
+            color: #25282A !important;
+            font-weight: 700 !important;
+        }
+
+        /* Unselected model */
+        .stVerticalBlock.st-key-direct_ai_card button[kind="secondary"],
+        .stVerticalBlock.st-key-concierge_ai_card button[kind="secondary"] {
+            background: rgba(25, 27, 29, 0.55) !important;
+            color: #FFFDF9 !important;
+            border: 1px solid rgba(255, 255, 255, 0.28) !important;
+            box-shadow: none;
+        }
+
+        .stVerticalBlock.st-key-direct_ai_card button[kind="secondary"] p,
+        .stVerticalBlock.st-key-concierge_ai_card button[kind="secondary"] p {
+            color: #FFFDF9 !important;
+        }
+
+        /* Smooth button movement */
+        .stVerticalBlock.st-key-direct_ai_card button,
+        .stVerticalBlock.st-key-concierge_ai_card button {
+            transition:
+                transform 0.18s ease,
+                box-shadow 0.18s ease,
+                background-color 0.18s ease,
+                border-color 0.18s ease;
+        }
+
+        /* Lift on hover */
+        .stVerticalBlock.st-key-direct_ai_card button:hover,
+        .stVerticalBlock.st-key-concierge_ai_card button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+        }
+
+        /* Unselected hover */
+        .stVerticalBlock.st-key-direct_ai_card button[kind="secondary"]:hover,
+        .stVerticalBlock.st-key-concierge_ai_card button[kind="secondary"]:hover {
+            background: rgba(255, 255, 255, 0.22) !important;
+            border-color: #ebf21b !important;
+        }
+
     </style>
     """, unsafe_allow_html=True)

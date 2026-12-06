@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 from unittest.mock import Mock
-from src.tools import rag_tools
+from src.rag.retrieval import rag_tools
 
 def test_search_pet_docs_calls_similarity_search(monkeypatch):
 

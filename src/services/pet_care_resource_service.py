@@ -16,6 +16,7 @@ class PetCareResourceService:
         "pdsa": "pdsa.org.uk",
         "icatcare": "icatcare.org",
         "merck": "merckvetmanual.com",
+        "jordbruksverket": "jordbruksverket.se",
     }
 
     VALID_SPECIES = {"dog", "cat", "both"}
@@ -60,6 +61,9 @@ class PetCareResourceService:
         if topic in {"legal", "welfare"}:
             if is_finland:
                 return [cls.APPROVED_DOMAINS["ruokavirasto"]]
+
+            if jurisdiction == "sweden":
+                return [cls.APPROVED_DOMAINS["jordbruksverket"]]
 
             raise ValueError(
                 "No approved jurisdiction-specific legal source is configured "
@@ -134,9 +138,18 @@ class PetCareResourceService:
             jurisdiction=jurisdiction,
         )
 
-        # Call Tavily once
+        # Add species and jurisdiction context to improve search relevance.
+        if species.lower() != "both":
+            search_query = f"{species} {query}"
+        else:
+            search_query = f"dog cat {query}"
+
+        if jurisdiction.strip().lower() != "finland":
+            search_query = f"{search_query} {jurisdiction}"
+
+        # Call Tavily once.
         response = self.provider.search(
-            query=query,
+            query=search_query,
             approved_domains=approved_domains,
             max_results=max_results,
         )
