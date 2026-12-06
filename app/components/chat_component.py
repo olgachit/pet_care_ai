@@ -9,10 +9,10 @@ import re
 from PIL import Image
 
 from src.a2a.deep_agents.deep_agent_setup import CONCIERGE_MODELS
-from src.agents.groq_agent import run_groq_agent
-from src.agents.groq_setup import GROQ_CLIENT, MODEL_ID, REASONING_EFFORT
-from src.agents.request_context import VISION_INSTRUCTIONS, format_image_observation
-from src.agents.shared_modules.animal_welfare import detect_animal_welfare_intent, get_safety_response
+from src.direct_agents.groq_agent import run_groq_agent
+from src.direct_agents.groq_setup import GROQ_CLIENT, MODEL_ID, REASONING_EFFORT
+from src.direct_agents.request_context import VISION_INSTRUCTIONS, format_image_observation
+from src.direct_agents.shared_modules.animal_welfare import detect_animal_welfare_intent, get_safety_response
 from src.database.database_service import create_conversation, save_message, get_messages, get_user_conversation, get_conversation_summary
 from src.services.user_context_service import get_user_context, format_user_context
 from src.services.conversation_summary_service import update_conversation_summary
@@ -422,7 +422,7 @@ def summarize_with_groq(existing_summary, transcript):
 
 
 def summarize_with_local_qwen(existing_summary, transcript):
-    from src.agents.qwen_local_agent import generate_local
+    from src.direct_agents.qwen_local_agent import generate_local
 
     messages = _build_summary_messages(existing_summary, transcript)
 
@@ -440,7 +440,7 @@ def get_deep_agents_concierge(model_name):
 
 @st.cache_resource
 def get_image_classification_service():
-    from src.vision.service import ImageClassificationService
+    from src.vision.image_classification_service import ImageClassificationService
 
     return ImageClassificationService(), Lock()
 
@@ -730,8 +730,8 @@ def handle_chat_input(user_input, image=None):
 
                 elif selected_model == "Local Qwen":
                     # Import and load Qwen only when the user selects it.
-                    from src.agents.qwen import load_qwen_model
-                    from src.agents.qwen_local_agent import run_local_agent
+                    from src.direct_agents.qwen import load_qwen_model
+                    from src.direct_agents.qwen_local_agent import run_local_agent
 
                     load_qwen_model()
 

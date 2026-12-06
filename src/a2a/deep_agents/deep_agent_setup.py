@@ -1,5 +1,5 @@
 from langchain_groq import ChatGroq
-from src.agents.groq_setup import GROQ_API_KEY
+from src.direct_agents.groq_setup import GROQ_API_KEY
 from deepagents import HarnessProfile, register_harness_profile
 
 TASK_TOOL_DESCRIPTION = """

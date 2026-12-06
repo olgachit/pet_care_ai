@@ -5,7 +5,7 @@ from unittest.mock import patch
 import asyncio
 from langchain_core.tools import StructuredTool
 
-from src.agents.groq_agent import execute_api_calls
+from src.direct_agents.groq_agent import execute_api_calls
 from src.database.schema import create_tables
 from src.database.database_service import (
     create_conversation,

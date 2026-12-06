@@ -14,15 +14,15 @@ def local_agent_module():
         get_qwen_resources=Mock(),
     )
 
-    sys.modules.pop("src.agents.qwen", None)
-    sys.modules["src.agents.qwen"] = fake_qwen
+    sys.modules.pop("src.direct_agents.qwen", None)
+    sys.modules["src.direct_agents.qwen"] = fake_qwen
 
     try:
-        module = importlib.import_module("src.agents.qwen_local_agent")
+        module = importlib.import_module("src.direct_agents.qwen_local_agent")
         yield module
     finally:
-        sys.modules.pop("src.agents.qwen_local_agent", None)
-        sys.modules.pop("src.agents.qwen", None)
+        sys.modules.pop("src.direct_agents.qwen_local_agent", None)
+        sys.modules.pop("src.direct_agents.qwen", None)
 
 
 def test_parse_local_calls_accepts_valid_xml(local_agent_module):

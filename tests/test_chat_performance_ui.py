@@ -11,7 +11,7 @@ class TestChatUI(unittest.TestCase):
     def test_raw_question_structured_history_and_streamed_answer(self):
         config = SimpleNamespace(GROQ_CLIENT=object(), MODEL_ID="test-model", REASONING_EFFORT="none")
         # Avoid reading credentials or constructing a real client in this test.
-        with patch.dict(sys.modules, {"src.agents.groq_setup": config}):
+        with patch.dict(sys.modules, {"src.direct_agents.groq_setup": config}):
             app = AppTest.from_string('''
 import streamlit as st
 from app.components import chat_component as chat

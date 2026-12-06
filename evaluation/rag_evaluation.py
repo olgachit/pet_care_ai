@@ -20,8 +20,8 @@ AGENT_LIMITS = {"max_rounds": 3, "max_tool_calls": 3}
 def _configure_backend(backend, model_config):
     """Load only the selected backend and record its current configuration."""
     if backend == "groq":
-        from src.agents.groq_setup import GROQ_CLIENT, MODEL_ID, REASONING_EFFORT
-        from src.agents.groq_agent import run_groq_agent
+        from src.direct_agents.groq_setup import GROQ_CLIENT, MODEL_ID, REASONING_EFFORT
+        from src.direct_agents.groq_agent import run_groq_agent
 
         model_config.update(
             model_id=MODEL_ID,
@@ -36,8 +36,8 @@ def _configure_backend(backend, model_config):
             reasoning_effort=REASONING_EFFORT,
         )
 
-    from src.agents.qwen import MODEL_DIR, MODEL_ID, load_qwen_model
-    from src.agents.qwen_local_agent import run_local_agent
+    from src.direct_agents.qwen import MODEL_DIR, MODEL_ID, load_qwen_model
+    from src.direct_agents.qwen_local_agent import run_local_agent
 
     model_config.update(
         model_id=MODEL_ID,

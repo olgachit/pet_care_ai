@@ -2,8 +2,8 @@
 
 import json
 
-from src.agents.request_context import compact_tool_result
-from src.agents.shared_modules.shared_execution import execute_shared_tool
+from src.direct_agents.request_context import compact_tool_result
+from src.direct_agents.shared_modules.shared_execution import execute_shared_tool
 
 RAG_TOOL_NAME = "search_pet_docs"
 EXTERNAL_RESOURCE_TOOL_NAME = "search_pet_care_resources_mcp"

@@ -4,14 +4,14 @@ import asyncio
 import traceback
 
 from src.mcp_client.petcare_mcp_client import petcare_mcp_session
-from src.agents.request_context import build_messages
-from src.agents.debug_logging import print_debug_details, safe_tool_name
-from src.agents.shared_modules.animal_welfare import detect_animal_welfare_intent, get_safety_response
+from src.direct_agents.request_context import build_messages
+from src.direct_agents.debug_logging import print_debug_details, safe_tool_name
+from src.direct_agents.shared_modules.animal_welfare import detect_animal_welfare_intent, get_safety_response
 
-from src.agents.shared_modules.shared_config import EVALUATION_SYSTEM_PROMPT, SYSTEM_PROMPT, TOOL_DESCRIPTIONS
-from src.agents.shared_modules.shared_tools import build_shared_tool_registry, remove_tools
-from src.agents.shared_modules.shared_execution import execute_shared_tool
-from src.agents.shared_modules.shared_rag_response import (
+from src.direct_agents.shared_modules.shared_config import EVALUATION_SYSTEM_PROMPT, SYSTEM_PROMPT, TOOL_DESCRIPTIONS
+from src.direct_agents.shared_modules.shared_tools import build_shared_tool_registry, remove_tools
+from src.direct_agents.shared_modules.shared_execution import execute_shared_tool
+from src.direct_agents.shared_modules.shared_rag_response import (
     EXTERNAL_RESOURCE_TOOL_NAME,
     RAG_TOOL_NAME,
     initialize_rag_trace,

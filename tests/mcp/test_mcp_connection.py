@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 import src.mcp_client.petcare_mcp_client as mcp_client_module
-from src.agents.groq_agent import to_groq_schema
+from src.direct_agents.groq_agent import to_groq_schema
 from src.tools.breed_tools import create_care_plan_tool
 
 
