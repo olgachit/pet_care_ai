@@ -213,7 +213,7 @@ async def _run_local_agent_async(
         return trace
     
     try:
-        async with petcare_mcp_session() as (mcp_client, mcp_tools):
+        async with petcare_mcp_session() as (_, mcp_tools):
             tool_registry, tool_schemas = build_tool_registry(mcp_tools)
             if rag_mode != "auto":
                 tool_schemas = remove_tools(
@@ -245,19 +245,28 @@ async def _run_local_agent_async(
 
             for round_no in range(1, max_rounds + 1):
                 mark_retrieved_context_supplied(trace)
-                raw = generate_local(messages, tool_schemas)
+
+                is_final_round = round_no == max_rounds
+                available_tools = [] if is_final_round else tool_schemas
+
+                raw = generate_local(messages, available_tools)
+
                 calls, parse_error = parse_local_calls(raw)
                 turn = {
                     "round": round_no,
                     "model_output": raw,
                     "calls": calls,
                     "results": [],
-                }
+                    }
                 trace["turns"].append(turn)
-
+                
                 if parse_error:
                     trace["status"] = parse_error
                     break
+                if round_no == max_rounds and calls:
+                    trace["status"] = "unexpected_final_tool_call"
+                    break
+            
                 if not calls:
                     if rag_used:
                         answer, sources = parse_rag_response(raw, rag_sources)
@@ -273,18 +282,22 @@ async def _run_local_agent_async(
                     break
 
                 messages.append({"role": "assistant", "content": raw})
+
                 for call in calls:
                     fingerprint = json.dumps(call, sort_keys=True)
                     if fingerprint in previous_requests:
                         trace["status"] = "repeated_call"
                         break
+
                     previous_requests.add(fingerprint)
                     trace["tool_call_count"] += 1
+
                     result = await execute_local_call(
                         call["name"],
                         call["arguments"],
                         tool_registry,
                         conversation_id=conversation_id)
+                    
                     turn["results"].append(result)
                     
                     if call["name"] == RAG_TOOL_NAME and RAG_TOOL_NAME in tool_registry:

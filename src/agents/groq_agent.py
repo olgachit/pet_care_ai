@@ -71,8 +71,8 @@ async def execute_api_calls(parsed_calls, tool_registry, conversation_id=None):
             arguments=call["arguments"],
             tool_registry=tool_registry,
             conversation_id=conversation_id,
-            validate_schema=False,
-            error_max_length=None,
+            validate_schema=True,
+            error_max_length=300,
         )
 
         result = {
@@ -252,7 +252,7 @@ async def _run_groq_agent_async(
     try:
         phase = "mcp_session"
 
-        async with petcare_mcp_session() as (mcp_client, mcp_tools):
+        async with petcare_mcp_session() as (_, mcp_tools):
             phase = "tool_registry"
             tool_registry, groq_tool_schemas = build_tool_registry(mcp_tools)
             if rag_mode != "auto":
