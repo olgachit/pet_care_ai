@@ -55,9 +55,7 @@ def discover(url: str) -> dict:
 
     for interface in interfaces:
         if not isinstance(interface, dict) or interface.get("url") != url:
-            raise ValueError(
-                "Advertised endpoint does not match the registered agent."
-            )
+            raise ValueError("Advertised endpoint does not match the registered agent.")
 
     if not any(
         interface.get("protocolVersion") == "1.0"
@@ -126,19 +124,19 @@ async def send(
 
             final = None
 
-            async for chunk in client.send_message(request):
+            async for response_item in client.send_message(request):
                 if show_json:
                     print(
                         "RESPONSE:",
                         json.dumps(
-                            MessageToDict(chunk),
+                            MessageToDict(response_item),
                             indent=2,
                             ensure_ascii=False,
                         ),
                     )
 
-                if chunk.HasField("task"):
-                    final = chunk.task
+                if response_item.HasField("task"):
+                    final = response_item.task
 
             if final is None:
                 raise RuntimeError("Expected a task response from agent.")

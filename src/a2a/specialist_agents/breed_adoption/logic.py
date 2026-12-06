@@ -68,9 +68,7 @@ async def breed_adoption_logic(query: str) -> str:
                         f"Unsupported search arguments: {sorted(unknown)}"
                     )
 
-                result = await mcp_tools["search_pets_mcp"].ainvoke(
-                    arguments
-                )
+                result = await mcp_tools["search_pets_mcp"].ainvoke(arguments)
 
             elif action == "get_breed_info":
                 allowed_arguments = {"species", "name"}
