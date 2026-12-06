@@ -172,6 +172,7 @@ async def _run_local_agent_async(
     question, max_rounds=3, max_tool_calls=3,
     verbose=True, conversation_id=None, history=None,
     user_context="", conversation_summary="", rag_mode="auto",
+    image_observation="",
 ):
     trace = {
         "model": MODEL_ID,
@@ -239,6 +240,7 @@ async def _run_local_agent_async(
                 user_context=user_context,
                 conversation_summary=conversation_summary,
                 rag_context=rag_context,
+                image_observation=image_observation,
             )
 
             for round_no in range(1, max_rounds + 1):
@@ -344,6 +346,7 @@ def run_local_agent(
     question, max_rounds=3, max_tool_calls=3,
     verbose=True, conversation_id=None, history=None,
     user_context="", conversation_summary="", rag_mode="auto",
+    image_observation="",
 ):
     """Synchronous entry point for the local Qwen agent."""
 
@@ -358,5 +361,6 @@ def run_local_agent(
             user_context=user_context,
             conversation_summary=conversation_summary,
             rag_mode=rag_mode,
+            image_observation=image_observation,
         )
     )
