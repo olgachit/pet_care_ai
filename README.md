@@ -200,12 +200,13 @@ pet_care_ai/
     ├── resources/          # Knowledge base and model artifacts
     ├── src/                # Application logic
     │    ├── a2a/           # Concierge and specialist agents
-    │    ├── direct_agents/ # LLM agents and model setup
     │    ├── apis/          # External API clients
-    │    ├── database/      # SQLite connection and persistence 
+    │    ├── auth/          # User authentication
+    │    ├── database/      # SQLite connection and persistence
+    │    ├── direct_agents/ # LLM agents and model setup
     │    ├── mappers/       # External API data mapping and normalization
-    |    ├── mcp_server/    # PetCare AI MCP server
     │    ├── mcp_client/    # Application MCP client connection
+    |    ├── mcp_server/    # PetCare AI MCP server
     │    ├── models/        # Application  data models
     │    ├── providers/     # Data-source and external-service providers
     │    ├── rag/           # Embeddings and document retrieval
