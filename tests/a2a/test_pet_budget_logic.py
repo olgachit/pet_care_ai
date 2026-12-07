@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from src.a2a.specialist_agents.pet_budget.logic import pet_budget_logic
 
 def test_calculate_budget_in_usd():
@@ -25,7 +27,7 @@ def test_calculate_budget_in_usd():
 
 
 def test_reject_negative_cost():
-    result = json.loads(
+    with pytest.raises(ValueError, match=r"^monthly_food cannot be negative\.$"):
         pet_budget_logic(json.dumps({
             "action": "calculate_budget",
             "arguments": {
@@ -37,6 +39,3 @@ def test_reject_negative_cost():
                 "annual_other": 0,
             },
         }))
-    )
-
-    assert "error" in result
