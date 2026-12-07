@@ -20,7 +20,7 @@ Developed across three sprints, the project evolved from an AI-powered pet-care 
 
 - **GitHub Repository:** [View the source code](https://github.com/olgachit/pet_care_ai.git)
 - **Trello Board:** [View the project board](https://trello.com/b/Mn31IIVd)
-- **Documentation:** See the [`docs/`](docs/) folder for project setup, architecture, database design, MCP integration, RAG, A2A and Deep Agents implementation, computer vision, sprint evaluations, and evaluation records.
+- **Documentation:** See the [`docs/`](docs/) folder for project setup, architecture, database design, MCP integration, RAG, A2A and Deep Agents implementation, computer vision, sprint evaluations, and [evaluation records](evaluation/results/).
 
 ---
 
@@ -97,11 +97,11 @@ PetCare AI includes an image-processing workflow that uses YOLO11n to detect cat
 
 ### 3.4 Sprint 3 Evaluation
 
-The new capabilities were evaluated through implementation tests and comparative experiments. The evaluation covers the RAG workflow, single-agent and multi-agent behavior, computer-vision performance, and relevant end-to-end and unit tests.
+The new capabilities were evaluated through implementation tests and [comparative experiments](notebooks/Sprint_3_Evaluation.ipynb). The evaluation covers the RAG workflow, single-agent and multi-agent behavior, computer-vision performance, and relevant end-to-end and unit tests.
 
-**Comparison documentation:** [Sprint 3 COMPARISON](docs/SPRINT_3_COMPARISON.md)
+**Comparison documentation:** [Sprint 3 COMPARISON](docs/sprint_03/SPRINT_3_COMPARISON.md)
 
-**Evaluation documentation:** [Sprint 3 Evaluation](docs/SPRINT_3_EVALUATION.md)
+**Evaluation documentation:** [Sprint 3 Evaluation](docs/sprint_03/SPRINT_3_EVALUATION.md)
 
 ---
 
@@ -193,11 +193,14 @@ flowchart TD
 ```text
 pet_care_ai/
     ├── app/                # Streamlit application and user interface
-    ├── data/               # Local SQLite database files
+    ├── data/               # Local SQLite database files (created at runtime)
     ├── docs/               # Project documentation
+    ├── evaluation/         # Evaluation runners, reports and screenshots
     ├── notebooks/          # Experiments and model evaluation
+    ├── resources/          # Knowledge base and model artifacts
     ├── src/                # Application logic
-    │    ├── agents/        # LLM agents and model setup
+    │    ├── a2a/           # Concierge and specialist agents
+    │    ├── direct_agents/ # LLM agents and model setup
     │    ├── apis/          # External API clients
     │    ├── database/      # SQLite connection and persistence 
     │    ├── mappers/       # External API data mapping and normalization
@@ -205,8 +208,10 @@ pet_care_ai/
     │    ├── mcp_client/    # Application MCP client connection
     │    ├── models/        # Application  data models
     │    ├── providers/     # Data-source and external-service providers
+    │    ├── rag/           # Embeddings and document retrieval
     │    ├── services/      # Application services and business logic
-    │    └── tools/         # LangChain tools
+    │    ├── tools/         # LangChain tools
+    │    └── vision/        # Pet detection and breed classification
     ├── tests/              # Tests
     ├── .gitignore
     ├── README.md
@@ -282,7 +287,7 @@ The evaluation focuses on:
 
 Rather than evaluating responses based only on how plausible they sound, the evaluation also checks whether the generated answers accurately reflect the actual tool results.
 
-See the [Sprint 1 Model Evaluation Report](docs/MODEL_EVALUATION.md)
+See the [Sprint 1 Model Evaluation Report](docs/sprint_01/MODEL_EVALUATION.md)
 
 ---
 
