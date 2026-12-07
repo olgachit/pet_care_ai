@@ -8,7 +8,7 @@ from langchain_core.language_models.fake_chat_models import FakeMessagesListChat
 from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
-from src.a2a.deep_agents import a2a_execution
+from src.a2a.shared import a2a_execution
 from src.a2a.shared.config import AGENT_PORTS, HOST
 
 

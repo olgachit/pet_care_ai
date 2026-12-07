@@ -184,7 +184,7 @@ The A2A client validates each Agent Card before creating a client. It checks tha
 
 The Concierge's A2A bridge also checks specialist names and requested actions against an allowlist. Unsupported specialists or operations are rejected before a request is sent.
 
-**Implementation:** `src/a2a/shared/client.py` (`discover()`) and `src/a2a/deep_agents/a2a_execution.py` (`_consult_specialist()`).
+**Implementation:** `src/a2a/shared/client.py` (`discover()`) and `src/a2a/shared/a2a_execution.py` (`_consult_specialist()`).
 
 **3.3.3 Timeouts and Resource Management**
 
