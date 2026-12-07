@@ -246,4 +246,55 @@ def transfer_guest_conversation(conversation_id, session_id, user_id):
         connection.commit()
 
         return cursor.rowcount > 0
+
+
+def get_conversation_summary(conversation_id):
+    """Retrieve the persistent summary of a conversation."""
+    with managed_connection() as connection:
+        cursor = connection.execute(
+            """
+            SELECT summary
+            FROM conversations
+            WHERE id = ?
+            """,
+            (conversation_id,)
+        )
+
+        row = cursor.fetchone()
+        return row[0] if row else None
+
+
+def save_conversation_summary(conversation_id, summary, through_message_id=None):
+    """Save the summary and record how far the summary covers."""
+    with managed_connection() as connection:
+        cursor = connection.execute(
+            """
+            UPDATE conversations
+            SET summary = ?,
+                summary_updated_at = CURRENT_TIMESTAMP,
+                summary_through_message_id = COALESCE(?, summary_through_message_id)
+            WHERE id = ?
+            """,
+            (summary, through_message_id, conversation_id)
+        )
+
+        connection.commit()
+        return cursor.rowcount > 0
+
+def get_conversation_summary_state(conversation_id):
+    """Retrieve the summary and the last message included in it."""
+    with managed_connection() as connection:
+        row = connection.execute(
+            """
+            SELECT summary, summary_through_message_id
+            FROM conversations
+            WHERE id = ?
+            """,
+            (conversation_id,)
+        ).fetchone()
+
+        if row is None:
+            return None, 0
+
+        return row[0], row[1] or 0
     

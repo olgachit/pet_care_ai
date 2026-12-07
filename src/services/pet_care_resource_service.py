@@ -1,3 +1,4 @@
+import re
 from urllib.parse import urlparse, urlunparse
 
 from src.providers.tavily_resource_provider import TavilyResourceProvider
@@ -16,6 +17,7 @@ class PetCareResourceService:
         "pdsa": "pdsa.org.uk",
         "icatcare": "icatcare.org",
         "merck": "merckvetmanual.com",
+        "jordbruksverket": "jordbruksverket.se",
     }
 
     VALID_SPECIES = {"dog", "cat", "both"}
@@ -60,6 +62,9 @@ class PetCareResourceService:
         if topic in {"legal", "welfare"}:
             if is_finland:
                 return [cls.APPROVED_DOMAINS["ruokavirasto"]]
+
+            if jurisdiction == "sweden":
+                return [cls.APPROVED_DOMAINS["jordbruksverket"]]
 
             raise ValueError(
                 "No approved jurisdiction-specific legal source is configured "
@@ -134,9 +139,22 @@ class PetCareResourceService:
             jurisdiction=jurisdiction,
         )
 
-        # Call Tavily once
+        # Add species and jurisdiction context to improve search relevance.
+        species = species.lower()
+        species_terms = ("dog", "cat") if species == "both" else (species,)
+        query_words = set(re.findall(r"\w+", query.casefold()))
+        missing_terms = [
+            term for term in species_terms
+            if term not in query_words and f"{term}s" not in query_words
+        ]
+        search_query = " ".join([*missing_terms, query])
+
+        if jurisdiction.strip().lower() != "finland":
+            search_query = f"{search_query} {jurisdiction}"
+
+        # Call Tavily once.
         response = self.provider.search(
-            query=query,
+            query=search_query,
             approved_domains=approved_domains,
             max_results=max_results,
         )

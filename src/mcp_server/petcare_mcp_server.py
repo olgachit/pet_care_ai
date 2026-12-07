@@ -12,6 +12,7 @@ from src.tools.resource_tools import search_pet_care_resources
 
 # Logging configuration
 LOG_FILE = PROJECT_ROOT / "src" / "mcp_logs" / "mcp_server.log"
+LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
 
 logging.basicConfig(
     level=logging.INFO,

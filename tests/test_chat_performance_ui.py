@@ -9,14 +9,21 @@ from streamlit.testing.v1 import AppTest
 
 class TestChatUI(unittest.TestCase):
     def test_raw_question_structured_history_and_streamed_answer(self):
-        config = SimpleNamespace(GROQ_CLIENT=object(), MODEL_ID="test-model", REASONING_EFFORT="none")
+        config = SimpleNamespace(
+            GROQ_API_KEY="test-key",
+            GROQ_CLIENT=object(),
+            MODEL_ID="test-model",
+            REASONING_EFFORT="none",
+        )
         # Avoid reading credentials or constructing a real client in this test.
-        with patch.dict(sys.modules, {"src.agents.groq_setup": config}):
+        fake_agent_module = SimpleNamespace(run_groq_agent=None)
+        with patch.dict(sys.modules, {
+            "src.direct_agents.groq_setup": config,
+            "src.direct_agents.groq_agent": fake_agent_module,
+        }):
             app = AppTest.from_string('''
-import streamlit as st
+from unittest.mock import patch
 from app.components import chat_component as chat
-chat.create_conversation = lambda **kwargs: 1
-chat.save_message = lambda **kwargs: None
 
 def fake_agent(**kwargs):
     assert kwargs["question"] == "Hello"
@@ -26,8 +33,15 @@ def fake_agent(**kwargs):
     kwargs["on_text"]("Complete reply")
     return {"answer": "Complete reply", "status": "final_answer"}
 
-chat.run_groq_agent = fake_agent
-chat.show_chat()
+with patch.multiple(
+    chat,
+    create_conversation=lambda **kwargs: 1,
+    save_message=lambda **kwargs: None,
+    get_conversation_summary=lambda conversation_id: "",
+    update_conversation_summary=lambda **kwargs: {"updated": False},
+    run_groq_agent=fake_agent,
+):
+    chat.show_chat()
 ''').run()
             self.assertFalse(app.exception)
             app.chat_input[0].set_value("Hello").run()

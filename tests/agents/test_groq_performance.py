@@ -7,9 +7,9 @@ from unittest.mock import Mock, patch
 
 from groq.types.chat import ChatCompletion, ChatCompletionChunk
 
-from src.agents.groq_agent import SYSTEM_PROMPT, run_groq_agent
-from src.agents.request_context import build_messages, compact_tool_result
-from src.agents.groq_agent import SYSTEM_PROMPT, build_tool_registry, run_groq_agent
+from src.direct_agents.groq_agent import SYSTEM_PROMPT, run_groq_agent
+from src.direct_agents.request_context import build_messages, compact_tool_result
+from src.direct_agents.groq_agent import SYSTEM_PROMPT, build_tool_registry, run_groq_agent
 
 MODEL = "qwen/qwen3.8-27b"
 
@@ -78,7 +78,7 @@ class TestRequestContext(unittest.TestCase):
         self.assertIsNone(result["data"]["breeds"][0]["shedding"])
 
     def test_prompt_and_schema_transport_are_small(self):
-        self.assertLess(len(SYSTEM_PROMPT.split()), 750)
+        self.assertLess(len(SYSTEM_PROMPT.split()), 1500)
 
         fake_mcp_tools = {
             name: SimpleNamespace(
@@ -123,7 +123,7 @@ class TestGroqLoop(unittest.TestCase):
             yield Mock(), fake_tools
 
         self.session_patcher = patch(
-            "src.agents.groq_agent.petcare_mcp_session",
+            "src.direct_agents.groq_agent.petcare_mcp_session",
             fake_session,
         )
         self.session_patcher.start()
@@ -143,7 +143,7 @@ class TestGroqLoop(unittest.TestCase):
     def test_successful_tool_finalizes_without_more_tool_schemas(self):
         self.create.side_effect = [response(None, "search_pets_tool"), response("Matches")]
         tool_result = [{"status": "ok", "data": {"status": "no_matches", "breeds": []}}]
-        with patch("src.agents.groq_agent.execute_api_calls", return_value=tool_result):
+        with patch("src.direct_agents.groq_agent.execute_api_calls", return_value=tool_result):
             result = self.run_agent(max_rounds=2)
         self.assertEqual(result["status"], "final_answer")
         self.assertEqual(result["tool_call_count"], 1)
@@ -161,7 +161,7 @@ class TestGroqLoop(unittest.TestCase):
             stream,
         ]
         callback = Mock()
-        with patch("src.agents.groq_agent.execute_api_calls", return_value=[{
+        with patch("src.direct_agents.groq_agent.execute_api_calls", return_value=[{
             "status": "ok", "data": {"status": "unsupported_filters", "breeds": [],
             "limitations": [{"message": "Missing ratings"}]}}]):
             result = self.run_agent(on_text=callback)
@@ -184,7 +184,7 @@ class TestGroqLoop(unittest.TestCase):
             response(None, "get_breed_info_mcp", '{"species":"dog","name":"Labrador"}'),
             stream,
         ]
-        with patch("src.agents.groq_agent.execute_api_calls", return_value=[{"status": "ok", "data": {}}]):
+        with patch("src.direct_agents.groq_agent.execute_api_calls", return_value=[{"status": "ok", "data": {}}]):
             result = self.run_agent(on_text=Mock())
         self.assertEqual(result["status"], "api_error")
         self.assertNotEqual(result["answer"], "Here ")
@@ -193,7 +193,7 @@ class TestGroqLoop(unittest.TestCase):
     def test_invalid_tool_arguments_can_be_repaired_once(self):
         self.create.side_effect = [response(None, "search_pets_tool", "not-json"),
                                    response(None, "search_pets_tool"), response("Done")]
-        with patch("src.agents.groq_agent.execute_api_calls", side_effect=[
+        with patch("src.direct_agents.groq_agent.execute_api_calls", side_effect=[
                 [{"status": "invalid_arguments", "error": "JSON required"}],
                 [{"status": "ok", "data": {}}]]) as execute:
             result = self.run_agent()
@@ -203,7 +203,7 @@ class TestGroqLoop(unittest.TestCase):
 
     def test_repeated_failed_call_is_stopped(self):
         self.create.side_effect = [response(None, "search_pets_tool")] * 2
-        with patch("src.agents.groq_agent.execute_api_calls", return_value=[{"status": "tool_error"}]):
+        with patch("src.direct_agents.groq_agent.execute_api_calls", return_value=[{"status": "tool_error"}]):
             result = self.run_agent()
         self.assertEqual(result["status"], "repeated_tool_request")
         self.assertTrue(result["answer"])

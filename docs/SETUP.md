@@ -8,142 +8,184 @@ This guide explains how to configure, install, and run PetCare AI, including its
 
 Before starting, make sure you have:
 
-- Python installed.
-- Git installed.
-- Access to the PetCare AI GitHub repository.
-- A Groq API key for the hosted model.
-- A Tavily API key for trusted pet-care resource search.
-- A Cat API key if required by the configured Cat API integration.
+- **Python:** Installed on your system.
+- **Git:** Installed for cloning the project repository.
+- **GitHub access:** Access to the PetCare AI repository.
+- **Groq API key:** Required for the hosted Qwen model.
+- **Tavily API key:** Required for trusted pet-care resource search.
+- **Cat API key:** Required where authentication is needed for The Cat API integration.
 
 **For local Qwen inference:**
-- A supported NVIDIA GPU is recommended.
-- Sufficient GPU memory for the configured model and quantization.
-- The evaluation setup uses `Qwen/Qwen3.5-4B` with 4-bit NF4 quantization.
+- A compatible NVIDIA GPU is recommended.
+- Sufficient GPU memory for the configured model and 4-bit NF4 quantization.
+- Access to Hugging Face for downloading the model weights.
+- Google Colab with a supported GPU runtime can be used if local GPU resources are unavailable.
+
+The hosted Groq model does not require a local GPU.
 
 ---
 
 ## 2. Clone the repository
 
-Clone the project and enter its root directory:
+Clone the project repository and navigate to its root directory:
 
 ```bash
 git clone https://github.com/olgachit/pet_care_ai.git
-cd PetCare_AI
+cd pet_care_ai
 ```
 
 ---
 
-## 3. Install dependencies
+## 3. Create and Activate a Virtual Environment
 
-Install the dependencies listed in the project's `requirements.txt`:
+From the project root, create a virtual environment:
 
+```bash
+python -m venv .venv
+```
+
+Activate the virtual environment using the command for your operating system:
+
+**Windows PowerShell:**
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+**Git Bash (Windows):**
+
+```bash
+source .venv/Scripts/activate
+```
+
+**Linux / macOS:**
+
+```bash
+source .venv/bin/activate
+```
+
+When activated, the environment name (`.venv`) should appear in your terminal prompt.
+
+> Activate the virtual environment before installing dependencies or running the application.
+
+---
+
+## 4. Install dependencies
+
+Make sure your virtual environment is activated before installing the required Python packages.
+
+Install dependencies from the repository root:
+
+**Local environment:**
 ```bash
 pip install -r requirements.txt
 ```
 
-In Google Colab, use:
+**Google Colab:**
 
 ```python
 %pip install -q -r requirements.txt
 ```
 
-Run the installation from the repository root.
+The project dependencies include the libraries required for the AI assistants, RAG pipeline, MCP integration, A2A communication, Deep Agents orchestration, and computer vision.
 
-The **MCP** integration uses the following packages:
-```text
-- mcp==2.3.0 — official Python MCP SDK.
-- langchain[mcp]>=1.4.0,<2 — LangChain integration, including MCPAdapter.
-```
+The MCP integration uses the official Python MCP SDK and LangChain MCP integration, which are included in the project's dependency configuration.
 
-These dependencies are included in the project's requirements.
+If dependencies are updated, reinstall them using the updated `requirements.txt`.
 
 ---
 
-## 4. Configure API access
+## 5. Configure API access
 
-PetCare AI uses external services and hosted model access. Configure API keys securely.
+PetCare AI uses API keys to access external AI and search services.
 
-### Required environment variables
+### 5.1 Required environment variables
+Create a .env file in the project root directory and add the required credentials:
+```
+GROQ_API_KEY=your_groq_api_key
+TAVILY_API_KEY=your_tavily_api_key
+CAT_API_KEY=your_cat_api_key
+HF_TOKEN=your_huggingface_token
+```
+
+Replace the placeholder values with your own credentials.
 
 | Variable | Purpose |
 |---|---|
-| `GROQ_API_KEY` | Authenticates requests to the Groq-hosted model |
-| `CAT_API_KEY` | Authenticates requests to The Cat API, where required |
+| `GROQ_API_KEY` | Authenticates requests to the Groq-hosted models |
+| `CAT_API_KEY` | Authenticates requests to The Cat API |
 | `TAVILY_API_KEY` | Authenticates trusted pet-care resource searches |
+| `HF_TOKEN` | Authenticates requests to Hugging Face to access model resources |
 
 The Dog API integration does not require a key in the current configuration.
 
-> Do not commit API keys to GitHub or place real keys in notebooks or documentation.
+### 5.2 Google Colab Configuration
 
-### Local environment configuration
+When running the project in Google Colab, store your credentials in Colab Secrets instead of placing them directly in notebook cells.
 
-If the project uses a local .env file, create it in the repository root and configure the required credentials:
-```text
-GROQ_API_KEY=your_groq_api_key
-CAT_API_KEY=your_cat_api_key
-TAVILY_API_KEY=your_tavily_api_key
-```
+Enable notebook access to the required secrets and retrieve them through the environment configuration used by the project.
 
-> Make sure `.env` is excluded through `.gitignore`.
-
-### Google Colab Secrets
-
-For Colab:
-
-1. Open the notebook's Secrets panel.
-2. Add `GROQ_API_KEY` and its value.
-3. Add `CAT_API_KEY` and its value if required.
-4. Add `TAVILY_API_KEY` if the resource-search functionality is being used.
-5. Grant the notebook permission to access each secret.
-
-The application should retrieve these values from the configured environment or secret mechanism.
+> Security: Never commit your .env file or expose API keys in source code, notebooks, screenshots, or public repositories. Ensure .env is included in .gitignore.
 
 ---
 
-## 5. AI model configuration
+## 6. AI model configuration
 
-PetCare AI supports two model execution options.
+PetCare AI provides three AI pathways: a hosted Groq assistant, a locally running Qwen assistant, and a separate A2A and Deep Agents Concierge.
 
-### Groq-hosted model
+### 6.1 Hosted AI Assistant — Groq
 
-The hosted model used in the Sprint 1 evaluation was:
+The hosted conversational assistant uses Qwen through the Groq API.
 
-```text
-qwen/qwen3.8-27b
-```
+- **Model:** `qwen/qwen3.8-27b`
+- **Provider:** Groq
+- **Requirements:** A valid GROQ_API_KEY.
+- **Hardware:** No local GPU is required.
 
-The model runs through Groq's API. A valid `GROQ_API_KEY` is required.
+### 6.2 Local AI Assistant — Qwen
 
-The Groq agent uses tool calling to decide when to retrieve breed information, search trusted resources, or execute the local care-plan workflow.
+The local conversational assistant runs Qwen directly on the machine using the Hugging Face model.
 
-### Local Qwen model
+- Model: `Qwen/Qwen3.5-4B`
+- Quantization: 4-bit NF4
+- Requirements: Compatible NVIDIA GPU, CUDA support, and sufficient GPU memory.
+- Model access: Hugging Face access may be required to download the model weights.
 
-The local evaluation used:
+Google Colab with a supported GPU runtime can be used when local hardware does not meet the requirements.
 
-```text
-Qwen/Qwen3.5-4B
-```
+### 6.3 Deep Agents Concierge — Hosted Models
 
-The model was loaded using `4-bit NF4 quantization`.
+The A2A and Deep Agents Concierge uses a separate hosted model configuration through Groq.
 
-Local inference requires a compatible runtime and sufficient GPU resources. In Google Colab, select a supported NVIDIA GPU under:
+The available model options are:
 
-`Runtime → Change runtime type`
+| Model | Model Identifier |
+|----|----|
+| **Qwen 3.8 27B** | `qwen/qwen3.8-27b` |
+| **GPT-OSS 120B** | `openai/gpt-oss-120b` |
 
-A `T4 GPU` was used during the evaluation.
+The Concierge model can be selected independently of the direct conversational assistant's model configuration.
 
-The local model downloads its weights from Hugging Face when first loaded. The initial download and model loading may take some time.
+### 6.4 Model Selection and RAG
+
+Users can select the direct AI assistant or the Deep Agents Concierge through the application interface. The Concierge also has its own model selection.
+
+The direct Groq and Local Qwen assistants share the local Retrieval-Augmented Generation (RAG) pipeline, which retrieves relevant information from the curated pet-care knowledge base.
+
+The A2A and Deep Agents Concierge is a separate multi-agent workflow and does not use that same shared local RAG pipeline.
+
+> The local Qwen model is not fine-tuned as part of this project. The computer-vision breed classifier uses a separately fine-tuned ResNet18 model.
 
 ---
 
-## 6. Initialize the database
+## 6. Initialize the Database
 
 From the repository root, initialize the database schema using:
 ```bash
 python -m src.database.schema
 ```
 
-This initializes the SQLite database and creates the required tables.
+This creates the required SQLite tables and applies the conversation migration.
 
 > Important: SQLite is not the primary source of dog and cat breed information. Breed data is retrieved through external APIs and processed by the application's API, provider, mapper, and service layers.
 
@@ -153,7 +195,7 @@ See [Database Documentation](DATABASE_DOCUMENTATION.md) for additional details.
 
 ## 7. MCP integration
 
-**Sprint 2** introduced the **PetCare AI MCP server** and its application-side **MCP client**.
+**Sprint 2** introduced the **PetCare AI MCP server** and its application-side **MCP client**. MCP provides selected PetCare AI tools to the direct Groq assistant and the A2A and Deep Agents Concierge.
 
 ### MCP server
 
@@ -173,7 +215,7 @@ src/mcp_client/petcare_mcp_client.py
 
 ### How the MCP server starts
 
-The MCP server is started automatically by the application when the Groq agent opens an MCP session.
+The local MCP server is launched by the application when an MCP session is established. The Groq assistant and the Deep Agents Concierge can use MCP tools through their respective integrations.
 
 > **You do not need to start the MCP server manually.**
 
@@ -223,7 +265,8 @@ python -m pytest tests/mcp/test_mcp_connection.py -v
 | Problem | What to check |
 |---|---|
 | **Missing API key** | Confirm that the required environment variable or Colab Secret is configured |
-| **Missing dependencies** | Activate the virtual environment and run pip install -r requirements.txt again |
+| **Missing dependencies** | Activate the virtual environment and run `pip install -r requirements.txt` again |
 | **MCP server not found** | Check that `src/mcp_server/petcare_mcp_server.py` exists and that the project dependencies are installed. |
 | **Database error** | Check the database path, directory permissions, and initialization procedure |
 | **Streamlit command fails** | Confirm that dependencies are installed and the correct entry-point file is used |
+| **Groq rate limit or HTTP 413 error** | The request may exceed the provider's token or rate limits, especially during multi-agent workflows. Try again later, reduce the amount of context or request size, or use a shorter request. |

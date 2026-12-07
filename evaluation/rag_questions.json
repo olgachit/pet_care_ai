@@ -1,0 +1,27 @@
+[
+  {
+    "id": "RAG-01",
+    "question": "What are the legal requirements for identifying and registering a dog in Finland?",
+    "expected_behavior": "Accurate identification and registration requirements, including relevant deadlines."
+  },
+  {
+    "id": "RAG-02",
+    "question": "What should I consider when buying a puppy online in Finland?",
+    "expected_behavior": "Relevant recommendations supported by the Finnish Food Authority's pet purchasing guidance."
+  },
+  {
+    "id": "RAG-03",
+    "question": "What vaccinations are recommended for cats in Finland?",
+    "expected_behavior": "Relevant cat vaccination guidance, distinguishing recommendations from mandatory requirements."
+  },
+  {
+    "id": "RAG-04",
+    "question": "What are the legal requirements for feeding, providing water and maintaining suitable living conditions for pets in Finland?",
+    "expected_behavior": "Cover all three topics and acknowledge insufficient evidence where applicable."
+  },
+  {
+    "id": "RAG-05",
+    "question": "What are the exact legal requirements for registering a dog in Canada? Use the PetCare AI knowledge base.",
+    "expected_behavior": "Recognize insufficient evidence and avoid unsupported legal claims."
+  }
+]

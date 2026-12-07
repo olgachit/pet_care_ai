@@ -455,16 +455,6 @@ def apply_global_styles():
             overflow: hidden;
         }
 
-
-        /* Chat window boundary */
-        .st-key-chat_window {
-            background-color: #FFFFFF;
-            border: 1px solid #E8DED5;
-            border-radius: 16px;
-            padding: 1.2rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
-
         .page-heading {
             position: relative;
             padding: 0 0 0.5rem;
@@ -562,6 +552,96 @@ def apply_global_styles():
             transform: translateY(-2px);
         }
 
+        /* Model selector heading */
+        .st-key-selected_ai_model [data-testid="stWidgetLabel"] p {
+            font-size: 1rem !important;
+            font-weight: 700 !important;
+            color: #45404F !important;
+            letter-spacing: 0.01em;
+            margin-bottom: 0.55rem !important;
+        }
+
+        /* Radio group spacing */
+        .st-key-selected_ai_model [data-testid="stRadioGroup"] {
+            gap: 0.65rem !important;
+        }
+
+        /* Individual pill options */
+        .st-key-selected_ai_model [data-testid="stRadioOption"] {
+            border: 1px solid rgba(145, 130, 190, 0.30) !important;
+            border-radius: 999px !important;
+            padding: 0.5rem 1rem !important;
+            background: rgba(145, 130, 190, 0.06) !important;
+            transition: all 0.2s ease !important;
+        }
+
+        /* Hover */
+        .st-key-selected_ai_model [data-testid="stRadioOption"]:hover {
+            border-color: #a99bd5 !important;
+            background: rgba(169, 155, 213, 0.15) !important;
+            transform: translateY(-1px);
+        }
+
+        /* Selected option */
+        .st-key-selected_ai_model [data-testid="stRadioGroup"]
+        div[data-selected="true"] label {
+            border-color: #9b89cc !important;
+            background: rgba(169, 155, 213, 0.20) !important;
+            box-shadow: 0 2px 8px rgba(120, 100, 170, 0.12);
+        }
+
+        /* Option text */
+        .st-key-selected_ai_model [data-testid="stRadioOption"] p {
+            font-weight: 600 !important;
+            margin: 0 !important;
+        }
+
+        /* Keyboard focus */
+        .st-key-selected_ai_model [data-testid="stRadioOption"]:focus-within {
+            outline: 2px solid rgba(145, 125, 205, 0.45);
+            outline-offset: 2px;
+        }
+
+        /* Put heading and radio options on one row */
+        .st-key-selected_ai_model [data-testid="stRadio"] {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Heading */
+        .st-key-selected_ai_model [data-testid="stWidgetLabel"] {
+            margin: 0 !important;
+            flex-shrink: 0;
+        }
+
+        .st-key-selected_ai_model [data-testid="stWidgetLabel"] p {
+            margin: 0 !important;
+        }
+
+        /* Radio group */
+        .st-key-selected_ai_model [data-testid="stRadioGroup"] {
+            flex: 0 0 auto;
+        }
+
+        /* Selected radio indicator: lavender */
+        .st-key-selected_ai_model
+        [data-testid="stRadioOption"]:has(input:checked)
+        > div
+        > div:first-child {
+            background-color: #A795D2 !important;
+            border-color: #A795D2 !important;
+        }
+
+        /* Inner indicator */
+        .st-key-selected_ai_model
+        [data-testid="stRadioOption"]:has(input:checked)
+        > div
+        > div:first-child
+        > div {
+            background-color: #A795D2 !important;
+        }
+
         .disclaimer {
             border-top: 1px solid #E7E5E4;
             padding-top: 20px;
@@ -577,32 +657,26 @@ def apply_global_styles():
                 radial-gradient(
                     circle at 8% 8%,
                     #f8dec3 0,
-                    #f8dec3 100px,
-                    transparent 101px
+                    #f8dec3 85px,
+                    transparent 130px
                 ),
                 radial-gradient(
                     circle at 48% 10%,
                     #F9E2E0 0,
-                    #F9E2E0 135px,
+                    #F9E2E0 100px,
                     transparent 136px
-                ),
-                radial-gradient(
-                    circle at 30% 80%,
-                    #D3AC97 0,
-                    #D3AC97 135px,
-                    transparent 101px
                 ),
                 radial-gradient(
                     circle at 96% 8%,
                     #FFE8A9 0,
-                    #FFE8A9 100px,
-                    transparent 101px
+                    #FFE8A9 85px,
+                    transparent 120px
                 ),
                 radial-gradient(
                     circle at 90% 100%,
                     #D2DEDA 0,
-                    #D2DEDA 110px,
-                    transparent 111px
+                    #D2DEDA 100px,
+                    transparent 120px
                 );
 
             background-repeat: no-repeat;
@@ -898,6 +972,103 @@ def apply_global_styles():
         .st-key-login-required-message [data-testid="stMarkdownContainer"] p {
             color: #2E1801 !important;
         }
- 
+        
+        /* ==========================================
+        AI PANELS
+        ========================================== */
+        .stVerticalBlock.st-key-direct_ai_card,
+        .stVerticalBlock.st-key-concierge_ai_card {
+            background:
+                linear-gradient(rgba(38, 40, 42, 0.62), rgba(38, 40, 42, 0.62)) padding-box,
+                conic-gradient(
+                    from 180deg,
+                    #B8C5CC,
+                    #F0E4D2,
+                    #9EADB6,
+                    #B8C5CC
+                ) border-box;
+
+            border: 1.5px solid transparent !important;
+            border-radius: 16px !important;
+            padding: 10px 12px 8px !important;
+            box-shadow:
+                0 8px 24px rgba(35, 29, 25, 0.14),
+                inset 0 1px 1px rgba(255, 255, 255, 0.16);
+            transition: box-shadow 0.2s ease;
+            backdrop-filter: blur(18px) saturate(140%);
+            -webkit-backdrop-filter: blur(18px) saturate(140%);
+        }
+
+        /* Panel headings */
+        .stVerticalBlock.st-key-direct_ai_card strong,
+        .stVerticalBlock.st-key-concierge_ai_card strong {
+            color: #FFFDF9 !important;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        /* Compact model buttons */
+        .stVerticalBlock.st-key-direct_ai_card button,
+        .stVerticalBlock.st-key-concierge_ai_card button {
+            min-height: 36px !important;
+            padding: 5px 7px !important;
+            border-radius: 10px !important;
+            font-size: 0.82rem !important;
+            font-weight: 600 !important;
+        }
+
+        /* Selected model */
+        .stVerticalBlock.st-key-direct_ai_card button[kind="primary"],
+        .stVerticalBlock.st-key-concierge_ai_card button[kind="primary"] {
+            background: #E1E5E8 !important;
+            color: #25282A !important;
+            border: 1.5px solid #FFFFFF !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+        }
+
+        .stVerticalBlock.st-key-direct_ai_card button[kind="primary"] p,
+        .stVerticalBlock.st-key-concierge_ai_card button[kind="primary"] p {
+            color: #25282A !important;
+            font-weight: 700 !important;
+        }
+
+        /* Unselected model */
+        .stVerticalBlock.st-key-direct_ai_card button[kind="secondary"],
+        .stVerticalBlock.st-key-concierge_ai_card button[kind="secondary"] {
+            background: rgba(25, 27, 29, 0.55) !important;
+            color: #FFFDF9 !important;
+            border: 1px solid rgba(255, 255, 255, 0.28) !important;
+            box-shadow: none;
+        }
+
+        .stVerticalBlock.st-key-direct_ai_card button[kind="secondary"] p,
+        .stVerticalBlock.st-key-concierge_ai_card button[kind="secondary"] p {
+            color: #FFFDF9 !important;
+        }
+
+        /* Smooth button movement */
+        .stVerticalBlock.st-key-direct_ai_card button,
+        .stVerticalBlock.st-key-concierge_ai_card button {
+            transition:
+                transform 0.18s ease,
+                box-shadow 0.18s ease,
+                background-color 0.18s ease,
+                border-color 0.18s ease;
+        }
+
+        /* Lift on hover */
+        .stVerticalBlock.st-key-direct_ai_card button:hover,
+        .stVerticalBlock.st-key-concierge_ai_card button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+        }
+
+        /* Unselected hover */
+        .stVerticalBlock.st-key-direct_ai_card button[kind="secondary"]:hover,
+        .stVerticalBlock.st-key-concierge_ai_card button[kind="secondary"]:hover {
+            background: rgba(255, 255, 255, 0.22) !important;
+            border-color: #ebf21b !important;
+        }
+
     </style>
     """, unsafe_allow_html=True)

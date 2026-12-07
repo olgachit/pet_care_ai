@@ -1,6 +1,16 @@
+# Deepagents
+deepagents
+langchain-groq
+
+# A2A
+a2a-sdk
+
 # LangChain
 langchain
 langchain-core
+langchain-huggingface
+langchain-chroma
+sentence-transformers==6.3.0
 
 # Qwen
 transformers>=4.57.0
@@ -10,6 +20,10 @@ pillow
 
 # Deep learning
 torch
+torchvision
+
+# Computer vision
+ultralytics
 
 # API requests
 requests
@@ -27,9 +41,9 @@ bcrypt
 
 # MCP
 mcp==2.3.0
-langchain[mcp]>=1.4.0,<2
 
 # Tavily connection
 tavily-python
 
 pytest
+pytest-asyncio

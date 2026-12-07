@@ -1,32 +1,100 @@
 import asyncio
-from pathlib import Path
 from contextlib import asynccontextmanager
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-from src.mcp_client.petcare_mcp_client import petcare_mcp_session
-from src.agents.groq_agent import to_groq_schema
-from src.tools.breed_tools import create_care_plan_tool
 import pytest
+
 import src.mcp_client.petcare_mcp_client as mcp_client_module
+from src.direct_agents.groq_agent import to_groq_schema
+from src.tools.breed_tools import create_care_plan_tool
+
+
+EXPECTED_TOOLS = {
+    "search_pets_mcp",
+    "get_breed_info_mcp",
+    "search_pet_care_resources_mcp",
+}
+
+
+def make_fake_tools(names=None):
+    """Create fake MCP tools with valid input schemas."""
+
+    names = names or EXPECTED_TOOLS
+
+    return [
+        SimpleNamespace(
+            name=name,
+            description=f"Test description for {name}",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string"},
+                },
+                "required": ["query"],
+            },
+        )
+        for name in names
+    ]
+
+
+def install_fake_sdk(monkeypatch, tools):
+    """Replace the official SDK transport and client with test doubles."""
+
+    fake_client = SimpleNamespace(
+        list_tools=AsyncMock(
+            return_value=SimpleNamespace(tools=tools)
+        )
+    )
+
+    class FakeClientContext:
+        def __init__(self, transport):
+            self.transport = transport
+
+        async def __aenter__(self):
+            return fake_client
+
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+
+    fake_transport = object()
+
+    monkeypatch.setattr(
+        mcp_client_module,
+        "stdio_client",
+        lambda *args, **kwargs: fake_transport,
+    )
+
+    monkeypatch.setattr(
+        mcp_client_module,
+        "Client",
+        FakeClientContext,
+    )
+
+    return fake_client
 
 
 def test_petcare_mcp_connection():
-    project_root = Path(__file__).resolve().parents[2]
-    (project_root / "src" / "mcp_logs").mkdir(parents=True, exist_ok=True)
+    """Integration test using the real official SDK v2 client."""
+
+    project_root = mcp_client_module.PROJECT_ROOT
+    (project_root / "src" / "mcp_logs").mkdir(
+        parents=True,
+        exist_ok=True,
+    )
 
     async def main():
-
-        async with petcare_mcp_session() as (adapter, tools):
-
+        async with mcp_client_module.petcare_mcp_session() as (
+            client,
+            tools,
+        ):
             print("\nConnected to PetCare MCP server!")
 
             print("\nDiscovered tools:")
-
             for name, tool in tools.items():
                 print(f"- {name}: {tool.description}")
 
-            print("\nAll expected MCP tools are available!")
+            assert set(tools) == EXPECTED_TOOLS
 
             print("\nTesting Groq schema conversion:")
 
@@ -38,105 +106,128 @@ def test_petcare_mcp_connection():
     asyncio.run(main())
 
 
-def test_petcare_mcp_session_discovers_expected_tools(monkeypatch):
+def test_petcare_mcp_session_discovers_expected_tools(
+    monkeypatch,
+    tmp_path,
+):
+    server_path = tmp_path / "petcare_mcp_server.py"
+    server_path.touch()
+
     monkeypatch.setattr(
         mcp_client_module,
         "SERVER_PATH",
-        SimpleNamespace(is_file=lambda: True),
+        server_path,
     )
 
-    tools = [
-        SimpleNamespace(name=name)
-        for name in (
-            "search_pets_mcp",
-            "get_breed_info_mcp",
-            "search_pet_care_resources_mcp",
-        )
-    ]
-
-    fake_adapter = SimpleNamespace(list_tools=AsyncMock(return_value=tools))
-
-    @asynccontextmanager
-    async def fake_mcp_adapter(_server_path):
-        yield fake_adapter
-
-    monkeypatch.setattr(mcp_client_module, "MCPAdapter", fake_mcp_adapter)
+    fake_client = install_fake_sdk(
+        monkeypatch,
+        make_fake_tools(),
+    )
 
     async def run():
-        async with petcare_mcp_session() as (adapter, tools_by_name):
-            assert adapter is fake_adapter
-            assert set(tools_by_name) == {
-                "search_pets_mcp",
-                "get_breed_info_mcp",
-                "search_pet_care_resources_mcp",
-            }
+        async with mcp_client_module.petcare_mcp_session() as (
+            client,
+            tools_by_name,
+        ):
+            assert client is fake_client
+            assert set(tools_by_name) == EXPECTED_TOOLS
+
+            for tool in tools_by_name.values():
+                assert tool.args_schema is not None
+                assert tool.description
 
     asyncio.run(run())
-    fake_adapter.list_tools.assert_awaited_once_with()
+
+    fake_client.list_tools.assert_awaited_once_with()
 
 
-def test_petcare_mcp_session_rejects_missing_server_file(monkeypatch):
+def test_petcare_mcp_session_rejects_missing_server_file(
+    monkeypatch,
+    tmp_path,
+):
+    missing_path = tmp_path / "missing_server.py"
+
     monkeypatch.setattr(
         mcp_client_module,
         "SERVER_PATH",
-        SimpleNamespace(is_file=lambda: False),
+        missing_path,
     )
 
     async def run():
-        async with petcare_mcp_session():
+        async with mcp_client_module.petcare_mcp_session():
             pass
 
-    with pytest.raises(FileNotFoundError, match="PetCare MCP server not found"):
+    with pytest.raises(
+        FileNotFoundError,
+        match="PetCare MCP server not found",
+    ):
         asyncio.run(run())
 
 
-def test_petcare_mcp_session_rejects_missing_tools(monkeypatch):
+def test_petcare_mcp_session_rejects_missing_tools(
+    monkeypatch,
+    tmp_path,
+):
+    server_path = tmp_path / "petcare_mcp_server.py"
+    server_path.touch()
+
     monkeypatch.setattr(
         mcp_client_module,
         "SERVER_PATH",
-        SimpleNamespace(is_file=lambda: True),
+        server_path,
     )
 
-    fake_adapter = SimpleNamespace(
-        list_tools=AsyncMock(
-            return_value=[
-                SimpleNamespace(name="search_pets_mcp"),
-                SimpleNamespace(name="get_breed_info_mcp"),
-            ]
-        )
+    install_fake_sdk(
+        monkeypatch,
+        make_fake_tools([
+            "search_pets_mcp",
+            "get_breed_info_mcp",
+        ]),
     )
-
-    @asynccontextmanager
-    async def fake_mcp_adapter(_server_path):
-        yield fake_adapter
-
-    monkeypatch.setattr(mcp_client_module, "MCPAdapter", fake_mcp_adapter)
 
     async def run():
-        async with petcare_mcp_session():
+        async with mcp_client_module.petcare_mcp_session():
             pass
 
-    with pytest.raises(RuntimeError, match="Missing expected MCP tools"):
+    with pytest.raises(
+        RuntimeError,
+        match="Missing expected MCP tools",
+    ):
         asyncio.run(run())
 
 
-@pytest.mark.parametrize("failure", [RuntimeError("adapter failed"), OSError("cannot start server")])
-def test_petcare_mcp_session_propagates_adapter_failures(monkeypatch, failure):
+@pytest.mark.parametrize(
+    "failure",
+    [
+        RuntimeError("client failed"),
+        OSError("cannot start server"),
+    ],
+)
+def test_petcare_mcp_session_propagates_connection_failures(
+    monkeypatch,
+    tmp_path,
+    failure,
+):
+    server_path = tmp_path / "petcare_mcp_server.py"
+    server_path.touch()
+
     monkeypatch.setattr(
         mcp_client_module,
         "SERVER_PATH",
-        SimpleNamespace(is_file=lambda: True),
+        server_path,
     )
 
-    @asynccontextmanager
-    async def failing_mcp_adapter(_server_path):
+    def failing_transport(*args, **kwargs):
         raise failure
-        yield
 
-    monkeypatch.setattr(mcp_client_module, "MCPAdapter", failing_mcp_adapter)
+    monkeypatch.setattr(
+        mcp_client_module,
+        "stdio_client",
+        failing_transport,
+    )
 
     async def run():
-        async with petcare_mcp_session():
+        async with mcp_client_module.petcare_mcp_session():
             pass
 
     with pytest.raises(type(failure), match=str(failure)):

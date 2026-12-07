@@ -23,7 +23,7 @@ exec(compile(open(r"{PROJECT_ROOT / 'app' / 'pages' / 'find_your_pet.py'}", enco
     ).run(timeout=20)
 
     assert not app.exception
-    assert any("Please log in to continue." in item.value for item in app.warning)
+    assert any("Please log in to access this feature!" in item.value for item in app.warning)
 
 
 def test_food_calculator_page_defines_calculation_ui():

@@ -1,0 +1,154 @@
+{
+  "started_at_utc": "2026-12-04T23:57:50.775019+00:00",
+  "backend": "groq",
+  "execution_environment": {
+    "runtime": "colab",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python_version": "3.13.16"
+  },
+  "model_config": {
+    "model_id": "qwen/qwen3.8-27b",
+    "max_rounds": 3,
+    "max_tool_calls": 3,
+    "max_completion_tokens": {
+      "tool_turn": 600,
+      "final_turn": 2000
+    },
+    "client_timeout_seconds": 30.0,
+    "client_max_retries": 0,
+    "reasoning_effort": "low",
+    "reasoning_format": "hidden"
+  },
+  "retrieval_config": {
+    "tool": "search_pet_docs",
+    "embedding_model": "resources/all-MiniLM-L6-v2",
+    "embedding_local_files_only": true,
+    "vector_store": "Chroma",
+    "persist_directory": "resources/chroma_pet_care_db",
+    "collection": "pet_care_information",
+    "prefetch_multi_document": false,
+    "prefetch_k": 3,
+    "external_resource_search": false
+  },
+  "results": [
+    {
+      "rag_mode": "on",
+      "answer": "According to the Finnish Food Authority, cat vaccination recommendations in Finland vary greatly depending on the cat's use, environment, and the cat population around it. For example, an indoor cat that never goes outside does not require as extensive vaccine protection as an outdoor, free-roaming cat or a breeding cattery queen that regularly attends shows. A veterinarian must evaluate each cat's overall conditions and habitat to assess its vaccination needs.\n\nSpecific recommendations mentioned include:\n\n- Feline Panleukopenia (Cat Distemper): Kittens of vaccinated mothers are usually protected by maternal antibodies until about 12 weeks of age. Vaccinating before these antibodies have disappeared can interfere with the kitten's own immune response. Product-specific instructions must be followed.\n\n- Rabies: The first vaccination is recommended at about 4 months of age, the second at one year of age, and thereafter every third year. Product-specific instructions must nevertheless be followed. Simultaneous administration of rabies vaccine with other vaccines is not recommended unless safety and efficacy of co-administration have been studied for the specific product.\n\nGeneral guidelines include that live-virus vaccines must not be used in pregnant cats, and the instructions in each product's Summary of Product Characteristics and the vaccination schedule must be followed.\n\nFor a full and up-to-date list of all recommended cat vaccines, the Finnish Society of Feline Medicine (Catus) Vaccination Recommendations for Finnish Cats 2022 is referenced as a further information source.",
+      "retrieval_attempted": true,
+      "retrieved_context_supplied": true,
+      "retrievals": [
+        {
+          "trigger": "prefetch",
+          "arguments": {
+            "query": "What vaccinations are recommended for cats in Finland?"
+          },
+          "status": "success",
+          "context": "## Retrieved Chunk 1\nSource ID: rag_source_1\nSource: Cat vaccines\n\n**Cat Vaccines – Finnish Food Authority**\n\n**Home**  \n**Animals**  \n**Veterinarians**  \n**Services for Veterinarians**  \n**Vaccination Advice**  \n**Species‑specific Vaccines and Vaccination Recommendations**  \n**Cat Vaccines**  \n**Cat Vaccines**  \n\n**Cat Vaccination Recommendation**  \nThe vaccination need of cats varies greatly according to the cat’s use, environment and cat population. For example, an indoor cat that never goes outside does not require as extensive vaccine protection as an outdoor, free‑roaming cat or a breeding cattery queen that regularly attends shows. To assess the vaccination need, the veterinarian must evaluate the cat’s overall conditions and habitat.\n\nWhen administering vaccines, the instructions given in each product’s Summary of Product Characteristics and the vaccination schedule must be followed. Live‑virus vaccines must not be used in pregnant cats.\n\n**Feline Panleukopenia (Cat Distemper)**  \nWhen vaccinating against feline panleukopenia, the instructions stated in each product’s package leaflet must be observed.  \n\nPuppies of vaccinated mothers are protected against feline panleukopenia by maternal antibodies usually until about 12 weeks of age. If a kitten is vaccinated before these antibodies have disappeared, the existing antibodies interfere with the kitten’s own immune response and the immune response may remain inadequate.\n\n## Retrieved Chunk 2\nSource ID: rag_source_2\nSource: Dog vaccines\n\n**Dog Vaccinations – Finnish Food Authority**\n\nHome  \nAnimals  \nVeterinarians  \nServices for Veterinarians  \nVaccination Advice  \nSpecies‑specific Vaccines and Vaccination Recommendations  \nDog Vaccinations  \n\n**Dog Vaccinations**\n\nVaccinate only healthy dogs. The dogs’ reproductive status must be examined or they may be dewormed in accordance with current recommendations before vaccination. Bitches are recommended to be vaccinated before breeding (see below especially the herpes vaccine), not during pregnancy. Different vaccines are generally not recommended to be given simultaneously. For live vaccines an interval of 3–4 weeks is recommended, and the interval between other vaccines must be at least two weeks. Vaccination of pregnant or immunocompromised animals with vaccines containing live viruses is not recommended.  \n\nWhen administering vaccines, the instructions given in each product’s summary of product characteristics and the vaccination schedule must be followed.  \n\n**Dog Vaccines**\n\n## Retrieved Chunk 3\nSource ID: rag_source_3\nSource: Cat vaccines\n\nVaccinating the dam during pregnancy with a vaccine containing inactivated pathogens reduces, according to some studies, respiratory tract infections in young kittens through passive immunity.\n\n**Rabies**  \nRabies vaccine spreads almost exclusively via the bite of a rabies‑affected mammal. By vaccinating cats, infection in the cat and possible spread of the disease to other animals and humans are prevented. The first vaccination is recommended to be given to cats at about 4 months of age, the second at one year of age, and thereafter every third year. Product‑specific instructions must nevertheless be followed.  \n\nSimultaneous administration of rabies vaccine with other vaccines is not recommended unless the safety and efficacy of co‑administration have been studied for the specific product. If the cat has previously had or is suspected of having a vaccine reaction, simultaneous administration is not recommended at all.\n\n**Further Information**  \nFinnish Society of Feline Medicine Catus – Vaccination Recommendations for Finnish Cats 2022  \n\n**Keywords**  \n\n**Veterinary Services**  \n\n*Page last updated 21 August 2026*  \n\n**Finnish Food Authority**  \n\nPO Box 10000027 FINNISH FOOD AUTHORITY  \n\nContact information  Feedback  Privacy notice  Accessibility statement  About the website  \n\n**Cookie settings**  \n\nSwitchboard 029 530 0400",
+          "sources": [
+            {
+              "source_id": "rag_source_1",
+              "title": "Cat vaccines",
+              "publisher": "Finnish Food Authority (Ruokavirasto)",
+              "topic": "Animal_specific_vaccines_and_vaccination_recommendations",
+              "url": "https://www.ruokavirasto.fi/elaimet/elainlaakarit/palvelut-elainlaakareille/rokoteneuvonta/elainlajikohtaiset-rokotteet-ja-rokotussuosituksia/kissarokotteet/",
+              "type": "webpage",
+              "language": "English",
+              "original_language": "Finnish",
+              "translation": "AI-generated",
+              "section": null,
+              "section_title": null,
+              "page": null,
+              "distance": 0.5777909755706787
+            },
+            {
+              "source_id": "rag_source_2",
+              "title": "Dog vaccines",
+              "publisher": "Finnish Food Authority (Ruokavirasto)",
+              "topic": "Animal_specific_vaccines_and_vaccination_recommendations",
+              "url": "https://www.ruokavirasto.fi/elaimet/elainlaakarit/palvelut-elainlaakareille/rokoteneuvonta/elainlajikohtaiset-rokotteet-ja-rokotussuosituksia/koirien-rokotteet/",
+              "type": "webpage",
+              "language": "English",
+              "original_language": "Finnish",
+              "translation": "AI-generated",
+              "section": null,
+              "section_title": null,
+              "page": null,
+              "distance": 0.7674212455749512
+            },
+            {
+              "source_id": "rag_source_3",
+              "title": "Cat vaccines",
+              "publisher": "Finnish Food Authority (Ruokavirasto)",
+              "topic": "Animal_specific_vaccines_and_vaccination_recommendations",
+              "url": "https://www.ruokavirasto.fi/elaimet/elainlaakarit/palvelut-elainlaakareille/rokoteneuvonta/elainlajikohtaiset-rokotteet-ja-rokotussuosituksia/kissarokotteet/",
+              "type": "webpage",
+              "language": "English",
+              "original_language": "Finnish",
+              "translation": "AI-generated",
+              "section": null,
+              "section_title": null,
+              "page": null,
+              "distance": 0.7894519567489624
+            }
+          ],
+          "execution_time_ms": 16,
+          "error": null
+        }
+      ],
+      "selected_sources": [
+        {
+          "source_id": "rag_source_1",
+          "title": "Cat vaccines",
+          "publisher": "Finnish Food Authority (Ruokavirasto)",
+          "topic": "Animal_specific_vaccines_and_vaccination_recommendations",
+          "url": "https://www.ruokavirasto.fi/elaimet/elainlaakarit/palvelut-elainlaakareille/rokoteneuvonta/elainlajikohtaiset-rokotteet-ja-rokotussuosituksia/kissarokotteet/",
+          "type": "webpage",
+          "language": "English",
+          "original_language": "Finnish",
+          "translation": "AI-generated",
+          "section": null,
+          "section_title": null,
+          "page": null,
+          "distance": 0.5777909755706787
+        },
+        {
+          "source_id": "rag_source_3",
+          "title": "Cat vaccines",
+          "publisher": "Finnish Food Authority (Ruokavirasto)",
+          "topic": "Animal_specific_vaccines_and_vaccination_recommendations",
+          "url": "https://www.ruokavirasto.fi/elaimet/elainlaakarit/palvelut-elainlaakareille/rokoteneuvonta/elainlajikohtaiset-rokotteet-ja-rokotussuosituksia/kissarokotteet/",
+          "type": "webpage",
+          "language": "English",
+          "original_language": "Finnish",
+          "translation": "AI-generated",
+          "section": null,
+          "section_title": null,
+          "page": null,
+          "distance": 0.7894519567489624
+        }
+      ],
+      "elapsed_seconds": 6.666,
+      "agent_elapsed_seconds": 6.665,
+      "status": "final_answer",
+      "error": null,
+      "question_id": "RAG-03",
+      "question": "What vaccinations are recommended for cats in Finland?",
+      "model_id": "qwen/qwen3.8-27b"
+    },
+    {
+      "rag_mode": "off",
+      "answer": "Vaccination for cats in Finland generally follows the **Eugn (European) core vaccine** recommendations, meaning certain vaccines are advised for all cats regardless of lifestyle, while others depend on risk factors.\n\n**Core vaccines (recommended for all cats):**\n\n- **Feline panleukopenia (FPV)** – often the so-called \"feline distemper\"\n- **Feline rhinotracheitis (FHV-1)** – herpesvirus causing upper respiratory disease\n- **Feline calicivirus** – another cause of respiratory disease\n\nThese are typically given as a **trivalent combination vaccine (FVRCP / feline herpes/calici/panleukopenia)**.\n\n**Non-core / lifestyle-dependent vaccines:**\n\n- **Feline leukaemia (FeLV)** – advised for cats with outdoor access or those in groups/multi-cat households, or if exposure is likely\n- **Rabies (BVR)** – in Finland it's not mandatory for all domestic cats like it is for dogs, but it's increasingly recommended if the cat travels within the EU or abroad, and some situations (e.g. participation in EU pet travel documentation) require it\n- **Chlamydia** or **Bordetella** – considered in multi-cat or cattery settings depending on risk\n\n**Typical schedule (general guidance):**\n\n- Kitten series: first dose around 8–9 weeks of age, then a booster 3–4 weeks later\n- A final booster at around 12 months\n- After that, boosters may be given **every 1–3 years** depending on the vaccine and the cat's risk profile; a veterinarian has the right to decide the most suitable interval\n\n**Practical notes:**\n\n• A cat that lives entirely indoors with no contact to other cats has a lower risk profile, but core vaccines are still typically recommended\n• Always consult your **veterinarian** in Finland to tailor the schedule to your cat's age, lifestyle, and health status\n• Keep a vaccination record; some destinations and boarding facilities have specific requirements\n\nWould you like information on something else, such as parasite prevention or general cat care in Finland?",
+      "retrieval_attempted": false,
+      "retrieved_context_supplied": false,
+      "retrievals": [],
+      "selected_sources": [],
+      "elapsed_seconds": 9.685,
+      "agent_elapsed_seconds": 9.684,
+      "status": "final_answer",
+      "error": null,
+      "question_id": "RAG-03",
+      "question": "What vaccinations are recommended for cats in Finland?",
+      "model_id": "qwen/qwen3.8-27b"
+    }
+  ]
+}
