@@ -144,7 +144,7 @@ def _record_messages(messages, result):
 
 
 async def _run_multi(agent, question, result):
-    from src.a2a.deep_agents import a2a_execution
+    from src.a2a.shared import a2a_execution
 
     consult = a2a_execution._consult_specialist
 

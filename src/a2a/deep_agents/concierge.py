@@ -6,7 +6,7 @@ from langchain_core._api import LangChainBetaWarning
 from deepagents import create_deep_agent
 from src.a2a.deep_agents.deep_agent_setup import create_deep_agent_model, register_concierge_profiles
 from src.a2a.deep_agents.reviewer import REVIEWER_PROMPT
-from src.a2a.deep_agents.a2a_execution import build_a2a_execution_tools
+from src.a2a.shared.a2a_execution import build_a2a_execution_tools
 from deepagents.middleware.filesystem import FilesystemMiddleware
 
 
